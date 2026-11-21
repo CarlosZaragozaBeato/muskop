@@ -220,7 +220,14 @@ private fun DestinationContent(
             onPracticeResource = onStartResourcePractice,
         )
         Destination.Progress -> ProgressScreen(session, padding, onSavePracticeGoals)
-        Destination.Settings -> SettingsScreen(session, padding, onImportSession, onExportSession)
+        Destination.Settings -> SettingsScreen(
+            session = session,
+            padding = padding,
+            onImportSession = onImportSession,
+            onExportSession = onExportSession,
+            onDeleteResource = onDeleteResource,
+            onUpdateResourceOrganization = onUpdateResourceOrganization,
+        )
     }
 }
 

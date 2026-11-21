@@ -66,12 +66,13 @@ la build con wrapper quedó bloqueada por restricciones del entorno del agente.
       lectura disponible. El cronómetro debe empezar solo al pulsar Start; el
       tiempo registrado debe atribuirse al recurso según el flujo existente.
       Implementado; pendiente de build Gradle y prueba en dispositivo.
-- [ ] En Settings, añadir una vista de gestión de recursos con recuentos y
+- [x] En Settings, añadir una vista de gestión de recursos con recuentos y
       filtros por tipo y por estado (Active, Hidden, Completed). Permitir
       cambiar el estado y localizar o seleccionar recursos para borrarlos con
       pocos pasos. Reutilizar la papelera y la confirmación del borrado actual,
       mostrando el efecto sobre los recursos vinculados a rutinas; conservar el
-      historial de práctica. Definir la interacción exacta antes de implementarla.
+      historial de práctica. Implementado con borrado individual seguro;
+      pendiente de build Gradle y prueba visual en dispositivo.
 - [x] Durante la práctica libre o una rutina, al abrir la vista a pantalla
       completa del recurso, mantener visibles el temporizador y el estado de
       práctica. Ofrecer desde esa vista los controles pertinentes: pausar o

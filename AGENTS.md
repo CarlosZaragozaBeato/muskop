@@ -204,6 +204,10 @@ acordada, con decisiones implementadas y propuestas todavía pendientes.
 - Progreso: tiempo total, gráfica de siete días, objetivos y reparto por
   habilidad. El tiempo registrado no mide dominio musical. El usuario considera
   satisfactorio el resultado actual; futuras iteraciones parten de esta base.
+- Settings incluye gestión de recursos con búsqueda, filtros de tipo/estado,
+  cambio rápido Active/Hidden/Completed y borrado confirmado. Debe reutilizar
+  `updateResourceOrganization` y `deleteResource`: el borrado mueve a papelera,
+  desvincula bloques de rutina y conserva el historial de práctica.
 - Library conserva búsqueda, filtros y posición al volver de un recurso. El
   acceso `Add resource` abre el editor existente para teoría/tablaturas/importación.
 - Dentro del recurso: cabecera fija, zoom desplegable, afinación/notas/detalles

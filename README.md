@@ -13,6 +13,8 @@ React/Capacitor app in `muskop_front/` is a historical reference.
 - Library search and filters, tablature reading, chord diagrams and theory notes.
 - Active/Hidden/Completed resource views and High/Normal/Low priority. Library
   and free/routine resource pickers default to active resources, ordered by priority.
+- Settings resource management with counts, search, type/status filters, quick
+  status changes and safe deletion to session trash with routine-link warnings.
 - Import multiple TAB/THEORY resources from selected JSON files, a pasted array
   or a `muskopResources: 1` package, with review and a single append operation.
 - Import generated tablature v2 by pasting JSON or choosing a file; preserve

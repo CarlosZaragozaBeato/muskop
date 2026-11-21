@@ -1,29 +1,21 @@
 package com.muskop.android.ui
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Download
-import androidx.compose.material.icons.rounded.FileUpload
-import androidx.compose.material.icons.rounded.Folder
-import androidx.compose.material.icons.rounded.Person
-import androidx.compose.material3.Card
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.material.icons.rounded.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.muskop.session.SessionDocument
+import com.muskop.android.library.organizationLabel
+import com.muskop.session.*
 
 @Composable
 fun SettingsScreen(
@@ -31,43 +23,164 @@ fun SettingsScreen(
     padding: PaddingValues,
     onImportSession: () -> Unit,
     onExportSession: () -> Unit,
+    onDeleteResource: (String) -> Unit,
+    onUpdateResourceOrganization: (String, ResourceOrganizationUpdate) -> Unit,
 ) {
     val inventory = session.inventory()
+    val resources = session.resources()
+    val routines = session.routines()
+    val types = resources.map { it.type.uppercase() }.distinct().sorted()
+    var query by rememberSaveable { mutableStateOf("") }
+    var view by rememberSaveable { mutableStateOf(ResourceView.ALL) }
+    var type by rememberSaveable { mutableStateOf<String?>(null) }
+    var deleteCandidate by rememberSaveable { mutableStateOf<String?>(null) }
+    val filtered = resources.filter { resource ->
+        (query.isBlank() || resource.title.contains(query.trim(), ignoreCase = true)) &&
+            (type == null || resource.type.equals(type, ignoreCase = true)) &&
+            when (view) {
+                ResourceView.ACTIVE -> resource.organizationStatus() == ResourceStatus.ACTIVE
+                ResourceView.HIDDEN -> resource.organizationStatus() == ResourceStatus.HIDDEN
+                ResourceView.COMPLETED -> resource.organizationStatus() == ResourceStatus.COMPLETED
+                ResourceView.ALL -> true
+            }
+    }
+    fun links(resourceId: String) = routines.sumOf { routine -> routine.blocks.count { it.resourceId == resourceId } }
+
     LazyColumn(
         modifier = Modifier.fillMaxSize().padding(padding),
         contentPadding = PaddingValues(20.dp),
-        verticalArrangement = Arrangement.spacedBy(18.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         item { Text("Settings", style = MaterialTheme.typography.headlineMedium) }
         item {
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Icon(Icons.Rounded.Person, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                        Icon(Icons.Rounded.Person, null, tint = MaterialTheme.colorScheme.primary)
                         Column {
                             Text(session.username, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                             Text("Muskop session v${session.version}", color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Icon(Icons.Rounded.Folder, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                        Icon(Icons.Rounded.Folder, null, tint = MaterialTheme.colorScheme.primary)
                         Text("${inventory.resources} resources · ${inventory.routines} routines · ${inventory.practiceEntries} practices")
                     }
                 }
             }
         }
-        item { Text("Session file", style = MaterialTheme.typography.titleLarge) }
+        item { Text("Resources", style = MaterialTheme.typography.titleLarge) }
         item {
-            FilledTonalButton(onClick = onExportSession, modifier = Modifier.fillMaxWidth()) {
-                Icon(Icons.Rounded.Download, contentDescription = null)
-                Text("Export backup", Modifier.padding(start = 10.dp))
+            Text(
+                "${resources.countStatus(ResourceStatus.ACTIVE)} active · " +
+                    "${resources.countStatus(ResourceStatus.HIDDEN)} hidden · " +
+                    "${resources.countStatus(ResourceStatus.COMPLETED)} completed",
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        item {
+            OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), label = { Text("Search resources") }, singleLine = true)
+        }
+        item {
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(ResourceView.entries, key = { it.name }) { option ->
+                    FilterChip(view == option, { view = option }, label = { Text(option.viewLabel()) })
+                }
+            }
+        }
+        if (types.isNotEmpty()) item {
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                item { FilterChip(type == null, { type = null }, label = { Text("All types") }) }
+                items(types, key = { it }) { option ->
+                    FilterChip(type == option, { type = option }, label = { Text(option) })
+                }
+            }
+        }
+        if (filtered.isEmpty()) item {
+            Text("No resources match these filters.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        } else items(filtered, key = { it.id }) { resource ->
+            ResourceManagementCard(
+                resource = resource,
+                routineLinks = links(resource.id),
+                onStatus = { status ->
+                    if (status != resource.organizationStatus()) {
+                        onUpdateResourceOrganization(resource.id, ResourceOrganizationUpdate(status = status))
+                    }
+                },
+                onDelete = { deleteCandidate = resource.id },
+            )
+        }
+        item { Text("Session file", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 6.dp)) }
+        item {
+            FilledTonalButton(onExportSession, Modifier.fillMaxWidth()) {
+                Icon(Icons.Rounded.Download, null); Text("Export backup", Modifier.padding(start = 10.dp))
             }
         }
         item {
-            FilledTonalButton(onClick = onImportSession, modifier = Modifier.fillMaxWidth()) {
-                Icon(Icons.Rounded.FileUpload, contentDescription = null)
-                Text("Import another session", Modifier.padding(start = 10.dp))
+            FilledTonalButton(onImportSession, Modifier.fillMaxWidth()) {
+                Icon(Icons.Rounded.FileUpload, null); Text("Import another session", Modifier.padding(start = 10.dp))
             }
         }
     }
+
+    deleteCandidate?.let { resourceId ->
+        val resource = resources.firstOrNull { it.id == resourceId }
+        if (resource == null) deleteCandidate = null else AlertDialog(
+            onDismissRequest = { deleteCandidate = null },
+            title = { Text("Delete resource?") },
+            text = {
+                Text(buildString {
+                    append("“${resource.title}” will move to session trash. Practice history remains saved.")
+                    val count = links(resourceId)
+                    if (count > 0) append(" $count routine ${if (count == 1) "block" else "blocks"} will lose the resource link.")
+                })
+            },
+            confirmButton = { TextButton({ deleteCandidate = null; onDeleteResource(resourceId) }) { Text("Delete") } },
+            dismissButton = { TextButton({ deleteCandidate = null }) { Text("Cancel") } },
+        )
+    }
+}
+
+@Composable
+private fun ResourceManagementCard(
+    resource: SessionResource,
+    routineLinks: Int,
+    onStatus: (ResourceStatus) -> Unit,
+    onDelete: () -> Unit,
+) {
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(resource.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(buildString {
+                        append(resource.type.uppercase())
+                        resource.category?.let { append(" · $it") }
+                        if (routineLinks > 0) append(" · $routineLinks routine ${if (routineLinks == 1) "block" else "blocks"}")
+                    }, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                IconButton(onClick = onDelete) {
+                    Icon(Icons.Rounded.DeleteOutline, contentDescription = "Delete ${resource.title}")
+                }
+            }
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(ResourceStatus.entries, key = { it.name }) { status ->
+                    FilterChip(
+                        selected = resource.organizationStatus() == status,
+                        onClick = { onStatus(status) },
+                        label = { Text(status.organizationLabel()) },
+                    )
+                }
+            }
+        }
+    }
+}
+
+private fun List<SessionResource>.countStatus(status: ResourceStatus) = count { it.organizationStatus() == status }
+
+private fun ResourceView.viewLabel(): String = when (this) {
+    ResourceView.ACTIVE -> "Active"
+    ResourceView.HIDDEN -> "Hidden"
+    ResourceView.COMPLETED -> "Completed"
+    ResourceView.ALL -> "All"
 }
