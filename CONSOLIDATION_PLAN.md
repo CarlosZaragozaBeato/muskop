@@ -1,0 +1,139 @@
+# Plan de consolidación de Muskop Android
+
+Estado: **pendiente de ejecutar**. Preparado el 2026-11-15 para retomar en las
+próximas semanas. El propietario lleva aproximadamente una semana utilizando la
+aplicación y no comunica problemas actuales. Durante este periodo no se van a
+implementar nuevas features.
+
+## Alcance y punto de partida
+
+- Repositorio: `muskop_develop/muskop/`; aplicación activa:
+  `muskop_android/`; rama actual: `feat/android-native-migration`.
+- Arquitectura: Kotlin + Jetpack Compose, `session-core` para el contrato JSON,
+  sesión local exportable `muskopSession: 2`, sin backend.
+- La versión anterior React/Capacitor y su rama de archivo son referencias, no
+  objetivos de esta consolidación.
+- En la revisión de 2026-11-15 el árbol Git estaba limpio. Al reanudar, volver
+  a comprobar rama, `git status`, `git log`, README y worklog: este documento
+  describe la situación de partida, no garantiza que siga siendo la actual.
+- La exportación local `../Muskop.muskop.json` observada en esa revisión era del
+  **2026-11-12**. Es una instantánea privada y puede quedar desactualizada.
+  Solicitar o generar una exportación reciente cuando proceda, sin añadirla a
+  Git ni modificar la copia original.
+- La entrega 060 registró 94 pruebas del núcleo correctas y compilación directa
+  de fuentes Android; el wrapper y las pruebas en dispositivo de ese corte
+  seguían pendientes. No confundir compilación de fuentes con APK verificado.
+
+## Regla durante la consolidación
+
+No abrir trabajo de nuevas funcionalidades. Solo corregir defectos reproducidos,
+pérdida de datos, fallos de importación/exportación, problemas de acceso a la
+práctica o regresiones claras de interfaz. Cada corrección debe tener caso de
+reproducción, prueba proporcional y entrada en `../worklog/`.
+
+## Fase 1. Fijar una referencia verificable
+
+- [ ] Registrar commit, rama, estado Git, versión de la app y fecha del APK
+      instalado. Anotar si el APK instalado corresponde al commit probado.
+- [ ] Ejecutar con JDK 21 y Android SDK API 36:
+
+  ```bash
+  cd ~/Documents/develop/muskop_develop/muskop/muskop_android
+  JAVA_HOME=/usr/lib/jvm/java-21-openjdk ./gradlew :session-core:test :app:assembleDebug
+  ```
+
+- [ ] Conservar el resultado de tests, build y cualquier warning relevante.
+      El APK debug queda en `app/build/outputs/apk/debug/app-debug.apk`.
+- [ ] Instalar el APK en un dispositivo/emulador de prueba y registrar versión
+      Android y modelo. No sobrescribir una instalación con datos importantes
+      sin exportar antes la sesión.
+
+## Fase 2. Verificar datos y recuperación
+
+Esta es la prioridad más alta porque una sesión contiene biblioteca, rutinas y
+todo el historial.
+
+- [ ] Exportar una copia actual desde Settings y guardar una segunda copia
+      fuera del teléfono. Comprobar que se puede abrir como JSON y que contiene
+      `muskopSession`, `resources`, `routines` y `practiceLog`.
+- [ ] En una instalación de prueba, importar esa copia y comparar inventario,
+      historial, objetivos, datos de aprendizaje y vínculos entre recursos y
+      rutinas. Probar también una sesión v1 y un archivo inválido.
+- [ ] Confirmar qué ocurre al importar otra sesión: actualmente reemplaza el
+      documento activo. Verificar que se entiende antes de pulsar; si el uso
+      real revela riesgo, planificar una confirmación con resumen y salida
+      segura para cancelar.
+- [ ] Comprobar el borrado de recursos: el recurso completo debe ir a `trash`,
+      los bloques vinculados deben quedar utilizables y el historial debe
+      conservarse. La recuperación desde `trash` no tiene interfaz actual;
+      decidir si es un defecto de seguridad de datos que debe corregirse en
+      consolidación o si basta con la copia exportada.
+- [ ] Comprobar que exportar, cerrar la aplicación y reabrir no cambia campos
+      desconocidos del JSON ni elimina PIMA, técnica, metadatos, prioridad,
+      maestría o atribución de tiempo.
+
+## Fase 3. Recorridos diarios en el dispositivo
+
+Usar una sesión de prueba y anotar resultado **real**, no solo revisión del
+código. Cubrir una sesión vacía y otra con recursos/rutinas.
+
+- [ ] Home → rutina → preparación → Start → pausar → salir → reanudar en el
+      bloque y segundo esperados → finalizar. Repetir con práctica parcial.
+- [ ] Práctica libre con un recurso, cambio de recurso, lectura oculta y un
+      tramo sin recurso. Verificar tiempo atribuido y tiempo sin atribuir.
+- [ ] En el resumen final: duración exacta, total del día, recursos utilizados,
+      valoración opcional, Cancel/Save, cierre, reentrada y ausencia de doble
+      registro. Probar reintento tras error si se puede reproducir sin riesgo.
+- [ ] Metrónomo: BPM propio de rutina y presets; pausa y retorno desde fondo.
+- [ ] Progreso: día/semana/mes/año, unidades de las barras, objetivos editados,
+      coherencia con el historial y con el resumen al terminar.
+- [ ] Biblioteca: importar un recurso y un lote, buscar/filtrar, abrir/leer,
+      conexiones, estado/prioridad, borrar, volver y reabrir. Comprobar contenido
+      largo/denso y PIMA en lectura completa, pantalla completa y práctica.
+- [ ] Revisar modo claro/oscuro, 320/360/412 dp, fuente normal/ampliada,
+      rotación, botón/gesto Atrás y salida/retorno a la aplicación. Registrar
+      capturas o pasos solo cuando aparezca un problema.
+
+## Fase 4. Corregir únicamente lo observado
+
+Para cada incidencia: guardar pasos, resultado esperado/real, versión del APK,
+tipo de sesión (sin compartir datos personales), prioridad y evidencia. Corregir
+primero pérdida/corrupción de datos, luego bloqueos de práctica y después
+presentación/accesibilidad. Añadir una prueba de regresión si afecta al contrato
+de sesión o a cálculos de tiempo; repetir el recorrido manual afectado y los
+recorridos cercanos. No actualizar Gradle, Compose, SDK o arquitectura como
+parte de un arreglo de interfaz.
+
+## Criterio de cierre
+
+La consolidación puede declararse terminada cuando:
+
+- [ ] Build y tests con wrapper completan correctamente desde una referencia
+      identificada; APK instalado y probado en dispositivo.
+- [ ] Una exportación reciente se restaura en un entorno de prueba sin pérdida
+      observable de recursos, rutinas, historial y campos extendidos.
+- [ ] Los recorridos diarios de la fase 3 pasan o sus excepciones están
+      documentadas y aceptadas explícitamente.
+- [ ] No quedan defectos abiertos de pérdida de datos o bloqueo de práctica.
+- [ ] El README/ROADMAP reflejan el estado realmente validado y el worklog
+      recoge las incidencias corregidas. Etiquetar la versión estable solo
+      después de cerrar esos puntos y acordar el nombre de la etiqueta.
+
+## Fuera de alcance por ahora
+
+Importador individual de rutinas, borradores de rutina desde Study path,
+notación gráfica avanzada de duraciones/técnicas, nuevos gráficos o métricas,
+acceso rápido desde un recurso a Free practice, gestión de recursos por tipo y
+estado desde Settings con borrado ágil, controles y temporizador en la lectura
+a pantalla completa durante la práctica, meta de minutos por recurso visible en
+Library y rutinas, perfil de progreso musical de 0 a 100 por áreas exportable
+como contexto para agentes, mayor reducción de zoom en la lectura a pantalla
+completa, afinador de guitarra local mediante micrófono, sincronización, backend
+y rediseños generales, además de Study blocks persistentes con etapas y recursos.
+Mantener las propuestas en `ROADMAP.md` y su prioridad en
+`FUTURE_FEATURE_AUDIT.md` para reconsiderarlas cuando haya nuevas necesidades de
+uso.
+
+Referencias: [README.md](README.md), [ROADMAP.md](ROADMAP.md),
+[AGENTS.md](AGENTS.md), [PRACTICE_REVIEW.md](PRACTICE_REVIEW.md),
+[RESOURCE_IMPORT.md](RESOURCE_IMPORT.md) y `../worklog/060-practice-summary.md`.

@@ -49,6 +49,76 @@ la build con wrapper quedó bloqueada por restricciones del entorno del agente.
       práctica libre/rutinas. Vínculos e historial conservados; pendiente prueba
       en dispositivo. Contrato en RESOURCE_ORGANIZATION.md.
 
+### Propuestas futuras tras la consolidación
+
+- [ ] En el detalle de cada recurso, añadir una acción rápida **Practice this
+      resource** que abra Free practice con ese recurso ya seleccionado y su
+      lectura disponible. El cronómetro debe empezar solo al pulsar Start; el
+      tiempo registrado debe atribuirse al recurso según el flujo existente.
+- [ ] En Settings, añadir una vista de gestión de recursos con recuentos y
+      filtros por tipo y por estado (Active, Hidden, Completed). Permitir
+      cambiar el estado y localizar o seleccionar recursos para borrarlos con
+      pocos pasos. Reutilizar la papelera y la confirmación del borrado actual,
+      mostrando el efecto sobre los recursos vinculados a rutinas; conservar el
+      historial de práctica. Definir la interacción exacta antes de implementarla.
+- [ ] Durante la práctica libre o una rutina, al abrir la vista a pantalla
+      completa del recurso, mantener visibles el temporizador y el estado de
+      práctica. Ofrecer desde esa vista los controles pertinentes: pausar o
+      continuar, terminar y, en rutinas, bloque actual y navegación entre
+      bloques. Mantener el mismo estado y tiempo que en la pantalla de práctica,
+      sin iniciar otro cronómetro al abrir la lectura.
+- [ ] Permitir fijar en cada recurso una meta de tiempo de práctica (por
+      ejemplo, 60 minutos) y mostrar tiempo acumulado frente a la meta en
+      Library y al usarlo en una rutina. Usar el tiempo ya atribuido al recurso
+      en el historial; mantener esta meta independiente del porcentaje manual
+      de dominio y definir qué hacer al alcanzarla o cambiarla.
+- [ ] Crear un perfil de progreso musical de 0 a 100 por áreas y conceptos
+      (por ejemplo, cambios de acordes, ritmo, arpegios, escalas o técnicas),
+      con evolución temporal y un resumen general en Progress. Relacionar cada
+      práctica con los conceptos y la dificultad del recurso —por ejemplo, un
+      ejercicio de cambios de acordes de nivel 7/10— y mostrar tiempo,
+      constancia, nivel declarado y tendencia de cada área. La práctica y los
+      días activos deben aportar evidencia y actualizar las métricas de
+      actividad, pero no demostrar por sí solos una mejora técnica: cualquier
+      nivel calculado debe explicar sus factores, distinguirse de la valoración
+      manual y permitir corrección o confirmación del usuario.
+- [ ] Guardar este perfil, sus observaciones y su historial dentro de la sesión
+      exportable, con un contrato versionado y legible para agentes. Actualizar
+      `CONTENT_AGENT_CONTEXT.md` cuando se implemente para que los agentes
+      puedan identificar fortalezas, áreas estancadas, actividad reciente y
+      nivel de confianza de cada estimación, sin inventar dominio a partir del
+      tiempo acumulado ni confundir dificultad del recurso con nivel personal.
+- [ ] Ampliar el zoom mínimo de la vista a pantalla completa de tablaturas:
+      ahora el límite inferior es 75 %. Permitir reducir más el tamaño para
+      ver más compases, comprobando que la notación siga legible y que el zoom
+      funcione con los tamaños de fuente del sistema.
+- [ ] Añadir un afinador de guitarra accesible rápidamente desde Home y durante
+      la práctica. Debe funcionar sin conexión, detectar por micrófono la nota,
+      frecuencia y desviación en cents, e indicar de forma clara si hay que
+      subir o bajar la afinación. Incluir afinación estándar y afinaciones
+      alternativas guardables o derivadas del recurso abierto, gestionar el
+      permiso de micrófono solo al usar el afinador y ofrecer una salida útil
+      cuando el permiso se rechace o la señal sea inestable.
+- [ ] Añadir **Study blocks** como agrupaciones persistentes y ordenadas de
+      recursos. Deben servir para recorridos por niveles —por ejemplo, diez
+      niveles con varias fases en cada nivel—, para estudiar una canción por
+      partes y para planes personalizados. Cada bloque tendrá etapas, recursos,
+      notas y un estado propio; se podrá crear, reordenar, sustituir, retirar o
+      completar material sin cambiar automáticamente el estado global del
+      recurso en Library.
+- [ ] Incorporar en Library un apartado organizado para listar, abrir y editar
+      Study blocks, ver la fase actual y el avance, y detectar referencias a
+      recursos ocultos, completados o eliminados. Quitar un recurso de un bloque
+      no debe borrarlo de la biblioteca; borrar un recurso de la biblioteca no
+      debe eliminar silenciosamente el historial del bloque. Exportar los
+      bloques dentro de la sesión y documentar el contrato para que los agentes
+      puedan generar o actualizar recorridos conservando ids y progreso.
+
+Estas propuestas quedan aparcadas mientras esté vigente el
+[plan de consolidación](CONSOLIDATION_PLAN.md).
+El orden recomendado, las dependencias y los riesgos están en
+[FUTURE_FEATURE_AUDIT.md](FUTURE_FEATURE_AUDIT.md).
+
 ### Lectura de tablaturas
 
 - [x] Primera entrega visual: PIMA indicada junto a cada nota, leyenda y control

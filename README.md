@@ -96,6 +96,8 @@ learning status is independent of difficulty and practice time.
 | [DESIGN_DIRECTION.md](DESIGN_DIRECTION.md) | Agreed visual baseline and remaining design proposals |
 | [TAB_READING.md](TAB_READING.md) | PIMA, contrast and dense-measure reading behavior |
 | [ROADMAP.md](ROADMAP.md) | Current status followed by historical decisions |
+| [CONSOLIDATION_PLAN.md](CONSOLIDATION_PLAN.md) | Deferred stabilization checklist and release criteria |
+| [FUTURE_FEATURE_AUDIT.md](FUTURE_FEATURE_AUDIT.md) | Recommended implementation order, dependencies and risks for future features |
 | [muskop_android/README.md](muskop_android/README.md) | Native structure and build instructions |
 
 ## Build and test
