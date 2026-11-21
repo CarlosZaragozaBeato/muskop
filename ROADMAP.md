@@ -62,12 +62,14 @@ la build con wrapper quedó bloqueada por restricciones del entorno del agente.
       pocos pasos. Reutilizar la papelera y la confirmación del borrado actual,
       mostrando el efecto sobre los recursos vinculados a rutinas; conservar el
       historial de práctica. Definir la interacción exacta antes de implementarla.
-- [ ] Durante la práctica libre o una rutina, al abrir la vista a pantalla
+- [x] Durante la práctica libre o una rutina, al abrir la vista a pantalla
       completa del recurso, mantener visibles el temporizador y el estado de
       práctica. Ofrecer desde esa vista los controles pertinentes: pausar o
       continuar, terminar y, en rutinas, bloque actual y navegación entre
       bloques. Mantener el mismo estado y tiempo que en la pantalla de práctica,
-      sin iniciar otro cronómetro al abrir la lectura.
+      sin iniciar otro cronómetro al abrir la lectura. Implementado reutilizando
+      el estado y los callbacks de la práctica; pendiente de build Gradle y
+      prueba en dispositivo.
 - [ ] Permitir fijar en cada recurso una meta de tiempo de práctica (por
       ejemplo, 60 minutos) y mostrar tiempo acumulado frente a la meta en
       Library y al usarlo en una rutina. Usar el tiempo ya atribuido al recurso
@@ -89,10 +91,11 @@ la build con wrapper quedó bloqueada por restricciones del entorno del agente.
       puedan identificar fortalezas, áreas estancadas, actividad reciente y
       nivel de confianza de cada estimación, sin inventar dominio a partir del
       tiempo acumulado ni confundir dificultad del recurso con nivel personal.
-- [ ] Ampliar el zoom mínimo de la vista a pantalla completa de tablaturas:
-      ahora el límite inferior es 75 %. Permitir reducir más el tamaño para
-      ver más compases, comprobando que la notación siga legible y que el zoom
-      funcione con los tamaños de fuente del sistema.
+- [x] Ampliar el zoom mínimo de la vista a pantalla completa de tablaturas del
+      75 % al 50 % para ver más compases. El mismo límite se aplica al visor
+      normal para mantener un comportamiento coherente. Implementado; pendiente
+      de build Gradle y comprobación de legibilidad en dispositivo con distintos
+      tamaños de fuente.
 - [ ] Añadir un afinador de guitarra accesible rápidamente desde Home y durante
       la práctica. Debe funcionar sin conexión, detectar por micrófono la nota,
       frecuencia y desviación en cents, e indicar de forma clara si hay que

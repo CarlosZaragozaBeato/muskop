@@ -449,6 +449,17 @@ private fun FreePracticeScreen(
         if (persistOnDispose.value && time.totalSeconds > 0) onPersist(snapshot())
     }
     BackHandler(onBack = ::leavePending)
+    val timerControls: @Composable () -> Unit = {
+        PracticeControls(
+            timer = formatDuration(elapsed),
+            status = "Practice time",
+            running = running,
+            primaryLabel = if (running) "Pause" else if (elapsed > 0) "Continue" else "Start",
+            onToggle = { running = !running; onPersist(snapshot()) },
+            onFinish = ::finishPractice,
+            finishEnabled = elapsed > 0,
+        )
+    }
     PracticeLayout(
         padding = padding,
         title = "Free practice",
@@ -456,15 +467,7 @@ private fun FreePracticeScreen(
         onBack = ::leavePending,
         controls = {
             MetronomePanel()
-            PracticeControls(
-                timer = formatDuration(elapsed),
-                status = "Practice time",
-                running = running,
-                primaryLabel = if (running) "Pause" else if (elapsed > 0) "Continue" else "Start",
-                onToggle = { running = !running; onPersist(snapshot()) },
-                onFinish = ::finishPractice,
-                finishEnabled = elapsed > 0,
-            )
+            timerControls()
         },
     ) { contentModifier ->
         LazyColumn(
@@ -504,7 +507,9 @@ private fun FreePracticeScreen(
                         Text(if (showResource) "Hide resource · practice from memory" else "Show resource")
                     }
                 }
-                if (showResource) item(key = resource.id) { ResourcePreview(resource) }
+                if (showResource) item(key = resource.id) {
+                    ResourcePreview(resource, fullScreenPracticeControls = timerControls)
+                }
                 else item { Text("Time is still recorded for ${resource.title}.", color = MaterialTheme.colorScheme.onSurfaceVariant) }
             }
             if (selectedResource == null && selectedResourceId != null) item {
@@ -636,6 +641,46 @@ private fun RoutinePracticeScreen(
             },
         )
     }
+    val timerControls: @Composable () -> Unit = {
+        PracticeControls(
+            timer = formatDuration(secondsLeft),
+            status = if (finished) {
+                "Routine complete"
+            } else {
+                "Block ${blockIndex + 1}/${routine.blocks.size} · ${if (running) "Remaining" else "Paused"}"
+            },
+            running = running,
+            primaryLabel = if (finished) "Save practice" else if (running) "Pause" else "Continue",
+            onToggle = { running = !running; onPersist(snapshot()) },
+            onFinish = {
+                if (finished) finishPractice(true) else {
+                    running = false
+                    onPersist(snapshot())
+                    showFinishDialog = true
+                }
+            },
+            finishEnabled = time.skillSeconds.values.sum() > 0,
+            finished = finished,
+            onPrevious = {
+                if (blockIndex > 0) {
+                    blockIndex -= 1
+                    secondsLeft = routine.blocks[blockIndex].minutes * 60
+                }
+            },
+            previousEnabled = blockIndex > 0,
+            onNext = {
+                if (blockIndex == routine.blocks.lastIndex) {
+                    running = false
+                    secondsLeft = 0
+                    finished = true
+                } else {
+                    blockIndex += 1
+                    secondsLeft = routine.blocks[blockIndex].minutes * 60
+                }
+            },
+            nextDescription = if (blockIndex == routine.blocks.lastIndex) "Complete routine" else "Next block",
+        )
+    }
     PracticeLayout(
         padding = padding,
         title = routine.name,
@@ -643,40 +688,7 @@ private fun RoutinePracticeScreen(
         onBack = ::leavePending,
         controls = {
             MetronomePanel(initialBpm = block.bpm)
-            PracticeControls(
-                timer = formatDuration(secondsLeft),
-                status = if (finished) "Complete" else if (running) "Remaining" else "Paused",
-                running = running,
-                primaryLabel = if (finished) "Save practice" else if (running) "Pause" else "Continue",
-                onToggle = { running = !running; onPersist(snapshot()) },
-                onFinish = {
-                    if (finished) finishPractice(true) else {
-                        running = false
-                        onPersist(snapshot())
-                        showFinishDialog = true
-                    }
-                },
-                finishEnabled = time.skillSeconds.values.sum() > 0,
-                finished = finished,
-                onPrevious = {
-                    if (blockIndex > 0) {
-                        blockIndex -= 1
-                        secondsLeft = routine.blocks[blockIndex].minutes * 60
-                    }
-                },
-                previousEnabled = blockIndex > 0,
-                onNext = {
-                    if (blockIndex == routine.blocks.lastIndex) {
-                        running = false
-                        secondsLeft = 0
-                        finished = true
-                    } else {
-                        blockIndex += 1
-                        secondsLeft = routine.blocks[blockIndex].minutes * 60
-                    }
-                },
-                nextDescription = if (blockIndex == routine.blocks.lastIndex) "Complete routine" else "Next block",
-            )
+            timerControls()
         },
     ) { contentModifier ->
         // Reset scroll and resource-local UI when the practice block changes.
@@ -702,7 +714,7 @@ private fun RoutinePracticeScreen(
                     }
                 }
                 if (resource != null) {
-                    item { ResourcePreview(resource) }
+                    item { ResourcePreview(resource, fullScreenPracticeControls = timerControls) }
                 } else if (block.resourceId != null) {
                     item {
                         Text("Linked resource unavailable. You can continue with the block instructions.",

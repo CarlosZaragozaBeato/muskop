@@ -35,6 +35,8 @@ React/Capacitor app in `muskop_front/` is a historical reference.
   resource selection while playing from memory and resumable attribution.
 - Open Free practice directly from a resource with that resource selected. The
   timer remains stopped until Start or Continue is pressed.
+- Keep the current timer and practice controls available while a tablature is
+  open full screen in free or routine practice. Score zoom ranges from 50% to 200%.
 - Study path toward the opened resource: explanations, preparation, application
   and explicit gaps in the library, derived from its applied musical concepts.
 - Light and dark themes; English interface, user content kept in its own language.

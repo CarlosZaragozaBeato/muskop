@@ -208,11 +208,13 @@ acordada, con decisiones implementadas y propuestas todavía pendientes.
 - Dentro del recurso: cabecera fija, zoom desplegable, afinación/notas/detalles
   plegables y contenido musical prioritario. Los detalles se abren si el dibujo
   no puede representar las notas. `ResourcePreview` es compartido con Práctica:
-  cualquier cambio debe comprobarse también allí.
+  cualquier cambio debe comprobarse también allí. Su zoom admite 50–200 %.
 - Lectura continua: Full resource es la vista inicial y distribuye los compases
   en filas. Un compás denso puede continuar en partes numeradas sin modificar
   sus datos. El icono de pantalla completa abre `TabReadingSheet.kt`, con zoom,
-  pantalla encendida y desplazamiento automático opcional. Este desplazamiento
+  pantalla encendida y desplazamiento automático opcional. Durante una práctica,
+  la vista conserva el mismo temporizador y controles; no crea un segundo estado
+  de práctica. Este desplazamiento
   no reproduce audio ni se sincroniza con BPM; se pausa al arrastrar, llegar al
   final o pasar al fondo. La vista por compás sigue disponible en Practice.
 - La navegación inferior sigue teniendo **cinco** destinos. Los cuatro destinos

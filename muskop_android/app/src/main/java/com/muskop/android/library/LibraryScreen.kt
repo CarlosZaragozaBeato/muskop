@@ -502,7 +502,10 @@ private fun ResourceViewer(
 }
 
 @Composable
-fun ResourcePreview(resource: SessionResource) {
+fun ResourcePreview(
+    resource: SessionResource,
+    fullScreenPracticeControls: (@Composable () -> Unit)? = null,
+) {
     when {
         resource.type.equals("TAB", ignoreCase = true) -> {
             val sections = resource.tabSections()
@@ -520,7 +523,11 @@ fun ResourcePreview(resource: SessionResource) {
                     var readingScore by rememberSaveable(resource.id) { mutableStateOf(false) }
                     var selectedBlock by rememberSaveable(resource.id) { androidx.compose.runtime.mutableIntStateOf(0) }
                     if (readingScore) {
-                        TabReadingSheet(title = resource.title, onClose = { readingScore = false }) { showDetails, scoreZoom ->
+                        TabReadingSheet(
+                            title = resource.title,
+                            onClose = { readingScore = false },
+                            practiceControls = fullScreenPracticeControls,
+                        ) { showDetails, scoreZoom ->
                             items(sections) { section ->
                                 TabSectionViewer(section, signature, tuning, scoreZoom, documentBpm, showDetails)
                             }
@@ -542,14 +549,14 @@ fun ResourcePreview(resource: SessionResource) {
                     }
                     if (showZoom) {
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                            IconButton(onClick = { zoom = (zoom - 0.25f).coerceAtLeast(0.75f) }, enabled = zoom > 0.75f) {
+                            IconButton(onClick = { zoom = (zoom - 0.25f).coerceAtLeast(MIN_SCORE_ZOOM) }, enabled = zoom > MIN_SCORE_ZOOM) {
                                 Icon(Icons.Rounded.ZoomOut, contentDescription = "Zoom out tablature")
                             }
                             TextButton(onClick = { zoom = 1f }, modifier = Modifier.weight(1f),
                                 colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface)) {
                                 Text("Zoom ${(zoom * 100).toInt()}% · Reset")
                             }
-                            IconButton(onClick = { zoom = (zoom + 0.25f).coerceAtMost(2f) }, enabled = zoom < 2f) {
+                            IconButton(onClick = { zoom = (zoom + 0.25f).coerceAtMost(MAX_SCORE_ZOOM) }, enabled = zoom < MAX_SCORE_ZOOM) {
                                 Icon(Icons.Rounded.ZoomIn, contentDescription = "Zoom in tablature")
                             }
                         }

@@ -17,6 +17,9 @@ digitación solicitada es la de la **mano derecha** que toca la cuerda, PIMA.
   controla la visibilidad por sección en esa vista. Inicialmente está visible.
 - Funciona en Full resource, Practice por compás, pantalla completa y lectura
   desde práctica libre/guiada. Cada vista conserva su propio estado de lectura.
+- El zoom de lectura admite 50–200 %. En práctica libre o guiada, la pantalla
+  completa reutiliza el temporizador y los controles de la sesión activa; abrirla
+  no inicia, reinicia ni duplica el cronómetro.
 
 ## Datos y límites
 
