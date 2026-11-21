@@ -76,6 +76,7 @@ fun RoutinesScreen(
     session: SessionDocument,
     padding: PaddingValues,
     initialTarget: String? = null,
+    initialResourceId: String? = null,
     onInitialTargetConsumed: () -> Unit = {},
     onRecordPractice: (PracticeEntryInput, (Result<Unit>) -> Unit) -> Unit,
     onReviewResourceLearning: (String, ResourceLearningUpdate, (Result<Unit>) -> Unit) -> Unit,
@@ -94,6 +95,7 @@ fun RoutinesScreen(
     var editingId by rememberSaveable { mutableStateOf<String?>(null) }
     var creatingRoutine by rememberSaveable { mutableStateOf(false) }
     var practiceTarget by rememberSaveable { mutableStateOf<String?>(null) }
+    var requestedFreePracticeResourceId by rememberSaveable { mutableStateOf<String?>(null) }
 
     var reviewEntry by rememberSaveable { mutableStateOf<PracticeEntryInput?>(null) }
     var reviewSnapshot by rememberSaveable { mutableStateOf<ActivePracticeSnapshot?>(null) }
@@ -104,10 +106,11 @@ fun RoutinesScreen(
     LaunchedEffect(inPractice) { onPracticeModeChanged(inPractice) }
     DisposableEffect(Unit) { onDispose { onPracticeModeChanged(false) } }
 
-    LaunchedEffect(initialTarget) {
+    LaunchedEffect(initialTarget, initialResourceId) {
         if (initialTarget != null) {
             practiceTarget = null
             returnedSnapshot = null
+            requestedFreePracticeResourceId = initialResourceId
             target = initialTarget
             onInitialTargetConsumed()
         }
@@ -156,6 +159,8 @@ fun RoutinesScreen(
             padding = padding,
             resources = resources,
             resume = stored?.takeIf { it.kind == "free" },
+            initialResourceId = requestedFreePracticeResourceId,
+            onInitialResourceConsumed = { requestedFreePracticeResourceId = null },
             onSave = ::review,
             onPersist = onSaveActive,
             onClear = onClearActive,
@@ -362,6 +367,8 @@ private fun FreePracticeScreen(
     padding: PaddingValues,
     resources: List<SessionResource>,
     resume: ActivePracticeSnapshot?,
+    initialResourceId: String?,
+    onInitialResourceConsumed: () -> Unit,
     onSave: (PracticeEntryInput, ActivePracticeSnapshot) -> Unit,
     onPersist: (ActivePracticeSnapshot) -> Unit,
     onClear: () -> Unit,
@@ -372,13 +379,23 @@ private fun FreePracticeScreen(
     var time by rememberSaveable { mutableStateOf(PracticeTime(resume?.elapsedBySkillSeconds.orEmpty(), resume?.resourceSeconds.orEmpty(), resume?.resourceLastPracticedAt.orEmpty())) }
     val practiceId = rememberSaveable { resume?.practiceId ?: UUID.randomUUID().toString() }
     val elapsed = time.skillSeconds.values.sum()
-    var selectedResourceId by rememberSaveable { mutableStateOf(resume?.selectedResourceId) }
+    var selectedResourceId by rememberSaveable(practiceId) { mutableStateOf(resume?.selectedResourceId) }
     var showResource by rememberSaveable { mutableStateOf(resume?.showResource ?: true) }
     val selectedResource = resources.firstOrNull { it.id == selectedResourceId }
     fun snapshot() = ActivePracticeSnapshot("free", FREE_PRACTICE, "Free practice", skill, 0, null, time.skillSeconds,
         practiceId, time.resourceSeconds, time.resourceLastPracticedAt, selectedResourceId, showResource)
     val latestSnapshot by rememberUpdatedState(snapshot())
     val persistOnDispose = remember { mutableStateOf(true) }
+
+    LaunchedEffect(initialResourceId, resources) {
+        if (initialResourceId != null) {
+            if (resources.any { it.id == initialResourceId }) {
+                selectedResourceId = initialResourceId
+                showResource = true
+            }
+            onInitialResourceConsumed()
+        }
+    }
 
     DisposableEffect(Unit) {
         onDispose {
@@ -404,7 +421,7 @@ private fun FreePracticeScreen(
     fun leavePending() {
         running = false
         persistOnDispose.value = false
-        if (elapsed > 0) onPersist(snapshot()) else onClear()
+        if (elapsed > 0) onPersist(snapshot()) else if (resume != null) onClear()
         onBack()
     }
     fun finishPractice() {
@@ -422,7 +439,7 @@ private fun FreePracticeScreen(
                 snapshot(),
             )
         } else {
-            onClear()
+            if (resume != null) onClear()
             onBack()
         }
     }

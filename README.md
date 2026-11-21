@@ -33,6 +33,8 @@ React/Capacitor app in `muskop_front/` is a historical reference.
   independent of learning status, difficulty and recorded time.
 - Recorded time and last practice per resource in guided/free practice, including
   resource selection while playing from memory and resumable attribution.
+- Open Free practice directly from a resource with that resource selected. The
+  timer remains stopped until Start or Continue is pressed.
 - Study path toward the opened resource: explanations, preparation, application
   and explicit gaps in the library, derived from its applied musical concepts.
 - Light and dark themes; English interface, user content kept in its own language.

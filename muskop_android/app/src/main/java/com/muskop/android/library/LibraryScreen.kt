@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -33,6 +34,7 @@ import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Fullscreen
+import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.ZoomIn
 import androidx.compose.material.icons.rounded.ZoomOut
 import androidx.compose.material.icons.rounded.Tune
@@ -101,6 +103,7 @@ fun LibraryScreen(
     onUpdateResourceLearning: (String, ResourceLearningUpdate) -> Unit,
     onUpdateResourceOrganization: (String, ResourceOrganizationUpdate) -> Unit,
     onImportResources: (ResourceImportBatch, (Result<Int>) -> Unit) -> Unit,
+    onPracticeResource: (String) -> Unit,
 ) {
     val resources = remember(session) { session.resources() }
     var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -156,6 +159,7 @@ fun LibraryScreen(
                     },
                     onUpdateLearning = { onUpdateResourceLearning(selected.id, it) },
                     onUpdateOrganization = { onUpdateResourceOrganization(selected.id, it) },
+                    onPractice = { onPracticeResource(selected.id) },
                     onOpenRelated = { target ->
                         val previousIndex = resourceHistory.indexOf(target.id)
                         resourceHistory = if (previousIndex >= 0) resourceHistory.take(previousIndex)
@@ -396,6 +400,7 @@ private fun ResourceViewer(
     onOpenRelated: (SessionResource) -> Unit,
     onUpdateLearning: (ResourceLearningUpdate) -> Unit,
     onUpdateOrganization: (ResourceOrganizationUpdate) -> Unit,
+    onPractice: () -> Unit,
 ) {
     BackHandler(onBack = onBack)
     var confirmDelete by rememberSaveable(resource.id) { mutableStateOf(false) }
@@ -439,6 +444,14 @@ private fun ResourceViewer(
             IconButton(onClick = { confirmDelete = true }) {
                 Icon(Icons.Rounded.DeleteOutline, contentDescription = "Delete resource")
             }
+        }
+        Button(
+            onClick = onPractice,
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
+        ) {
+            Icon(Icons.Rounded.PlayArrow, contentDescription = null)
+            Spacer(Modifier.width(8.dp))
+            Text("Practice this resource")
         }
         ResourceLearningControl(resource, onUpdateLearning, Modifier.padding(horizontal = 20.dp))
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 20.dp),

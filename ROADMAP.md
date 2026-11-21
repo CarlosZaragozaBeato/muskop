@@ -51,10 +51,11 @@ la build con wrapper quedó bloqueada por restricciones del entorno del agente.
 
 ### Propuestas futuras tras la consolidación
 
-- [ ] En el detalle de cada recurso, añadir una acción rápida **Practice this
+- [x] En el detalle de cada recurso, añadir una acción rápida **Practice this
       resource** que abra Free practice con ese recurso ya seleccionado y su
       lectura disponible. El cronómetro debe empezar solo al pulsar Start; el
       tiempo registrado debe atribuirse al recurso según el flujo existente.
+      Implementado; pendiente de build Gradle y prueba en dispositivo.
 - [ ] En Settings, añadir una vista de gestión de recursos con recuentos y
       filtros por tipo y por estado (Active, Hidden, Completed). Permitir
       cambiar el estado y localizar o seleccionar recursos para borrarlos con

@@ -53,6 +53,8 @@ import com.muskop.session.ResourceLearningUpdate
 import com.muskop.session.RoutineEditorInput
 import com.muskop.session.SessionDocument
 
+private const val FREE_PRACTICE_TARGET = "free"
+
 private enum class Destination(val label: String, val icon: ImageVector) {
     Home("Home", Icons.Rounded.Home),
     Routines("Routines", Icons.AutoMirrored.Rounded.QueueMusic),
@@ -84,6 +86,7 @@ fun MuskopApp(
 ) {
     var destination by rememberSaveable { mutableStateOf(Destination.Home) }
     var pendingPractice by rememberSaveable { mutableStateOf<String?>(null) }
+    var pendingPracticeResource by rememberSaveable { mutableStateOf<String?>(null) }
     var practiceUiActive by remember { mutableStateOf(false) }
     val practiceMode = practiceUiActive && destination == Destination.Routines && state is SessionUiState.Ready
 
@@ -128,11 +131,21 @@ fun MuskopApp(
                 destination = destination,
                 session = state.session,
                 pendingPractice = pendingPractice,
+                pendingPracticeResource = pendingPracticeResource,
                 onStartPractice = { target ->
                     pendingPractice = target
+                    pendingPracticeResource = null
                     destination = Destination.Routines
                 },
-                onPracticeConsumed = { pendingPractice = null },
+                onStartResourcePractice = { resourceId ->
+                    pendingPractice = FREE_PRACTICE_TARGET
+                    pendingPracticeResource = resourceId
+                    destination = Destination.Routines
+                },
+                onPracticeConsumed = {
+                    pendingPractice = null
+                    pendingPracticeResource = null
+                },
                 onPracticeModeChanged = { practiceUiActive = it },
                 onImportSession = onImportSession,
                 onExportSession = onExportSession,
@@ -160,7 +173,9 @@ private fun DestinationContent(
     destination: Destination,
     session: SessionDocument,
     pendingPractice: String?,
+    pendingPracticeResource: String?,
     onStartPractice: (String) -> Unit,
+    onStartResourcePractice: (String) -> Unit,
     onPracticeConsumed: () -> Unit,
     onPracticeModeChanged: (Boolean) -> Unit,
     onImportSession: () -> Unit,
@@ -184,6 +199,7 @@ private fun DestinationContent(
             session = session,
             padding = padding,
             initialTarget = pendingPractice,
+            initialResourceId = pendingPracticeResource,
             onInitialTargetConsumed = onPracticeConsumed,
             onPracticeModeChanged = onPracticeModeChanged,
             onRecordPractice = onRecordPractice,
@@ -193,7 +209,16 @@ private fun DestinationContent(
             onSaveRoutine = onSaveRoutine,
             onDeleteRoutine = onDeleteRoutine,
         )
-        Destination.Library -> LibraryScreen(session, padding, onSaveResource, onDeleteResource, onUpdateResourceLearning, onUpdateResourceOrganization, onImportResources)
+        Destination.Library -> LibraryScreen(
+            session = session,
+            padding = padding,
+            onSaveResource = onSaveResource,
+            onDeleteResource = onDeleteResource,
+            onUpdateResourceLearning = onUpdateResourceLearning,
+            onUpdateResourceOrganization = onUpdateResourceOrganization,
+            onImportResources = onImportResources,
+            onPracticeResource = onStartResourcePractice,
+        )
         Destination.Progress -> ProgressScreen(session, padding, onSavePracticeGoals)
         Destination.Settings -> SettingsScreen(session, padding, onImportSession, onExportSession)
     }

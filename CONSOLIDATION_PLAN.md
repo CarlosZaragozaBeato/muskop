@@ -1,9 +1,9 @@
 # Plan de consolidación de Muskop Android
 
-Estado: **pendiente de ejecutar**. Preparado el 2026-11-15 para retomar en las
-próximas semanas. El propietario lleva aproximadamente una semana utilizando la
-aplicación y no comunica problemas actuales. Durante este periodo no se van a
-implementar nuevas features.
+Estado: **en curso**. Preparado el 2026-11-15 y retomado el 2026-11-21. El
+propietario autorizó iniciar las funcionalidades futuras; las mejoras de P1 que
+no cambian el contrato de sesión pueden avanzar mientras quedan pendientes la
+build Gradle y las pruebas en dispositivo de esta consolidación.
 
 ## Alcance y punto de partida
 
@@ -26,15 +26,36 @@ implementar nuevas features.
 
 ## Regla durante la consolidación
 
-No abrir trabajo de nuevas funcionalidades. Solo corregir defectos reproducidos,
-pérdida de datos, fallos de importación/exportación, problemas de acceso a la
-práctica o regresiones claras de interfaz. Cada corrección debe tener caso de
-reproducción, prueba proporcional y entrada en `../worklog/`.
+No abrir todavía funcionalidades que cambien la estructura de la sesión. Se
+pueden implementar mejoras aisladas de P1 sin mutaciones nuevas del documento.
+Los defectos reproducidos, pérdida de datos, fallos de importación/exportación,
+problemas de acceso a la práctica o regresiones claras de interfaz mantienen
+prioridad. Cada entrega debe tener verificación proporcional y entrada en
+`../worklog/`.
+
+## Registro de referencia — 2026-11-21
+
+- Commit funcional de partida: `f78d9e0`; commit de planificación: `7b25440`.
+  Rama de consolidación creada: `chore/android-consolidation`.
+- App declarada: `2.0.0-dev` (`versionCode 1`, compile/target SDK 36, min SDK 24).
+- APK disponible generado el 2026-11-13, de 18.628.318 bytes. No se puede
+  demostrar que corresponda al commit actual, por lo que no cuenta como APK de
+  consolidación verificado.
+- Los resultados conservados del 2026-11-13 contienen 94 tests, sin fallos,
+  errores ni omisiones. Desde `f78d9e0` hasta `7b25440` no cambió código Android.
+- La exportación privada observada en modo lectura está actualizada el
+  2026-11-21 y usa sesión v2. No se copió, modificó ni añadió al repositorio.
+- Gradle y ADB no pueden iniciar sus servicios de coordinación dentro del
+  sandbox por restricciones de sockets. Las fuentes Android sí se pueden
+  validar mediante compilación directa con Kotlin 2.2.21, Compose, JDK 21 y API
+  36; esto no sustituye tests, empaquetado ni prueba en dispositivo.
 
 ## Fase 1. Fijar una referencia verificable
 
-- [ ] Registrar commit, rama, estado Git, versión de la app y fecha del APK
-      instalado. Anotar si el APK instalado corresponde al commit probado.
+- [x] Registrar commit, rama, estado Git, versión de la app y fecha del último
+      APK disponible.
+- [ ] Registrar la versión y fecha del APK instalado en el dispositivo y
+      confirmar si corresponde al commit probado.
 - [ ] Ejecutar con JDK 21 y Android SDK API 36:
 
   ```bash

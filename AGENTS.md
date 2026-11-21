@@ -124,6 +124,8 @@ ver `RESOURCE_IMPORT.md`. Las rutinas individuales y packs de ejercicios
 siguen sin importador nativo; las rutinas se crean en el editor o en una sesión.
 No convertir un lote en una importación de sesión ni guardar elemento por elemento.
 El estado manual y el tiempo/última práctica por recurso están implementados.
+El detalle de Library abre Free practice con ese recurso seleccionado; no inicia
+el reloj ni descarta otra práctica pendiente si se vuelve sin practicar.
 La finalización libre/guiada/parcial abre Practice summary tras guardar: duración,
 recursos, acumulado del día de guardado y valoración manual de estado/maestría.
 Ver `PRACTICE_REVIEW.md`. Consultar el log por practiceId; no sumar de nuevo la
