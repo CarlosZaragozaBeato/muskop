@@ -54,6 +54,11 @@ la build con wrapper quedó bloqueada por restricciones del entorno del agente.
       técnicas de nota desde el contrato TAB v2 existente. Implementado;
       pendiente de build Gradle y prueba visual en dispositivo.
 
+- [x] Ampliar el editor TAB nativo para crear duraciones y silencios y asignar
+      o quitar hammer-on, pull-off, slide, bend, vibrato, palm mute y harmonic,
+      conservando campos desconocidos. Implementado; pendiente de build Gradle
+      y prueba de ergonomía en dispositivo.
+
 ### Propuestas futuras tras la consolidación
 
 - [x] En el detalle de cada recurso, añadir una acción rápida **Practice this

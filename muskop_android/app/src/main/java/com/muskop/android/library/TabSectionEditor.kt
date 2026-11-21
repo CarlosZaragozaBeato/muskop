@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import com.muskop.session.TabSectionInput
 import com.muskop.session.TabNoteInput
 import com.muskop.session.updateMeasureNote
+import com.muskop.session.updateMeasureRhythm
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 
@@ -33,6 +34,8 @@ fun TabSectionEditor(
 ) {
     var selectedFret by remember { mutableIntStateOf(0) }
     var selectedFinger by remember { mutableStateOf<String?>(null) }
+    var selectedDuration by remember { mutableStateOf("quarter") }
+    var selectedTechnique by remember { mutableStateOf<String?>(null) }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text("Sections")
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -45,7 +48,26 @@ fun TabSectionEditor(
                 TextButton(onClick = { selectedFinger = finger }) { Text(if (selectedFinger == finger) "[$label]" else label) }
             }
         }
-        Text("Tap an empty cell to add a note; tap a different fret to change it, or the same fret to remove it.")
+        Text("Duration")
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            listOf("whole" to "1", "half" to "1/2", "quarter" to "1/4", "eighth" to "1/8", "sixteenth" to "1/16").forEach { (duration, label) ->
+                TextButton(onClick = { selectedDuration = duration }) {
+                    Text(if (selectedDuration == duration) "[$label]" else label)
+                }
+            }
+        }
+        Text("Technique")
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            listOf(
+                null to "—", "hammer" to "H", "pull" to "P", "slide" to "/",
+                "bend" to "B", "vibrato" to "~", "palmMute" to "PM", "harmonic" to "<>",
+            ).forEach { (technique, label) ->
+                TextButton(onClick = { selectedTechnique = technique }) {
+                    Text(if (selectedTechnique == technique) "[$label]" else label)
+                }
+            }
+        }
+        Text("Tap a string cell to add or change a note; tap the same fret to remove it. In the R row, +R adds a rest, R removes it, and a duration changes an existing attack.")
         sections.forEachIndexed { index, section ->
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 OutlinedTextField(section.name, { value -> onChange(sections.updated(index, section.copy(name = value))) }, Modifier.fillMaxWidth(), label = { Text("Name") })
@@ -64,10 +86,31 @@ fun TabSectionEditor(
                     measureList.orEmpty().forEachIndexed { measureIndex, element ->
                         val measure = element as? JsonObject ?: return@forEachIndexed
                         Text("Measure ${measureIndex + 1}")
-                        TabMeasureGrid(measure) { beat, string, currentFret ->
-                            val note = if (currentFret == selectedFret) null else TabNoteInput(string, selectedFret, selectedFinger)
-                            onMeasureChange(sectionId, measureIndex, updateMeasureNote(measure, beat, string, note?.fret, note?.finger))
-                        }
+                        TabMeasureGrid(
+                            measure = measure,
+                            onToggle = { beat, string, currentFret ->
+                                val note = if (currentFret == selectedFret) null else {
+                                    TabNoteInput(string, selectedFret, selectedFinger, selectedTechnique)
+                                }
+                                onMeasureChange(
+                                    sectionId,
+                                    measureIndex,
+                                    updateMeasureNote(
+                                        measure = measure,
+                                        beat = beat,
+                                        string = string,
+                                        fret = note?.fret,
+                                        finger = note?.finger,
+                                        duration = selectedDuration,
+                                        technique = note?.technique,
+                                        replaceTechnique = note != null,
+                                    ),
+                                )
+                            },
+                            onRhythm = { beat ->
+                                onMeasureChange(sectionId, measureIndex, updateMeasureRhythm(measure, beat, selectedDuration))
+                            },
+                        )
                     }
                     TextButton(onClick = {
                         val measures = measureList.orEmpty().toMutableList()

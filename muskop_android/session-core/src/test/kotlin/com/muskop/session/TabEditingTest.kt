@@ -36,4 +36,29 @@ class TabEditingTest {
         val removed = updateMeasureNote(updated, 1.0, 3, null, null)
         assertEquals("keep", removed.getValue("events").jsonArray[1].jsonObject.getValue("custom").jsonPrimitive.content)
     }
+
+    @Test
+    fun `native editor writes duration technique and explicit rests without replacing unknown fields`() {
+        val measure = Json.parseToJsonElement("""{"future":true,"events":[
+          {"beat":1,"duration":"quarter","custom":"keep","notes":[{"string":1,"fret":3}]}
+        ]}""").jsonObject
+        val note = updateMeasureNote(measure, 1.0, 1, 5, "i", "eighth", "hammer")
+        val attack = note.getValue("events").jsonArray.single().jsonObject
+        assertEquals("eighth", attack.getValue("duration").jsonPrimitive.content)
+        assertEquals("keep", attack.getValue("custom").jsonPrimitive.content)
+        assertEquals("hammer", attack.getValue("notes").jsonArray.single().jsonObject.getValue("technique").jsonPrimitive.content)
+        val cleared = updateMeasureNote(note, 1.0, 1, 5, "i", "eighth", null, replaceTechnique = true)
+        assertEquals(null, cleared.getValue("events").jsonArray.single().jsonObject
+            .getValue("notes").jsonArray.single().jsonObject["technique"])
+
+        val changedDuration = updateMeasureRhythm(note, 1.0, "half")
+        assertEquals("half", changedDuration.getValue("events").jsonArray.single().jsonObject.getValue("duration").jsonPrimitive.content)
+        val withRest = updateMeasureRhythm(changedDuration, 2.0, "sixteenth")
+        val rest = withRest.getValue("events").jsonArray.last().jsonObject
+        assertEquals("sixteenth", rest.getValue("duration").jsonPrimitive.content)
+        assertEquals(0, rest.getValue("notes").jsonArray.size)
+        val removedRest = updateMeasureRhythm(withRest, 2.0, "sixteenth")
+        assertEquals(1, removedRest.getValue("events").jsonArray.size)
+        assertEquals(measure["future"], removedRest["future"])
+    }
 }

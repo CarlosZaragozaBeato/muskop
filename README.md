@@ -17,7 +17,8 @@ React/Capacitor app in `muskop_front/` is a historical reference.
   or a `muskopResources: 1` package, with review and a single append operation.
 - Import generated tablature v2 by pasting JSON or choosing a file; preserve
   musical information and unknown fields. Read by block or as a full resource.
-- Initial manual tablature editor for six-string 4/4 material.
+- Manual tablature editor for six-string 4/4 material, including PIMA,
+  durations, explicit rests and common note techniques.
 - PIMA beside each supplied note, a hide/show legend, high-contrast frets and
   spaced attacks across full reading, full screen and measure practice.
 - Compact rhythm cues above tablature attacks (`1/4`, `1/8`, etc.), explicit

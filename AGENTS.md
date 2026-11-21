@@ -210,16 +210,18 @@ acordada, con decisiones implementadas y propuestas todavía pendientes.
   plegables y contenido musical prioritario. Los detalles se abren si el dibujo
   no puede representar las notas. `ResourcePreview` es compartido con Práctica:
   cualquier cambio debe comprobarse también allí. Su zoom admite 50–200 %.
+- El editor TAB nativo usa una selección global de traste, PIMA, duración y
+  técnica. La fila `R` del compás crea/elimina silencios y cambia la duración
+  de ataques existentes. Las mutaciones viven en `session-core` y deben
+  conservar campos desconocidos de eventos y notas.
 - Lectura continua: Full resource es la vista inicial y distribuye los compases
   en filas. Un compás denso puede continuar en partes numeradas sin modificar
   sus datos. El icono de pantalla completa abre `TabReadingSheet.kt`, con zoom,
   pantalla encendida y desplazamiento manual. No reintroducir Reading scroll sin
   una necesidad validada: se retiró para priorizar superficie de partitura.
-  Durante una práctica,
-  la vista conserva el mismo temporizador y controles; no crea un segundo estado
-  de práctica. Este desplazamiento
-  no reproduce audio ni se sincroniza con BPM; se pausa al arrastrar, llegar al
-  final o pasar al fondo. La vista por compás sigue disponible en Practice.
+  Durante una práctica, la vista conserva el mismo temporizador y controles; no
+  crea un segundo estado de práctica. La vista por compás sigue disponible en
+  Practice.
 - La navegación inferior sigue teniendo **cinco** destinos. Los cuatro destinos
   con Settings en cabecera son una propuesta pendiente, no una feature terminada.
 

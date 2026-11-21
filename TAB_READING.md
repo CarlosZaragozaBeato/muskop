@@ -35,6 +35,11 @@ Mayúsculas y espacios se normalizan solo para mostrar una PIMA reconocida;
 los valores originales se conservan. La digitación de mano izquierda no se
 añade en esta entrega.
 
+El editor nativo permite escoger esas cinco duraciones y las técnicas
+reconocidas. En su fila `R`, `+R` crea un silencio con la duración seleccionada,
+`R...` lo elimina y pulsar la duración de un ataque con notas la actualiza sin
+borrarlas. La opción de técnica `—` elimina una marca existente de la nota editada.
+
 Si falta la digitación, el visor lo indica. Los valores no reconocidos no se
 dibujan como PIMA; sus detalles se mantienen accesibles y se abren cuando es
 necesario, incluso si se ocultaron detalles secundarios en pantalla completa.
