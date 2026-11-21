@@ -86,6 +86,26 @@ class ResourcePracticeTest {
         assertEquals(ResourcePracticeSummary(2, last, 2), second.resourcePracticeSummary("a"))
     }
 
+    @Test fun `resource practice target is editable independent of mastery status and recorded time`() {
+        val original = session().recordPractice(entry())
+        val targeted = original.updateResourceLearning("a", ResourceLearningUpdate(
+            status = null,
+            masteryPercent = null,
+            updateStatus = false,
+            updateMastery = false,
+            practiceTargetMinutes = 60,
+            updatePracticeTarget = true,
+        ))
+        assertEquals(60, targeted.resources().first().practiceTargetMinutes())
+        assertEquals(ResourceLearningStatus.PLAYABLE, targeted.resources().first().learningStatus())
+        assertEquals(original.resourcePracticeSummary("a"), targeted.resourcePracticeSummary("a"))
+        val cleared = targeted.updateResourceLearning("a", ResourceLearningUpdate(
+            null, null, updateStatus = false, updateMastery = false, updatePracticeTarget = true,
+        ))
+        assertNull(cleared.resources().first().practiceTargetMinutes())
+        assertEquals(ResourceLearningStatus.PLAYABLE, cleared.resources().first().learningStatus())
+    }
+
     @Test fun `legacy logs and checkpoints keep old time unassigned and preserve their unknown fields`() {
         val legacy = session().recordPractice(PracticeEntryInput("2026-11-11", "free", "Free", 10, false, emptyMap()))
         assertEquals(0L, legacy.resourcePracticeSummary("a").totalSeconds)

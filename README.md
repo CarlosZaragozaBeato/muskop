@@ -39,6 +39,8 @@ React/Capacitor app in `muskop_front/` is a historical reference.
   independent of learning status, difficulty and recorded time.
 - Recorded time and last practice per resource in guided/free practice, including
   resource selection while playing from memory and resumable attribution.
+- Optional total practice target per resource, shown against recorded time in
+  Library and live during free or routine practice without changing mastery.
 - Open Free practice directly from a resource with that resource selected. The
   timer remains stopped until Start or Continue is pressed.
 - Keep the current timer and practice controls available while a tablature is

@@ -27,6 +27,10 @@ un contador duplicado. La sesión sigue siendo `muskopSession: 2`.
   tanto en Read como en Connections. Una práctica pendiente aún no se incluye.
 - Guardar práctica parcial cuenta solo lo transcurrido; descartar una pendiente
   no añade tiempo al historial. El estado manual de aprendizaje no cambia.
+- Cada recurso puede declarar `learning.practiceTargetMinutes` como entero
+  positivo. Library muestra acumulado/objetivo y permite editarlo o quitarlo;
+  Free practice y las rutinas añaden visualmente el tiempo pendiente actual.
+  Alcanzar la meta solo muestra `Reached`: no cambia status ni mastery.
 
 Al finalizar y guardar, Practice summary presenta el registro, los recursos y el
 acumulado del día, con actualización manual opcional de aprendizaje/maestría.

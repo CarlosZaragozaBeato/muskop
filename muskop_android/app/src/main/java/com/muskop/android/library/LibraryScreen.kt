@@ -87,6 +87,7 @@ import com.muskop.session.organizedResources
 import com.muskop.session.ResourceLearningUpdate
 import com.muskop.session.ResourcePracticeSummary
 import com.muskop.session.resourcePracticeSummary
+import com.muskop.session.practiceTargetMinutes
 import com.muskop.session.resourceStudyPath
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -106,6 +107,9 @@ fun LibraryScreen(
     onPracticeResource: (String) -> Unit,
 ) {
     val resources = remember(session) { session.resources() }
+    val practiceSummaries = remember(session, resources) {
+        resources.associate { it.id to session.resourcePracticeSummary(it.id) }
+    }
     var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
     var resourceHistory by rememberSaveable { mutableStateOf(emptyList<String>()) }
     val viewerStates = rememberSaveableStateHolder()
@@ -172,6 +176,7 @@ fun LibraryScreen(
     } else {
         ResourceList(
             resources = resources,
+            practiceSummaries = practiceSummaries,
             padding = padding,
             onSelect = { resourceHistory = emptyList(); selectedId = it.id },
             onNewResource = { creatingResource = true },
@@ -196,6 +201,7 @@ fun LibraryScreen(
 @Composable
 private fun ResourceList(
     resources: List<SessionResource>,
+    practiceSummaries: Map<String, ResourcePracticeSummary>,
     padding: PaddingValues,
     onSelect: (SessionResource) -> Unit,
     onNewResource: () -> Unit,
@@ -355,6 +361,12 @@ private fun ResourceList(
                             Text("Learning · $it", style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
+                        resource.practiceTargetMinutes()?.let { target ->
+                            val recorded = (practiceSummaries[resource.id]?.totalSeconds ?: 0L) / 60
+                            Text("Practice target · $recorded / $target min${if (recorded >= target) " · Reached" else ""}",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
                         if (resource.tags.isNotEmpty()) {
                             Text(resource.tags.joinToString(" · "), style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -471,12 +483,14 @@ private fun ResourceViewer(
             if (resourceTab == "path") {
                 resourceStudyPathItems(studyPath, onOpenRelated, onReadTarget = { resourceTab = "read" })
             } else if (resourceTab == "connections") {
+                item(key = "resource-practice-target") { ResourcePracticeTargetPanel(resource, practiceSummary, onSave = onUpdateLearning) }
                 item(key = "resource-practice-summary") { ResourcePracticeSummaryPanel(practiceSummary) }
                 resourceConnectionItems(metadata, connections, onOpenRelated)
             } else {
                 item(key = "resource-reading") {
                     readingStates.SaveableStateProvider("reading") { ResourcePreview(resource) }
                 }
+                item(key = "resource-practice-target") { ResourcePracticeTargetPanel(resource, practiceSummary, onSave = onUpdateLearning) }
                 item(key = "resource-practice-summary") { ResourcePracticeSummaryPanel(practiceSummary) }
                 item {
                     TextButton(onClick = { showAbout = !showAbout },

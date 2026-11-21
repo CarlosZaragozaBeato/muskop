@@ -81,11 +81,13 @@ la build con wrapper quedó bloqueada por restricciones del entorno del agente.
       sin iniciar otro cronómetro al abrir la lectura. Implementado reutilizando
       el estado y los callbacks de la práctica; pendiente de build Gradle y
       prueba en dispositivo.
-- [ ] Permitir fijar en cada recurso una meta de tiempo de práctica (por
+- [x] Permitir fijar en cada recurso una meta de tiempo de práctica (por
       ejemplo, 60 minutos) y mostrar tiempo acumulado frente a la meta en
       Library y al usarlo en una rutina. Usar el tiempo ya atribuido al recurso
       en el historial; mantener esta meta independiente del porcentaje manual
-      de dominio y definir qué hacer al alcanzarla o cambiarla.
+      de dominio. Al alcanzarla se marca Reached sin cambiar evaluaciones; puede
+      editarse o quitarse. Implementado; pendiente de build Gradle y prueba en
+      dispositivo.
 - [ ] Crear un perfil de progreso musical de 0 a 100 por áreas y conceptos
       (por ejemplo, cambios de acordes, ritmo, arpegios, escalas o técnicas),
       con evolución temporal y un resumen general en Progress. Relacionar cada

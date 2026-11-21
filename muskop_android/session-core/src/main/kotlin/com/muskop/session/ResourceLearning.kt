@@ -25,21 +25,30 @@ fun SessionResource.learningStatus(): ResourceLearningStatus? {
 fun SessionResource.masteryPercent(): Int? = ((learning as? JsonObject)?.get("masteryPercent") as? JsonPrimitive)
     ?.takeUnless { it.isString }?.intOrNull?.takeIf { it in 0..100 }
 
+fun SessionResource.practiceTargetMinutes(): Int? = ((learning as? JsonObject)?.get("practiceTargetMinutes") as? JsonPrimitive)
+    ?.takeUnless { it.isString }?.intOrNull?.takeIf { it > 0 }
+
 /** Patch flags let one assessment change without replacing unsupported data in the other. */
 data class ResourceLearningUpdate(
     val status: ResourceLearningStatus?,
     val masteryPercent: Int?,
     val updateStatus: Boolean = true,
     val updateMastery: Boolean = true,
+    val practiceTargetMinutes: Int? = null,
+    val updatePracticeTarget: Boolean = false,
 )
 
 fun SessionDocument.updateResourceLearning(resourceId: String, input: ResourceLearningUpdate): SessionDocument {
     require(!input.updateMastery || input.masteryPercent == null || input.masteryPercent in 0..100) {
         "Mastery percentage must be between 0 and 100"
     }
+    require(!input.updatePracticeTarget || input.practiceTargetMinutes == null || input.practiceTargetMinutes in 1..100_000) {
+        "Practice target must be between 1 and 100000 minutes"
+    }
     val changes = buildMap<String, JsonElement> {
         if (input.updateStatus) put("status", input.status?.let { JsonPrimitive(it.value) } ?: JsonNull)
         if (input.updateMastery) put("masteryPercent", input.masteryPercent?.let(::JsonPrimitive) ?: JsonNull)
+        if (input.updatePracticeTarget) put("practiceTargetMinutes", input.practiceTargetMinutes?.let(::JsonPrimitive) ?: JsonNull)
     }
     return updateLearningFields(resourceId, changes)
 }

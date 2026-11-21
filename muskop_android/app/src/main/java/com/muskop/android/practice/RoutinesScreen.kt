@@ -50,8 +50,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.muskop.android.library.ResourcePreview
+import com.muskop.android.library.ResourcePracticeTargetPanel
 import com.muskop.session.ActivePracticeSnapshot
 import com.muskop.session.ResourceLearningUpdate
+import com.muskop.session.ResourcePracticeSummary
 import com.muskop.session.PracticeTime
 import com.muskop.session.PracticeEntryInput
 import com.muskop.session.PracticeRoutine
@@ -60,6 +62,7 @@ import com.muskop.session.SessionDocument
 import com.muskop.session.SessionResource
 import com.muskop.session.activePractice
 import com.muskop.session.resources
+import com.muskop.session.resourcePracticeSummary
 import com.muskop.session.routines
 import com.muskop.session.totalMinutes
 import java.text.SimpleDateFormat
@@ -88,6 +91,9 @@ fun RoutinesScreen(
 ) {
     val routines = remember(session) { session.routines() }
     val resources = remember(session) { session.resources() }
+    val resourceSummaries = remember(session, resources) {
+        resources.associate { it.id to session.resourcePracticeSummary(it.id) }
+    }
     var returnedSnapshot by rememberSaveable { mutableStateOf<ActivePracticeSnapshot?>(null) }
     val persistedSnapshot = remember(session) { session.activePractice() }
     val stored = returnedSnapshot ?: persistedSnapshot
@@ -158,6 +164,7 @@ fun RoutinesScreen(
         FREE_PRACTICE -> FreePracticeScreen(
             padding = padding,
             resources = resources,
+            resourceSummaries = resourceSummaries,
             resume = stored?.takeIf { it.kind == "free" },
             initialResourceId = requestedFreePracticeResourceId,
             onInitialResourceConsumed = { requestedFreePracticeResourceId = null },
@@ -194,6 +201,7 @@ fun RoutinesScreen(
                 RoutinePracticeScreen(
                     routine = routine,
                     resources = resources.associateBy(SessionResource::id),
+                    resourceSummaries = resourceSummaries,
                     resume = stored?.takeIf { it.kind == "routine" && it.routineId == routine.id },
                     padding = padding,
                     onSave = ::review,
@@ -366,6 +374,7 @@ private fun PendingPracticeCard(
 private fun FreePracticeScreen(
     padding: PaddingValues,
     resources: List<SessionResource>,
+    resourceSummaries: Map<String, ResourcePracticeSummary>,
     resume: ActivePracticeSnapshot?,
     initialResourceId: String?,
     onInitialResourceConsumed: () -> Unit,
@@ -503,6 +512,13 @@ private fun FreePracticeScreen(
             }
             selectedResource?.let { resource ->
                 item {
+                    ResourcePracticeTargetPanel(
+                        resource = resource,
+                        summary = resourceSummaries[resource.id] ?: ResourcePracticeSummary(0, null, 0),
+                        currentSessionSeconds = time.resourceSeconds[resource.id] ?: 0,
+                    )
+                }
+                item {
                     TextButton(onClick = { showResource = !showResource }) {
                         Text(if (showResource) "Hide resource · practice from memory" else "Show resource")
                     }
@@ -523,6 +539,7 @@ private fun FreePracticeScreen(
 private fun RoutinePracticeScreen(
     routine: PracticeRoutine,
     resources: Map<String, SessionResource>,
+    resourceSummaries: Map<String, ResourcePracticeSummary>,
     resume: ActivePracticeSnapshot?,
     padding: PaddingValues,
     initiallyPaused: Boolean = false,
@@ -714,6 +731,13 @@ private fun RoutinePracticeScreen(
                     }
                 }
                 if (resource != null) {
+                    item {
+                        ResourcePracticeTargetPanel(
+                            resource = resource,
+                            summary = resourceSummaries[resource.id] ?: ResourcePracticeSummary(0, null, 0),
+                            currentSessionSeconds = time.resourceSeconds[resource.id] ?: 0,
+                        )
+                    }
                     item { ResourcePreview(resource, fullScreenPracticeControls = timerControls) }
                 } else if (block.resourceId != null) {
                     item {

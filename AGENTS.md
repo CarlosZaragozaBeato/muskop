@@ -295,8 +295,11 @@ recursos que simplemente usan el mismo concepto. El aprendizaje personal se
 guarda en `resources[].learning`, separado de
 `content.musical`; usar `setResourceLearningStatus` para cambiarlo. El tiempo
 por recurso vive en `practiceLog[].resourceSeconds` y `resourceLastPracticedAt`,
-con identidad idempotente por práctica y checkpoints en `activePractice`.
-No duplicar estos acumulados dentro de los recursos ni inferir actividad antigua.
+con identidad idempotente por práctica y checkpoints en `activePractice`. La meta
+opcional vive en `resources[].learning.practiceTargetMinutes`; es un objetivo
+total de inversión, no una medida de dominio. Práctica puede sumar visualmente la
+sesión activa, pero no debe duplicarla en el historial. No duplicar estos
+acumulados dentro de los recursos ni inferir actividad antigua.
 
 `SessionDocument` encapsula el `JsonObject` canónico. Al añadir una operación:
 

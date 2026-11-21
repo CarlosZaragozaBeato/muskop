@@ -280,6 +280,9 @@ Un recurso tiene `id`, `title`, `type`, `category` opcional, `tags` opcional y
 contenido son diagramas de acordes. Para teoría usa `type: "THEORY"` y
 `content: {"kind":"theory","body":"Texto"}`; puede incluir `musical`.
 No asumas que Android tiene un editor completo para todos los tipos heredados.
+`learning.practiceTargetMinutes` es una meta opcional positiva elegida por el
+usuario. Consérvala, pero no la interpretes como dominio ni la cambies salvo
+petición explícita. El progreso real se deriva de `practiceLog.resourceSeconds`.
 
 Una rutina tiene `id`, `name`, descripción/categoría opcionales y `blocks`.
 Cada bloque tiene `id`, `name`, `minutes` entero 1–240, `bpm` opcional 20–300,
