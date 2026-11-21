@@ -86,7 +86,7 @@ import com.muskop.session.ResourceView
 import com.muskop.session.organizedResources
 import com.muskop.session.ResourceLearningUpdate
 import com.muskop.session.ResourcePracticeSummary
-import com.muskop.session.resourcePracticeSummary
+import com.muskop.session.resourcePracticeSummaries
 import com.muskop.session.practiceTargetMinutes
 import com.muskop.session.resourceStudyPath
 import kotlinx.serialization.json.JsonArray
@@ -107,9 +107,7 @@ fun LibraryScreen(
     onPracticeResource: (String) -> Unit,
 ) {
     val resources = remember(session) { session.resources() }
-    val practiceSummaries = remember(session, resources) {
-        resources.associate { it.id to session.resourcePracticeSummary(it.id) }
-    }
+    val practiceSummaries = remember(session) { session.resourcePracticeSummaries() }
     var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
     var resourceHistory by rememberSaveable { mutableStateOf(emptyList<String>()) }
     val viewerStates = rememberSaveableStateHolder()
@@ -147,7 +145,7 @@ fun LibraryScreen(
             viewerStates.SaveableStateProvider(selected.id) {
                 ResourceViewer(
                     resource = selected,
-                    practiceSummary = remember(session, selected.id) { session.resourcePracticeSummary(selected.id) },
+                    practiceSummary = practiceSummaries[selected.id] ?: ResourcePracticeSummary(0, null, 0),
                     resources = resources,
                     padding = padding,
                     backDescription = if (resourceHistory.isEmpty()) "Back to library" else "Back to previous resource",

@@ -62,7 +62,7 @@ import com.muskop.session.SessionDocument
 import com.muskop.session.SessionResource
 import com.muskop.session.activePractice
 import com.muskop.session.resources
-import com.muskop.session.resourcePracticeSummary
+import com.muskop.session.resourcePracticeSummaries
 import com.muskop.session.routines
 import com.muskop.session.totalMinutes
 import java.text.SimpleDateFormat
@@ -91,9 +91,7 @@ fun RoutinesScreen(
 ) {
     val routines = remember(session) { session.routines() }
     val resources = remember(session) { session.resources() }
-    val resourceSummaries = remember(session, resources) {
-        resources.associate { it.id to session.resourcePracticeSummary(it.id) }
-    }
+    val resourceSummaries = remember(session) { session.resourcePracticeSummaries() }
     var returnedSnapshot by rememberSaveable { mutableStateOf<ActivePracticeSnapshot?>(null) }
     val persistedSnapshot = remember(session) { session.activePractice() }
     val stored = returnedSnapshot ?: persistedSnapshot

@@ -101,6 +101,8 @@ tiempo previo continúa sin asignar y solo los ticks nuevos reciben recurso.
 
 `resourcePracticeSummary(id)` deriva total, última fecha válida y número de
 prácticas a partir del log; ignora la pendiente y deduplica ids de prácticas.
+Para listas, `resourcePracticeSummaries()` agrega todos los recursos en una sola
+pasada; no llamar repetidamente a la consulta individual para cada tarjeta.
 No depende del título o de los bloques actuales. La consulta sigue funcionando
 por id aunque el recurso ya no exista. Una fecha importada inválida no impide
 mostrar el tiempo explícito, pero no se usa como última fecha.

@@ -23,6 +23,13 @@ El afinador es independiente del contrato de sesión y se puede desarrollar en
 paralelo una vez fijada la versión base. Requiere una rama propia por el trabajo
 de audio, permisos y pruebas en dispositivos reales.
 
+La preescucha de tablaturas con timbre de guitarra es otra vía de audio, pero
+no debe compartir responsabilidades con el afinador: consume eventos TAB v2 y
+programa sonido, mientras el afinador analiza micrófono. Su MVP debe reproducir
+offline notas, acordes, silencios, duraciones y tempo con transporte básico. La
+elección entre muestras y síntesis requiere un prototipo de latencia, tamaño del
+APK y naturalidad; no registrará práctica ni simulará técnicas no soportadas.
+
 ## Estado técnico que condiciona el plan
 
 - La sesión v2 ya conserva recursos, rutinas, historial, campos desconocidos y
@@ -102,6 +109,14 @@ red, solicitar micrófono al abrirse y soportar afinación estándar. Afinacione
 alternativas y lectura de la afinación del recurso pertenecen a una segunda
 entrega. Su validación necesita al menos dos dispositivos o micrófonos, ruido
 ambiente, las seis cuerdas, permiso denegado, pausa y retorno desde segundo plano.
+
+### Vía paralela: preescucha de guitarra
+
+Crear `feat/tab-guitar-preview` después de estabilizar la notación rítmica. El
+primer prototipo debe comparar un banco de muestras pequeño con síntesis de
+cuerda pulsada, medir latencia y APK, y reproducir una sección TAB con su BPM.
+Play/pause/stop, audio focus, interrupciones y segundo plano son obligatorios;
+loop, cambio de tempo y técnicas expresivas pertenecen a entregas posteriores.
 
 ## Cómo medir el progreso sin engañar
 

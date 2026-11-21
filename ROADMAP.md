@@ -116,6 +116,13 @@ la build con wrapper quedó bloqueada por restricciones del entorno del agente.
       alternativas guardables o derivadas del recurso abierto, gestionar el
       permiso de micrófono solo al usar el afinador y ofrecer una salida útil
       cuando el permiso se rechace o la señal sea inestable.
+- [ ] Añadir una preescucha sonora de los recursos TAB para oír cómo deberían
+      sonar con un timbre de guitarra. Debe funcionar sin conexión, respetar
+      notas simultáneas, silencios, duraciones y BPM del recurso/sección, y
+      ofrecer play/pause/stop y selección de compás o sección. Es una referencia
+      de estudio, no una grabación humana ni una prueba de dominio; reproducirla
+      no registra tiempo de práctica. Evaluar muestras frente a síntesis antes
+      de fijar el motor y aproximar técnicas solo cuando el resultado sea claro.
 - [ ] Añadir **Study blocks** como agrupaciones persistentes y ordenadas de
       recursos. Deben servir para recorridos por niveles —por ejemplo, diez
       niveles con varias fases en cada nivel—, para estudiar una canción por

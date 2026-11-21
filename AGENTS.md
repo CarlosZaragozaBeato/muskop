@@ -299,7 +299,9 @@ con identidad idempotente por práctica y checkpoints en `activePractice`. La me
 opcional vive en `resources[].learning.practiceTargetMinutes`; es un objetivo
 total de inversión, no una medida de dominio. Práctica puede sumar visualmente la
 sesión activa, pero no debe duplicarla en el historial. No duplicar estos
-acumulados dentro de los recursos ni inferir actividad antigua.
+acumulados dentro de los recursos ni inferir actividad antigua. Las pantallas
+con listas deben usar `resourcePracticeSummaries()`; la consulta individual
+reconstruye el mapa completo y no debe ejecutarse una vez por recurso.
 
 `SessionDocument` encapsula el `JsonObject` canónico. Al añadir una operación:
 

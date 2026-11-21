@@ -146,5 +146,10 @@ class ResourcePracticeTest {
         val later = PracticeTime().tick("general", "a", "2026-11-12T00:00:01Z")
         val saved = session().recordPractice(entry(later, "later")).recordPractice(entry(earlier, "earlier"))
         assertEquals(ResourcePracticeSummary(2, "2026-11-12T00:00:01Z", 2), saved.resourcePracticeSummary("a"))
+        assertEquals(
+            mapOf("a" to ResourcePracticeSummary(2, "2026-11-12T00:00:01Z", 2)),
+            saved.resourcePracticeSummaries(),
+        )
+        assertEquals(ResourcePracticeSummary(0, null, 0), saved.resourcePracticeSummary("missing"))
     }
 }

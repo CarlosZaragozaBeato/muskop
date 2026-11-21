@@ -23,15 +23,30 @@ data class PracticeTime(
 
 data class ResourcePracticeSummary(val totalSeconds: Long, val lastPracticedAt: String?, val practiceCount: Int)
 
-fun SessionDocument.resourcePracticeSummary(resourceId: String): ResourcePracticeSummary {
+/** Aggregate the complete resource history in one pass for list screens. */
+fun SessionDocument.resourcePracticeSummaries(): Map<String, ResourcePracticeSummary> {
     val entries = practiceEntries().withIndex().distinctBy { (index, entry) ->
         (entry.id != null) to (entry.id ?: index.toString())
-    }.map { it.value }.filter { (it.resourceSeconds[resourceId] ?: 0) > 0 }
-    val last = entries.mapNotNull { entry ->
-        entry.resourceLastPracticedAt[resourceId]?.let { runCatching { Instant.parse(it) }.getOrNull() }
-    }.maxOrNull()?.toString()
-    return ResourcePracticeSummary(entries.sumOf { it.resourceSeconds.getValue(resourceId).toLong() }, last, entries.size)
+    }.map { it.value }
+    data class Accumulator(var seconds: Long = 0, var last: Instant? = null, var count: Int = 0)
+    val totals = mutableMapOf<String, Accumulator>()
+    entries.forEach { entry ->
+        entry.resourceSeconds.filterValues { it > 0 }.forEach { (resourceId, seconds) ->
+            val accumulator = totals.getOrPut(resourceId) { Accumulator() }
+            accumulator.seconds += seconds.toLong()
+            accumulator.count += 1
+            entry.resourceLastPracticedAt[resourceId]
+                ?.let { runCatching { Instant.parse(it) }.getOrNull() }
+                ?.let { at -> if (accumulator.last?.let { previous -> at > previous } != false) accumulator.last = at }
+        }
+    }
+    return totals.mapValues { (_, value) ->
+        ResourcePracticeSummary(value.seconds, value.last?.toString(), value.count)
+    }
 }
+
+fun SessionDocument.resourcePracticeSummary(resourceId: String): ResourcePracticeSummary =
+    resourcePracticeSummaries()[resourceId] ?: ResourcePracticeSummary(0, null, 0)
 
 internal fun validateResourcePractice(seconds: Map<String, Int>, lastAt: Map<String, String>, totalSeconds: Int) {
     require(seconds.keys.all { it.isNotBlank() } && seconds.values.all { it >= 0 }) { "Resource seconds must be non-negative with non-empty ids" }

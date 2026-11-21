@@ -30,8 +30,9 @@ fun SessionDocument.practiceReview(practiceId: String): PracticeReview? {
     val entry = entries.firstOrNull { it.id == practiceId } ?: return null
     // Ambiguous or removed identities keep their history, but cannot offer an assessment editor.
     val library = resources().groupBy { it.id }.mapValues { it.value.singleOrNull() }
+    val summaries = resourcePracticeSummaries()
     val practiced = entry.resourceSeconds.filterValues { it > 0 }.map { (id, seconds) ->
-        PracticedResourceReview(id, library[id], seconds, resourcePracticeSummary(id))
+        PracticedResourceReview(id, library[id], seconds, summaries[id] ?: ResourcePracticeSummary(0, null, 0))
     }
     val day = entries.filter { it.date == entry.date && it.seconds > 0 }
     return PracticeReview(
