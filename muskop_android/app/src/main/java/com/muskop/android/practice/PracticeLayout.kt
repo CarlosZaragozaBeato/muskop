@@ -4,23 +4,22 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material3.Button
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Stop
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -79,33 +78,38 @@ internal fun PracticeControls(
     previousEnabled: Boolean = false,
     nextDescription: String = "Next block",
 ) {
-    Text("$timer · $status", style = MaterialTheme.typography.titleMedium)
     Row(
         Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
+        Text(
+            "$timer · $status",
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.weight(1f),
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
         if (onPrevious != null && !finished) {
             IconButton(onClick = onPrevious, enabled = previousEnabled) {
                 Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Previous block")
             }
         }
-        Button(onClick = if (finished) onFinish else onToggle, modifier = Modifier.weight(1f)) {
-            if (!finished) {
-                Icon(if (running) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, contentDescription = null)
-                Spacer(Modifier.width(8.dp))
-            }
-            Text(primaryLabel)
+        FilledTonalIconButton(onClick = if (finished) onFinish else onToggle) {
+            Icon(
+                if (finished) Icons.Rounded.Check else if (running) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                contentDescription = primaryLabel,
+            )
         }
         if (onNext != null && !finished) {
             IconButton(onClick = onNext) {
                 Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = nextDescription)
             }
         }
-    }
-    if (!finished) {
-        TextButton(onClick = onFinish, enabled = finishEnabled, modifier = Modifier.fillMaxWidth()) {
-            Text("Finish practice")
+        if (!finished) {
+            IconButton(onClick = onFinish, enabled = finishEnabled) {
+                Icon(Icons.Rounded.Stop, contentDescription = "Finish practice")
+            }
         }
     }
 }

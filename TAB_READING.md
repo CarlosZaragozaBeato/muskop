@@ -20,10 +20,16 @@ digitación solicitada es la de la **mano derecha** que toca la cuerda, PIMA.
 - El zoom de lectura admite 50–200 %. En práctica libre o guiada, la pantalla
   completa reutiliza el temporizador y los controles de la sesión activa; abrirla
   no inicia, reinicia ni duplica el cronómetro.
+- La pantalla completa se desplaza manualmente. Se retiraron el inicio automático,
+  las velocidades y la fila Reading scroll para dejar más superficie a la música.
+- Sobre cada ataque se muestra su duración (`1`, `1/2`, `1/4`, `1/8`, `1/16`).
+  `R` identifica un evento sin notas como silencio. Las notas con `technique`
+  reconocida muestran H, P, /, B, ~, PM o <> y una leyenda explica los símbolos.
 
 ## Datos y límites
 
-Se usa el campo `notes[].finger` existente. No hay nueva versión de documento,
+Se usan los campos existentes `events[].duration`, `events[].notes`,
+`notes[].finger` y `notes[].technique`. No hay nueva versión de documento,
 migración, modificación del JSON ni deducción automática del dedo por cuerda.
 Mayúsculas y espacios se normalizan solo para mostrar una PIMA reconocida;
 los valores originales se conservan. La digitación de mano izquierda no se

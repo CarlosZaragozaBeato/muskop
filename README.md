@@ -20,8 +20,11 @@ React/Capacitor app in `muskop_front/` is a historical reference.
 - Initial manual tablature editor for six-string 4/4 material.
 - PIMA beside each supplied note, a hide/show legend, high-contrast frets and
   spaced attacks across full reading, full screen and measure practice.
+- Compact rhythm cues above tablature attacks (`1/4`, `1/8`, etc.), explicit
+  rests and note techniques such as hammer-on, pull-off, slide, bend and vibrato.
 - Routine editor, preparation screen, timed blocks, free practice, pause/resume
-  and an independent metronome. Routine preparation does not start the timer.
+  and an independent metronome. Practice controls use a compact icon row and
+  routine preparation does not start the timer.
 - Progress with practice time, recent activity, streak, goals and skill breakdown.
 - A saved-practice summary for free, completed and partial routine practice:
   exact time, day totals, practiced resources and optional mastery assessment.

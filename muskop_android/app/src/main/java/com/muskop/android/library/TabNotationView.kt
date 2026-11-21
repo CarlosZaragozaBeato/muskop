@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.muskop.session.tabDisplayNotes
 import com.muskop.session.tabReadingRows
+import com.muskop.session.tabRhythmMarkers
 import com.muskop.session.TabDisplayNote
 import kotlinx.serialization.json.JsonObject
 
@@ -51,6 +52,13 @@ internal fun PimaReadingOptions(notes: List<TabDisplayNote>, showPima: Boolean, 
             else -> null
         }
         notice?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        if (notes.any { it.technique.techniqueLabel() != null }) {
+            Text(
+                "Techniques · H hammer-on · P pull-off · / slide · B bend · ~ vibrato · PM palm mute · <> harmonic",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
 
@@ -60,6 +68,7 @@ internal fun TabMeasureLines(
     tuning: List<String>, zoom: Float, availableWidth: Dp, showPima: Boolean,
 ) {
     val notes = remember(measure) { tabDisplayNotes(measure) }
+    val rhythm = remember(measure) { tabRhythmMarkers(measure) }
     val scale = zoom * LocalDensity.current.fontScale
     val rows = remember(notes, measureBeats, stringCount, availableWidth, scale) {
         tabReadingRows(notes, measureBeats, stringCount, availableWidth.value, scale)
@@ -76,17 +85,18 @@ internal fun TabMeasureLines(
         val rowNotes = row.columns.flatMap { it.notes }
         val accessibleNotes = rowNotes.joinToString("; ") { note ->
             "beat ${note.beat}, string ${note.string}, fret ${note.fret}" +
-                (note.pima?.let { ", right hand $it" } ?: ", PIMA not specified")
+                (note.pima?.let { ", right hand $it" } ?: ", PIMA not specified") +
+                (note.technique?.let { ", technique $it" } ?: "")
         }
         Column(Modifier.width(row.widthDp.dp.coerceAtMost(availableWidth))) {
             Text(label, style = MaterialTheme.typography.labelMedium)
             // Only extreme zoom needs horizontal scroll; ordinary dense measures wrap by attack.
             Column(Modifier.horizontalScroll(rememberScrollState())) {
                 Canvas(Modifier.width(row.widthDp.dp)
-                    .height(((16f + (stringCount - 1) * spacingDp + if (annotated) 32f else 18f) * scale).dp)
+                    .height(((44f + (stringCount - 1) * spacingDp + if (annotated) 32f else 18f) * scale).dp)
                     .semantics { contentDescription = "$label, $stringCount strings. $accessibleNotes" }) {
                     val unit = 1.dp.toPx() * scale
-                    val top = 16f * unit
+                    val top = 44f * unit
                     val spacing = spacingDp * unit
                     val bottom = top + (stringCount - 1) * spacing
                     val left = row.startXDp.dp.toPx()
@@ -105,6 +115,17 @@ internal fun TabMeasureLines(
                     val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                         typeface = Typeface.create("monospace", Typeface.BOLD)
                     }
+                    rhythm.filter { it.beat >= row.startBeat && it.beat < row.endBeat }.forEach { marker ->
+                        val rhythmLabel = marker.duration.rhythmLabel()
+                        if (marker.rest || rhythmLabel != null) {
+                            val x = row.xAt(marker.beat).dp.toPx()
+                            paint.color = textColor.toArgb()
+                            paint.textAlign = Paint.Align.CENTER
+                            paint.textSize = 10f * unit
+                            val text = (if (marker.rest) "R" else "") + (rhythmLabel ?: "")
+                            drawIntoCanvas { it.nativeCanvas.drawText(text, x, 14f * unit, paint) }
+                        }
+                    }
                     tuning.asReversed().take(stringCount).forEachIndexed { string, name ->
                         paint.color = textColor.toArgb()
                         paint.textAlign = Paint.Align.RIGHT
@@ -122,6 +143,11 @@ internal fun TabMeasureLines(
                             drawRoundRect(surface, Offset(x - halfWidth, y - 11f * unit), Size(halfWidth * 2, 22f * unit), CornerRadius(3f * unit))
                             paint.color = textColor.toArgb()
                             drawIntoCanvas { it.nativeCanvas.drawText(fret, x, y + 5f * unit, paint) }
+                            note.technique.techniqueLabel()?.let { technique ->
+                                paint.textSize = 10f * unit
+                                paint.color = fingerColor.toArgb()
+                                drawIntoCanvas { it.nativeCanvas.drawText(technique, x, y - 15f * unit, paint) }
+                            }
                             val finger = note.pima
                             if (showPima && finger != null) {
                                 drawRoundRect(fingerColor, Offset(x - 8f * unit, y + 12f * unit), Size(16f * unit, 16f * unit), CornerRadius(4f * unit))
@@ -135,4 +161,24 @@ internal fun TabMeasureLines(
             }
         }
     }
+}
+
+private fun String?.rhythmLabel(): String? = when (this?.trim()?.lowercase()) {
+    "whole" -> "1"
+    "half" -> "1/2"
+    "quarter" -> "1/4"
+    "eighth" -> "1/8"
+    "sixteenth" -> "1/16"
+    else -> null
+}
+
+private fun String?.techniqueLabel(): String? = when (this?.trim()?.lowercase()) {
+    "hammer", "hammeron", "hammer-on" -> "H"
+    "pull", "pulloff", "pull-off" -> "P"
+    "slide" -> "/"
+    "bend" -> "B"
+    "vibrato" -> "~"
+    "palmmute", "palm-mute" -> "PM"
+    "harmonic" -> "<>"
+    else -> null
 }

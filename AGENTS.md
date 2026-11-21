@@ -194,7 +194,8 @@ acordada, con decisiones implementadas y propuestas todavía pendientes.
 - `practice/PracticeLayout.kt` comparte cabecera, zona de lectura y controles
   fijos entre práctica libre/guiada. Las barras globales se ocultan durante
   práctica activa y se restauran al salir. El metrónomo es independiente del
-  temporizador y sus tempos se eligen desde un diálogo.
+  temporizador y sus tempos se eligen desde un diálogo. Los controles son una
+  fila compacta de iconos; mantener descripciones accesibles al modificarlos.
 - Sin recurso, `PracticeFocusPanel.kt` da protagonismo al tiempo y estado.
   Free practice permite buscar y filtrar recursos por tipo desde
   `PracticeResourceChooser.kt`, cambiarlos o quitarlos. La selección también
@@ -212,7 +213,9 @@ acordada, con decisiones implementadas y propuestas todavía pendientes.
 - Lectura continua: Full resource es la vista inicial y distribuye los compases
   en filas. Un compás denso puede continuar en partes numeradas sin modificar
   sus datos. El icono de pantalla completa abre `TabReadingSheet.kt`, con zoom,
-  pantalla encendida y desplazamiento automático opcional. Durante una práctica,
+  pantalla encendida y desplazamiento manual. No reintroducir Reading scroll sin
+  una necesidad validada: se retiró para priorizar superficie de partitura.
+  Durante una práctica,
   la vista conserva el mismo temporizador y controles; no crea un segundo estado
   de práctica. Este desplazamiento
   no reproduce audio ni se sincroniza con BPM; se pausa al arrastrar, llegar al

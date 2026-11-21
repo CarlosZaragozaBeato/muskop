@@ -16,9 +16,29 @@ class TabReadingLayoutTest {
         val before = measure.toString()
         val notes = tabDisplayNotes(measure)
         assertEquals(listOf("p", "i", "m", "a"), notes.map { it.pima })
+        assertEquals("quarter", notes.first().duration)
+        assertEquals("slide", notes.first().technique)
         val rows = tabReadingRows(notes, 4.0, 6, 280f, 1f)
         assertEquals(1, rows.single().columns.size)
         assertEquals(notes, rows.single().columns.single().notes)
+        assertEquals(before, measure.toString())
+    }
+
+    @Test fun `rhythm projection exposes durations and explicit rests without changing the measure`() {
+        val measure = Json.parseToJsonElement("""{"events":[
+          {"beat":1,"duration":"quarter","notes":[{"string":1,"fret":3,"technique":"hammer"}]},
+          {"beat":2,"duration":"eighth","notes":[]},
+          {"beat":2.5,"duration":"eighth"}]}""") as JsonObject
+        val before = measure.toString()
+        assertEquals(
+            listOf(
+                TabRhythmMarker(1.0, "quarter", false),
+                TabRhythmMarker(2.0, "eighth", true),
+                TabRhythmMarker(2.5, "eighth", true),
+            ),
+            tabRhythmMarkers(measure),
+        )
+        assertEquals("hammer", tabDisplayNotes(measure).single().technique)
         assertEquals(before, measure.toString())
     }
 

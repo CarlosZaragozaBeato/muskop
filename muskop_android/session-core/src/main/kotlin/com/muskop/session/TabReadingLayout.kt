@@ -10,20 +10,50 @@ import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.intOrNull
 
 /** Read projection only; the document remains untouched, including unsupported finger values. */
-data class TabDisplayNote(val beat: Double, val string: Int, val fret: Int, val finger: String?) {
+data class TabDisplayNote(
+    val beat: Double,
+    val string: Int,
+    val fret: Int,
+    val finger: String?,
+    val duration: String? = null,
+    val technique: String? = null,
+) {
     val pima: String? get() = finger?.trim()?.lowercase(Locale.ROOT)?.takeIf { it in setOf("p", "i", "m", "a") }
 }
+
+data class TabRhythmMarker(val beat: Double, val duration: String?, val rest: Boolean)
+
+fun tabRhythmMarkers(measure: JsonObject): List<TabRhythmMarker> = (measure["events"] as? JsonArray)
+    .orEmpty().mapNotNull { item ->
+        val event = item as? JsonObject ?: return@mapNotNull null
+        val beat = (event["beat"] as? JsonPrimitive)?.doubleOrNull?.takeIf { it.isFinite() }
+            ?: return@mapNotNull null
+        val notes = event["notes"] as? JsonArray
+        TabRhythmMarker(
+            beat = beat,
+            duration = (event["duration"] as? JsonPrimitive)?.contentOrNull,
+            rest = notes == null || notes.isEmpty(),
+        )
+    }
 
 fun tabDisplayNotes(measure: JsonObject): List<TabDisplayNote> = (measure["events"] as? JsonArray)
     .orEmpty().flatMap { item ->
         val event = item as? JsonObject ?: return@flatMap emptyList()
         val beat = (event["beat"] as? JsonPrimitive)?.doubleOrNull?.takeIf { it.isFinite() }
             ?: return@flatMap emptyList()
+        val duration = (event["duration"] as? JsonPrimitive)?.contentOrNull
         (event["notes"] as? JsonArray).orEmpty().mapNotNull { noteItem ->
             val note = noteItem as? JsonObject ?: return@mapNotNull null
             val string = (note["string"] as? JsonPrimitive)?.intOrNull ?: return@mapNotNull null
             val fret = (note["fret"] as? JsonPrimitive)?.intOrNull ?: return@mapNotNull null
-            TabDisplayNote(beat, string, fret, (note["finger"] as? JsonPrimitive)?.contentOrNull)
+            TabDisplayNote(
+                beat = beat,
+                string = string,
+                fret = fret,
+                finger = (note["finger"] as? JsonPrimitive)?.contentOrNull,
+                duration = duration,
+                technique = (note["technique"] as? JsonPrimitive)?.contentOrNull,
+            )
         }
     }
 
