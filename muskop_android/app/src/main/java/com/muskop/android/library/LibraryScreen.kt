@@ -54,6 +54,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
@@ -108,6 +109,10 @@ fun LibraryScreen(
     onPracticeResource: (String) -> Unit,
     onSaveStudyBlock: (StudyBlockInput) -> Unit,
     onDeleteStudyBlock: (String) -> Unit,
+    requestedStudyBlockId: String?,
+    requestedStudyStageId: String?,
+    onStudyBlockTargetConsumed: () -> Unit,
+    onPracticeStudyItem: (String, String, String) -> Unit,
 ) {
     val resources = remember(session) { session.resources() }
     val practiceSummaries = remember(session) { session.resourcePracticeSummaries() }
@@ -126,6 +131,19 @@ fun LibraryScreen(
     var importOpen by rememberSaveable { mutableStateOf(false) }
     var importNotice by rememberSaveable { mutableStateOf<String?>(null) }
     var librarySection by rememberSaveable { mutableStateOf("resources") }
+    var focusedStudyBlockId by rememberSaveable { mutableStateOf<String?>(null) }
+    var focusedStudyStageId by rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(requestedStudyBlockId, requestedStudyStageId) {
+        if (requestedStudyBlockId != null) {
+            selectedId = null
+            editingId = null
+            creatingResource = false
+            librarySection = "study"
+            focusedStudyBlockId = requestedStudyBlockId
+            focusedStudyStageId = requestedStudyStageId
+            onStudyBlockTargetConsumed()
+        }
+    }
     if (importOpen) ResourceImportDialog(
         existingResources = resources, onImport = onImportResources,
         onClose = { importOpen = false },
@@ -184,6 +202,10 @@ fun LibraryScreen(
                 onShowResources = { librarySection = "resources" },
                 onSave = onSaveStudyBlock,
                 onDelete = onDeleteStudyBlock,
+                initialBlockId = focusedStudyBlockId,
+                focusStageId = focusedStudyStageId,
+                onFocusConsumed = { focusedStudyBlockId = null; focusedStudyStageId = null },
+                onPracticeItem = onPracticeStudyItem,
             )
         } else ResourceList(
             resources = resources,

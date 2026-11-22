@@ -49,6 +49,8 @@ React/Capacitor app in `muskop_front/` is a historical reference.
   and explicit gaps in the library, derived from its applied musical concepts.
 - Study blocks in Library for ordered level, song or custom plans, with editable
   stages, resource references, explicit progress and unavailable-item warnings.
+- Start a study-block item in Free practice and return to the same highlighted
+  stage after saving, using the existing timer and resource attribution.
 - Light and dark themes; English interface, user content kept in its own language.
 
 A resource that **trains** `transition:a-minor_to_c-major` can prepare another

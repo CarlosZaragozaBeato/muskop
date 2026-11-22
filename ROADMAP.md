@@ -143,6 +143,12 @@ la build con wrapper quedó bloqueada por restricciones del entorno del agente.
       avisos de referencias/organización; pendiente de build Gradle y prueba con
       una sesión que contenga recorridos reales.
 
+- [x] Integrar items de Study blocks con Free practice: abrir el recurso con el
+      temporizador existente y, tras guardar el resumen, volver al mismo bloque
+      y etapa resaltada. Salir sin guardar limpia el contexto; practicar no
+      completa automáticamente el item. Implementado; pendiente de prueba con
+      Study blocks reales en dispositivo.
+
 - [ ] Al terminar las funcionalidades planificadas, realizar una fase conjunta
       de diseño y rendimiento. Cada mejora visual deberá revisar recomposiciones,
       cálculos repetidos, agregaciones, listas grandes, memoria y tiempos de

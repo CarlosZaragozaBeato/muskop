@@ -218,6 +218,9 @@ acordada, con decisiones implementadas y propuestas todavía pendientes.
   detalle y editor usan `studyBlocks()` una vez por sesión; etapas/items conservan
   ids y estados propios. El selector referencia recursos existentes y una
   referencia ausente debe seguir visible hasta sustitución o retirada explícita.
+  Un item disponible abre Free practice mediante el enrutado de `MuskopApp` y
+  vuelve a bloque/etapa al cerrar un resumen guardado. No crear otro cronómetro
+  ni completar items a partir del tiempo; abandonar práctica limpia el retorno.
 - Dentro del recurso: cabecera fija, zoom desplegable, afinación/notas/detalles
   plegables y contenido musical prioritario. Los detalles se abren si el dibujo
   no puede representar las notas. `ResourcePreview` es compartido con Práctica:

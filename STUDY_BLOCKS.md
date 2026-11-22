@@ -65,3 +65,11 @@ Active/Hidden/Completed, learning status, mastery or practice targets.
 Unknown session, block, stage and item fields are preserved. Older sessions with
 no `studyBlocks` read as an empty list; newly created sessions contain an empty
 array. Independent package import/export is intentionally out of scope.
+
+## Practice navigation
+
+An available item can open the existing Free practice flow with its resource
+selected. Saving and closing the summary returns to the originating block and
+scrolls to/highlights its stage. Leaving practice without saving clears that
+navigation context. Time remains ordinary resource-attributed practice; opening
+an item does not create another timer or automatically complete its status.

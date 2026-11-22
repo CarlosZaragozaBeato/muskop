@@ -88,6 +88,8 @@ fun RoutinesScreen(
     onSaveRoutine: (RoutineEditorInput) -> Unit,
     onDeleteRoutine: (String) -> Unit,
     onPracticeModeChanged: (Boolean) -> Unit = {},
+    onPracticeFinished: () -> Unit = {},
+    onPracticeAbandoned: () -> Unit = {},
 ) {
     val routines = remember(session) { session.routines() }
     val resources = remember(session) { session.resources() }
@@ -122,7 +124,12 @@ fun RoutinesScreen(
     reviewEntry?.let { entry ->
         PracticeSummaryScreen(
             session, entry, padding, onRecordPractice, onReviewResourceLearning,
-            onDone = { reviewEntry = null; reviewSnapshot = null; returnedSnapshot = null },
+            onDone = {
+                reviewEntry = null
+                reviewSnapshot = null
+                returnedSnapshot = null
+                onPracticeFinished()
+            },
             onReturnToPractice = {
                 reviewSnapshot?.let { snapshot ->
                     returnedSnapshot = snapshot
@@ -169,7 +176,7 @@ fun RoutinesScreen(
             onSave = ::review,
             onPersist = onSaveActive,
             onClear = onClearActive,
-            onBack = { returnedSnapshot = null; target = null },
+            onBack = { returnedSnapshot = null; target = null; onPracticeAbandoned() },
         )
         null -> RoutineList(
             routines = routines,
@@ -206,7 +213,7 @@ fun RoutinesScreen(
                     initiallyPaused = returnedSnapshot != null,
                     onPersist = onSaveActive,
                     onClear = onClearActive,
-                    onBack = { returnedSnapshot = null; practiceTarget = null; target = null },
+                    onBack = { returnedSnapshot = null; practiceTarget = null; target = null; onPracticeAbandoned() },
                 )
             }
         }

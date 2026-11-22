@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.*
@@ -26,13 +27,25 @@ internal fun StudyBlocksScreen(
     onShowResources: () -> Unit,
     onSave: (StudyBlockInput) -> Unit,
     onDelete: (String) -> Unit,
+    initialBlockId: String?,
+    focusStageId: String?,
+    onFocusConsumed: () -> Unit,
+    onPracticeItem: (String, String, String) -> Unit,
 ) {
     val blocks = remember(session) { session.studyBlocks() }
-    var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
+    var selectedId by rememberSaveable { mutableStateOf(initialBlockId) }
+    var focusedStageId by rememberSaveable { mutableStateOf(focusStageId) }
     var editingId by rememberSaveable { mutableStateOf<String?>(null) }
     var creating by rememberSaveable { mutableStateOf(false) }
     val selected = blocks.firstOrNull { it.id == selectedId }
     val editing = blocks.firstOrNull { it.id == editingId }
+    LaunchedEffect(initialBlockId, focusStageId) {
+        if (initialBlockId != null) {
+            selectedId = initialBlockId
+            focusedStageId = focusStageId
+            onFocusConsumed()
+        }
+    }
 
     when {
         creating || editingId != null -> StudyBlockEditor(
@@ -49,6 +62,8 @@ internal fun StudyBlocksScreen(
             onBack = { selectedId = null },
             onEdit = { editingId = selected.id },
             onDelete = { onDelete(selected.id); selectedId = null },
+            focusStageId = focusedStageId,
+            onPracticeItem = { resourceId, stageId -> onPracticeItem(resourceId, selected.id, stageId) },
         )
         else -> StudyBlockList(
             blocks = blocks,
@@ -133,6 +148,8 @@ private fun StudyBlockDetail(
     onBack: () -> Unit,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
+    focusStageId: String?,
+    onPracticeItem: (String, String) -> Unit,
 ) {
     BackHandler(onBack = onBack)
     var confirmDelete by rememberSaveable(block.id) { mutableStateOf(false) }
@@ -143,8 +160,16 @@ private fun StudyBlockDetail(
         confirmButton = { TextButton({ confirmDelete = false; onDelete() }) { Text("Delete") } },
         dismissButton = { TextButton({ confirmDelete = false }) { Text("Cancel") } },
     )
+    val listState = rememberLazyListState()
+    LaunchedEffect(block.id, focusStageId) {
+        val stageIndex = block.stages.indexOfFirst { it.id == focusStageId }
+        if (stageIndex >= 0) {
+            listState.animateScrollToItem(1 + (if (block.description == null) 0 else 1) + stageIndex)
+        }
+    }
     LazyColumn(
-        Modifier.fillMaxSize().padding(padding),
+        state = listState,
+        modifier = Modifier.fillMaxSize().padding(padding),
         contentPadding = PaddingValues(20.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
@@ -162,7 +187,11 @@ private fun StudyBlockDetail(
         block.description?.let { item { Text(it) } }
         if (block.stages.isEmpty()) item { Text("This block has no stages yet.", color = MaterialTheme.colorScheme.onSurfaceVariant) }
         items(block.stages, key = StudyStage::id) { stage ->
-            Card(Modifier.fillMaxWidth()) {
+            Card(
+                Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(containerColor = if (stage.id == focusStageId)
+                    MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow),
+            ) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(stage.title, style = MaterialTheme.typography.titleMedium)
                     Text(stage.status.label(), style = MaterialTheme.typography.labelMedium,
@@ -180,6 +209,11 @@ private fun StudyBlockDetail(
                                 resource?.organizationLabel()?.let { organization ->
                                     Text(organization, style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                            }
+                            if (resource != null) {
+                                IconButton(onClick = { onPracticeItem(resource.id, stage.id) }) {
+                                    Icon(Icons.Rounded.PlayArrow, contentDescription = "Practice ${resource.title}")
                                 }
                             }
                         }

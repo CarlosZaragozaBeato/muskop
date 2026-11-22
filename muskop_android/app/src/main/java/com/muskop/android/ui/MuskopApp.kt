@@ -90,6 +90,8 @@ fun MuskopApp(
     var destination by rememberSaveable { mutableStateOf(Destination.Home) }
     var pendingPractice by rememberSaveable { mutableStateOf<String?>(null) }
     var pendingPracticeResource by rememberSaveable { mutableStateOf<String?>(null) }
+    var returnStudyBlockId by rememberSaveable { mutableStateOf<String?>(null) }
+    var returnStudyStageId by rememberSaveable { mutableStateOf<String?>(null) }
     var practiceUiActive by remember { mutableStateOf(false) }
     val practiceMode = practiceUiActive && destination == Destination.Routines && state is SessionUiState.Ready
 
@@ -135,12 +137,18 @@ fun MuskopApp(
                 session = state.session,
                 pendingPractice = pendingPractice,
                 pendingPracticeResource = pendingPracticeResource,
+                requestedStudyBlockId = returnStudyBlockId.takeIf { destination == Destination.Library },
+                requestedStudyStageId = returnStudyStageId.takeIf { destination == Destination.Library },
                 onStartPractice = { target ->
+                    returnStudyBlockId = null
+                    returnStudyStageId = null
                     pendingPractice = target
                     pendingPracticeResource = null
                     destination = Destination.Routines
                 },
                 onStartResourcePractice = { resourceId ->
+                    returnStudyBlockId = null
+                    returnStudyStageId = null
                     pendingPractice = FREE_PRACTICE_TARGET
                     pendingPracticeResource = resourceId
                     destination = Destination.Routines
@@ -148,6 +156,20 @@ fun MuskopApp(
                 onPracticeConsumed = {
                     pendingPractice = null
                     pendingPracticeResource = null
+                },
+                onStartStudyBlockPractice = { resourceId, blockId, stageId ->
+                    returnStudyBlockId = blockId
+                    returnStudyStageId = stageId
+                    pendingPractice = FREE_PRACTICE_TARGET
+                    pendingPracticeResource = resourceId
+                    destination = Destination.Routines
+                },
+                onPracticeFinished = {
+                    if (returnStudyBlockId != null) destination = Destination.Library
+                },
+                onStudyBlockTargetConsumed = {
+                    returnStudyBlockId = null
+                    returnStudyStageId = null
                 },
                 onPracticeModeChanged = { practiceUiActive = it },
                 onImportSession = onImportSession,
@@ -179,9 +201,14 @@ private fun DestinationContent(
     session: SessionDocument,
     pendingPractice: String?,
     pendingPracticeResource: String?,
+    requestedStudyBlockId: String?,
+    requestedStudyStageId: String?,
     onStartPractice: (String) -> Unit,
     onStartResourcePractice: (String) -> Unit,
     onPracticeConsumed: () -> Unit,
+    onStartStudyBlockPractice: (String, String, String) -> Unit,
+    onPracticeFinished: () -> Unit,
+    onStudyBlockTargetConsumed: () -> Unit,
     onPracticeModeChanged: (Boolean) -> Unit,
     onImportSession: () -> Unit,
     onExportSession: () -> Unit,
@@ -215,6 +242,8 @@ private fun DestinationContent(
             onClearActive = onClearActivePractice,
             onSaveRoutine = onSaveRoutine,
             onDeleteRoutine = onDeleteRoutine,
+            onPracticeFinished = onPracticeFinished,
+            onPracticeAbandoned = onStudyBlockTargetConsumed,
         )
         Destination.Library -> LibraryScreen(
             session = session,
@@ -227,6 +256,10 @@ private fun DestinationContent(
             onPracticeResource = onStartResourcePractice,
             onSaveStudyBlock = onSaveStudyBlock,
             onDeleteStudyBlock = onDeleteStudyBlock,
+            requestedStudyBlockId = requestedStudyBlockId,
+            requestedStudyStageId = requestedStudyStageId,
+            onStudyBlockTargetConsumed = onStudyBlockTargetConsumed,
+            onPracticeStudyItem = onStartStudyBlockPractice,
         )
         Destination.Progress -> ProgressScreen(session, padding, onSavePracticeGoals)
         Destination.Settings -> SettingsScreen(
