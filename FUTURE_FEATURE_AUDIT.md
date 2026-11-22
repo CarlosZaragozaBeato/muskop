@@ -100,6 +100,7 @@ Decisiones que deben mantenerse:
 | P6 | Gestión de recursos desde Settings | Filtros y acciones en lote por tipo/estado. Antes del borrado rápido debe existir recuperación clara desde `trash` y advertencia de vínculos con rutinas y Study blocks. |
 | P7 | Borrador de rutina desde Study path e importadores de planes | Aprovecha el contrato estable de Study blocks y evita crear un segundo formato incompatible para recorridos generados. |
 | P8 | Notación avanzada y otras ampliaciones del motor | Alto esfuerzo visual y musical; conviene abordarlo por técnicas concretas y fixtures reales después del flujo de estudio. |
+| P9 | Revisión final de diseño y rendimiento | Optimizar recomposiciones, agregaciones, listas, memoria y apertura sobre la sesión real; toda mejora visual debe conservar o mejorar la fluidez medida. |
 
 ### Vía paralela: afinador
 

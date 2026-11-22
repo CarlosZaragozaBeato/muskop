@@ -189,6 +189,10 @@ acordada, con decisiones implementadas y propuestas todavía pendientes.
 - Tema: superficies neutras en claro/oscuro; naranja para acciones y estados.
   Emparejar cada superficie con su color de contenido. Los números sobre
   círculos naranjas usan `onPrimary`; evitar textos pequeños naranjas sobre blanco.
+- Diseño y rendimiento se revisan juntos. Evitar parsear/agregar historial o
+  construir colecciones grandes dentro de cada tarjeta o recomposición; calcular
+  una vez por `SessionDocument`, memorizar proyecciones y usar listas perezosas.
+  Después de todas las features habrá una auditoría final con la sesión real.
 - Inicio: acción de práctica antes de métricas. Rutinas: tarjetas que abren
   preparación; edición desde el detalle y tratamiento explícito de rutinas vacías.
 - `practice/PracticeLayout.kt` comparte cabecera, zona de lectura y controles
@@ -287,6 +291,8 @@ relaciones, restauración de estado, accesibilidad o toda la persistencia.
 El contrato opcional `content.musical` v1 está en `RESOURCE_METADATA.md`.
 Es la fuente única de metadatos musicales (conceptos, función y dificultad),
 independiente de los tags de organización y de `exercise.level` heredado.
+El contrato persistente de planes ordenados está en `STUDY_BLOCKS.md`; sus
+estados son locales al bloque y no deben cambiar organización o aprendizaje.
 `importTabResource` conecta la validación de tablaturas con el editor; no
 duplicar ese mapeo en Compose. `resourceConnections` deriva relaciones musicales
 sin mutar la sesión; Library las muestra desde Connections con dificultad,

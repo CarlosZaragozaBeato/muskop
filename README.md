@@ -105,6 +105,7 @@ learning status is independent of difficulty and practice time.
 | [RESOURCE_PRACTICE.md](RESOURCE_PRACTICE.md) | Resource time, last practice, checkpoints and idempotent recording |
 | [PRACTICE_REVIEW.md](PRACTICE_REVIEW.md) | End-of-practice summary, day totals, save retry and manual assessment |
 | [RESOURCE_STUDY_PATH.md](RESOURCE_STUDY_PATH.md) | Direct study sequence toward a target resource and missing preparation |
+| [STUDY_BLOCKS.md](STUDY_BLOCKS.md) | Persistent ordered study-plan contract, states and ownership rules |
 | [DESIGN_DIRECTION.md](DESIGN_DIRECTION.md) | Agreed visual baseline and remaining design proposals |
 | [TAB_READING.md](TAB_READING.md) | PIMA, contrast and dense-measure reading behavior |
 | [ROADMAP.md](ROADMAP.md) | Current status followed by historical decisions |

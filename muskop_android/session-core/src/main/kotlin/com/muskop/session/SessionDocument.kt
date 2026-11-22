@@ -56,6 +56,7 @@ internal val KNOWN_TOP_LEVEL_KEYS = setOf(
     "user",
     "resources",
     "routines",
+    "studyBlocks",
     "practiceLog",
     "experience",
     "bonusXp",

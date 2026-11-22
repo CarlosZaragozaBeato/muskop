@@ -292,6 +292,20 @@ para tempo libre. Habilidades admitidas por la UI:
 `general`, `arpegios`, `cambios-acordes`, `patrones`, `velocidad`, `tecnica`,
 `repertorio`. Mantén estas claves aunque el contenido esté en otro idioma.
 
+### Study blocks
+
+`studyBlocks` contiene planes ordenados de tipo `levels`, `song` o `custom`.
+Cada bloque tiene id estable, title, description opcional, status
+`active|completed|archived`, fechas y `stages`. Cada etapa tiene id, title,
+order, status `planned|current|completed`, notes opcionales e `items`. Cada item
+tiene id, `resourceId`, role opcional, status
+`planned|current|completed|skipped`, addedAt y completedAt opcional.
+
+Conserva ids, orden, estados, fechas y campos desconocidos. Un item referencia
+un recurso: no copies el recurso ni elimines la entrada si falta. No cambies el
+estado global, aprendizaje, dominio o meta del recurso al completar una etapa.
+Contrato completo: `STUDY_BLOCKS.md`.
+
 ## 8. Documento de tablatura v2
 
 En una importación individual este documento es la raíz del archivo. Dentro

@@ -123,13 +123,15 @@ la build con wrapper quedó bloqueada por restricciones del entorno del agente.
       de estudio, no una grabación humana ni una prueba de dominio; reproducirla
       no registra tiempo de práctica. Evaluar muestras frente a síntesis antes
       de fijar el motor y aproximar técnicas solo cuando el resultado sea claro.
-- [ ] Añadir **Study blocks** como agrupaciones persistentes y ordenadas de
+- [x] Añadir el contrato de **Study blocks** como agrupaciones persistentes y ordenadas de
       recursos. Deben servir para recorridos por niveles —por ejemplo, diez
       niveles con varias fases en cada nivel—, para estudiar una canción por
       partes y para planes personalizados. Cada bloque tendrá etapas, recursos,
       notas y un estado propio; se podrá crear, reordenar, sustituir, retirar o
       completar material sin cambiar automáticamente el estado global del
-      recurso en Library.
+      recurso en Library. Implementado en `session-core`, con preservación de
+      campos, referencias ausentes y papelera; pendiente de build Gradle antes
+      de construir la UI.
 - [ ] Incorporar en Library un apartado organizado para listar, abrir y editar
       Study blocks, ver la fase actual y el avance, y detectar referencias a
       recursos ocultos, completados o eliminados. Quitar un recurso de un bloque
@@ -137,6 +139,11 @@ la build con wrapper quedó bloqueada por restricciones del entorno del agente.
       debe eliminar silenciosamente el historial del bloque. Exportar los
       bloques dentro de la sesión y documentar el contrato para que los agentes
       puedan generar o actualizar recorridos conservando ids y progreso.
+
+- [ ] Al terminar las funcionalidades planificadas, realizar una fase conjunta
+      de diseño y rendimiento. Cada mejora visual deberá revisar recomposiciones,
+      cálculos repetidos, agregaciones, listas grandes, memoria y tiempos de
+      apertura con la sesión real; no aceptar un rediseño que empeore la fluidez.
 
 Estas propuestas quedan aparcadas mientras esté vigente el
 [plan de consolidación](CONSOLIDATION_PLAN.md).
