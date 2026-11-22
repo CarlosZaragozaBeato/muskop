@@ -29,6 +29,8 @@ React/Capacitor app in `muskop_front/` is a historical reference.
   and an independent metronome. Practice controls use a compact icon row and
   routine preparation does not start the timer.
 - Progress with practice time, recent activity, streak, goals and skill breakdown.
+- A versioned 0–100 musical profile with manual assessments, confidence and
+  history. Practice evidence is shown separately and never raises the score.
 - A saved-practice summary for free, completed and partial routine practice:
   exact time, day totals, practiced resources and optional mastery assessment.
 - Imported musical concepts and difficulty. Resource **Connections** show
@@ -110,6 +112,7 @@ learning status is independent of difficulty and practice time.
 | [PRACTICE_REVIEW.md](PRACTICE_REVIEW.md) | End-of-practice summary, day totals, save retry and manual assessment |
 | [RESOURCE_STUDY_PATH.md](RESOURCE_STUDY_PATH.md) | Direct study sequence toward a target resource and missing preparation |
 | [STUDY_BLOCKS.md](STUDY_BLOCKS.md) | Persistent ordered study-plan contract, states and ownership rules |
+| [MUSICAL_PROFILE.md](MUSICAL_PROFILE.md) | Manual 0–100 area assessments, history and separate practice evidence |
 | [DESIGN_DIRECTION.md](DESIGN_DIRECTION.md) | Agreed visual baseline and remaining design proposals |
 | [TAB_READING.md](TAB_READING.md) | PIMA, contrast and dense-measure reading behavior |
 | [ROADMAP.md](ROADMAP.md) | Current status followed by historical decisions |

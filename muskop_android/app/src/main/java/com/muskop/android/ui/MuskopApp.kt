@@ -46,6 +46,7 @@ import com.muskop.android.session.SessionUiState
 import com.muskop.session.ActivePracticeSnapshot
 import com.muskop.session.PracticeEntryInput
 import com.muskop.session.PracticeGoals
+import com.muskop.session.MusicalAssessmentInput
 import com.muskop.session.ResourceImportBatch
 import com.muskop.session.ResourceEditorInput
 import com.muskop.session.ResourceOrganizationUpdate
@@ -79,6 +80,7 @@ fun MuskopApp(
     onSaveRoutine: (RoutineEditorInput) -> Unit,
     onDeleteRoutine: (String) -> Unit,
     onSavePracticeGoals: (PracticeGoals) -> Unit,
+    onSaveMusicalAssessment: (MusicalAssessmentInput) -> Unit,
     onSaveResource: (ResourceEditorInput) -> Unit,
     onImportResources: (ResourceImportBatch, (Result<Int>) -> Unit) -> Unit,
     onDeleteResource: (String) -> Unit,
@@ -181,6 +183,7 @@ fun MuskopApp(
                 onSaveRoutine = onSaveRoutine,
                 onDeleteRoutine = onDeleteRoutine,
                 onSavePracticeGoals = onSavePracticeGoals,
+                onSaveMusicalAssessment = onSaveMusicalAssessment,
                 onSaveResource = onSaveResource,
                 onImportResources = onImportResources,
                 onDeleteResource = onDeleteResource,
@@ -219,6 +222,7 @@ private fun DestinationContent(
     onSaveRoutine: (RoutineEditorInput) -> Unit,
     onDeleteRoutine: (String) -> Unit,
     onSavePracticeGoals: (PracticeGoals) -> Unit,
+    onSaveMusicalAssessment: (MusicalAssessmentInput) -> Unit,
     onSaveResource: (ResourceEditorInput) -> Unit,
     onImportResources: (ResourceImportBatch, (Result<Int>) -> Unit) -> Unit,
     onDeleteResource: (String) -> Unit,
@@ -261,7 +265,7 @@ private fun DestinationContent(
             onStudyBlockTargetConsumed = onStudyBlockTargetConsumed,
             onPracticeStudyItem = onStartStudyBlockPractice,
         )
-        Destination.Progress -> ProgressScreen(session, padding, onSavePracticeGoals)
+        Destination.Progress -> ProgressScreen(session, padding, onSavePracticeGoals, onSaveMusicalAssessment)
         Destination.Settings -> SettingsScreen(
             session = session,
             padding = padding,

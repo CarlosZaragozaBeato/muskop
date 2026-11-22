@@ -88,7 +88,7 @@ la build con wrapper quedó bloqueada por restricciones del entorno del agente.
       de dominio. Al alcanzarla se marca Reached sin cambiar evaluaciones; puede
       editarse o quitarse. Implementado; pendiente de build Gradle y prueba en
       dispositivo.
-- [ ] Crear un perfil de progreso musical de 0 a 100 por áreas y conceptos
+- [x] Crear un perfil de progreso musical de 0 a 100 por áreas y conceptos
       (por ejemplo, cambios de acordes, ritmo, arpegios, escalas o técnicas),
       con evolución temporal y un resumen general en Progress. Relacionar cada
       práctica con los conceptos y la dificultad del recurso —por ejemplo, un
@@ -97,13 +97,16 @@ la build con wrapper quedó bloqueada por restricciones del entorno del agente.
       días activos deben aportar evidencia y actualizar las métricas de
       actividad, pero no demostrar por sí solos una mejora técnica: cualquier
       nivel calculado debe explicar sus factores, distinguirse de la valoración
-      manual y permitir corrección o confirmación del usuario.
-- [ ] Guardar este perfil, sus observaciones y su historial dentro de la sesión
+      manual y permitir corrección o confirmación del usuario. Implementado con
+      valoración manual, confianza, evolución y evidencia separada; pendiente de
+      build Gradle y prueba visual con la sesión real.
+- [x] Guardar este perfil, sus observaciones y su historial dentro de la sesión
       exportable, con un contrato versionado y legible para agentes. Actualizar
       `CONTENT_AGENT_CONTEXT.md` cuando se implemente para que los agentes
       puedan identificar fortalezas, áreas estancadas, actividad reciente y
       nivel de confianza de cada estimación, sin inventar dominio a partir del
       tiempo acumulado ni confundir dificultad del recurso con nivel personal.
+      Implementado como `musicalProfile` v1 y documentado para agentes.
 - [x] Ampliar el zoom mínimo de la vista a pantalla completa de tablaturas del
       75 % al 50 % para ver más compases. El mismo límite se aplica al visor
       normal para mantener un comportamiento coherente. Implementado; pendiente

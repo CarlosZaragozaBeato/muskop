@@ -208,6 +208,10 @@ acordada, con decisiones implementadas y propuestas todavía pendientes.
 - Progreso: tiempo total, gráfica de siete días, objetivos y reparto por
   habilidad. El tiempo registrado no mide dominio musical. El usuario considera
   satisfactorio el resultado actual; futuras iteraciones parten de esta base.
+- El perfil musical vive en `musicalProfile` v1 y guarda valoraciones manuales
+  0–100 con confianza e historial por área. Progress deriva minutos, días,
+  recursos y dificultad una vez por sesión y los muestra como evidencia separada.
+  Nunca actualizar la puntuación por tiempo, dificultad, racha o Study blocks.
 - Settings incluye gestión de recursos con búsqueda, filtros de tipo/estado,
   cambio rápido Active/Hidden/Completed y borrado confirmado. Debe reutilizar
   `updateResourceOrganization` y `deleteResource`: el borrado mueve a papelera,

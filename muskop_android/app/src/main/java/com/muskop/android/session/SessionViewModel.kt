@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.muskop.session.SessionDocument
 import com.muskop.session.PracticeEntryInput
 import com.muskop.session.PracticeGoals
+import com.muskop.session.MusicalAssessmentInput
 import com.muskop.session.ActivePracticeSnapshot
 import com.muskop.session.RoutineEditorInput
 import com.muskop.session.ResourceEditorInput
@@ -24,6 +25,7 @@ import com.muskop.session.recordPractice
 import com.muskop.session.saveActivePractice
 import com.muskop.session.saveRoutine
 import com.muskop.session.savePracticeGoals
+import com.muskop.session.saveMusicalAssessment
 import com.muskop.session.deleteRoutine
 import com.muskop.session.saveResource
 import com.muskop.session.deleteResource
@@ -149,6 +151,10 @@ class SessionViewModel(application: Application) : AndroidViewModel(application)
 
     fun savePracticeGoals(goals: PracticeGoals) {
         mutateSession("The practice goals could not be saved") { session -> session.savePracticeGoals(goals) }
+    }
+
+    fun saveMusicalAssessment(input: MusicalAssessmentInput) {
+        mutateSession("The musical assessment could not be saved") { session -> session.saveMusicalAssessment(input) }
     }
 
     fun saveResource(input: ResourceEditorInput) {

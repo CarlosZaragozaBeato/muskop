@@ -1,6 +1,6 @@
 # Muskop — Contexto para el agente de práctica y contenido
 
-Versión de esta guía: 9. Fecha: 2026-11-13.
+Versión de esta guía: 10. Fecha: 2026-11-22.
 
 **Cómo usarla:** entrega este archivo completo a tu agente junto con la última
 sesión exportada `*.muskop.json`. Añade tu objetivo, tiempo disponible y cómo
@@ -72,6 +72,7 @@ no la reduzcas ni la reconstruyas como v2.
 | `routines` | Planes actuales con bloques, minutos previstos, BPM, habilidad y recurso por id |
 | `practiceLog` | Actividad guardada por fecha/rutina, duración y reparto por habilidad; los registros nuevos pueden atribuir segundos y última práctica por recurso |
 | `activePractice` | Práctica pendiente, bloque, selección y segundos por habilidad/recurso; no es actividad ya finalizada |
+| `musicalProfile` | Valoraciones técnicas manuales 0–100 por área, confianza e historial; no es un cálculo de tiempo o dificultad |
 | `goals`, `skillGoals` | Objetivos de tiempo generales o por habilidad; no certifican progreso técnico |
 | `experience`, `bonusXp`, logros y otros campos | Datos heredados o de otras funciones que se deben conservar |
 | `settings` y claves desconocidas | Configuración y datos ajenos a la tarea; conservar íntegros |
@@ -97,6 +98,15 @@ no la reduzcas ni la reconstruyas como v2.
 - La sesión no registra tiempo por concepto ni una matriz recurso/habilidad.
   Tampoco transfiere tiempo a canciones relacionadas. Puede incluir una
   valoración manual independiente en `resources[].learning`.
+- `musicalProfile.areas[]` contiene una identidad `area:slug`, etiqueta,
+  conceptos relacionados e historial de `assessments`. La última valoración
+  válida es la actual. `score` es 0–100, `confidence` es low/medium/high,
+  `assessedAt` es ISO UTC y `note` puede aportar evidencia declarada. Son datos
+  expresos del usuario: el agente puede usarlos para ajustar propuestas, pero
+  debe indicar su fecha y confianza y no presentarlos como una prueba objetiva.
+  Los minutos, días activos, recursos y dificultad se calculan aparte desde el
+  historial y metadatos; no los promedies con `score` ni actualices valoraciones
+  existentes sin una petición explícita.
 - Tener una tablatura en la biblioteca no demuestra haberla trabajado.
 - Una racha, XP o muchas horas no prueban conocimiento de teoría, limpieza,
   coordinación o capacidad a cierto BPM. Solicita feedback si es necesario.

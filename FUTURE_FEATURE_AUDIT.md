@@ -1,6 +1,6 @@
 # Auditoría de funcionalidades futuras
 
-Estado: **planificación, sin implementación**. Revisión realizada el 2026-11-21
+Estado: **en ejecución**. Revisión original realizada el 2026-11-21
 sobre la rama `feat/android-native-migration`, con `f78d9e0` como último commit
 observado. Antes de empezar una feature hay que comprobar de nuevo rama, estado
 Git y documentación vigente.
@@ -147,6 +147,11 @@ misma magnitud. Un promedio general 0–100 solo será útil si permite abrir ca
 6. `feat/progress-skill-profile`
 7. `feat/resource-management`
 8. `feat/tuner-mvp` como vía paralela
+
+P1–P6 se han adelantado o completado en ramas apiladas. El perfil musical P5
+está implementado en `feat/progress-skill-profile` con contrato v1, historial,
+confianza y evidencia derivada separada. La build Gradle y la validación visual
+con la sesión real siguen pendientes.
 
 Cada entrega que cambie la sesión debe incluir pruebas de importación,
 exportación, reapertura, campos desconocidos, referencias ausentes y ausencia de

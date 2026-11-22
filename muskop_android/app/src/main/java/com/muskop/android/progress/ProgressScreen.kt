@@ -37,6 +37,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.muskop.session.PracticeGoals
 import com.muskop.session.PracticeLogEntry
+import com.muskop.session.MusicalAssessmentInput
 import com.muskop.session.PracticeRoutine
 import com.muskop.session.SessionDocument
 import com.muskop.session.practiceEntries
@@ -53,6 +54,7 @@ fun ProgressScreen(
     session: SessionDocument,
     padding: PaddingValues,
     onSavePracticeGoals: (PracticeGoals) -> Unit,
+    onSaveMusicalAssessment: (MusicalAssessmentInput) -> Unit,
 ) {
     val entries = remember(session) { session.practiceEntries() }
     val routines = remember(session) { session.routines() }
@@ -107,6 +109,7 @@ fun ProgressScreen(
         }
         item { PracticeTrendsSection(trends) }
         item { GoalsCard(snapshot.goals, snapshot.weekMinutes, snapshot.monthMinutes, snapshot.yearMinutes, onSavePracticeGoals) }
+        item { MusicalProfileSection(session, onSaveMusicalAssessment) }
         item {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 SectionTitle("Practice by skill")
@@ -156,7 +159,7 @@ fun ProgressScreen(
 }
 
 @Composable
-private fun SectionTitle(text: String, screenTitle: Boolean = false) {
+internal fun SectionTitle(text: String, screenTitle: Boolean = false) {
     Text(text, style = if (screenTitle) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.titleLarge,
         modifier = Modifier.semantics { heading() })
 }

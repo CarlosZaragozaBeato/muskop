@@ -26,6 +26,12 @@ object SessionFactory {
                     "resources" to JsonArray(emptyList()),
                     "routines" to JsonArray(emptyList()),
                     "studyBlocks" to JsonArray(emptyList()),
+                    "musicalProfile" to JsonObject(
+                        mapOf(
+                            "version" to JsonPrimitive(MUSICAL_PROFILE_VERSION),
+                            "areas" to JsonArray(emptyList()),
+                        ),
+                    ),
                     "practiceLog" to JsonArray(emptyList()),
                     "experience" to JsonObject(emptyMap()),
                     "bonusXp" to JsonPrimitive(0),
