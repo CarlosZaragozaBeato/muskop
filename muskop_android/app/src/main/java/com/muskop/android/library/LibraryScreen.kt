@@ -86,6 +86,7 @@ import com.muskop.session.ResourceView
 import com.muskop.session.organizedResources
 import com.muskop.session.ResourceLearningUpdate
 import com.muskop.session.ResourcePracticeSummary
+import com.muskop.session.StudyBlockInput
 import com.muskop.session.resourcePracticeSummaries
 import com.muskop.session.practiceTargetMinutes
 import com.muskop.session.resourceStudyPath
@@ -105,6 +106,8 @@ fun LibraryScreen(
     onUpdateResourceOrganization: (String, ResourceOrganizationUpdate) -> Unit,
     onImportResources: (ResourceImportBatch, (Result<Int>) -> Unit) -> Unit,
     onPracticeResource: (String) -> Unit,
+    onSaveStudyBlock: (StudyBlockInput) -> Unit,
+    onDeleteStudyBlock: (String) -> Unit,
 ) {
     val resources = remember(session) { session.resources() }
     val practiceSummaries = remember(session) { session.resourcePracticeSummaries() }
@@ -122,6 +125,7 @@ fun LibraryScreen(
     val listState = rememberLazyListState()
     var importOpen by rememberSaveable { mutableStateOf(false) }
     var importNotice by rememberSaveable { mutableStateOf<String?>(null) }
+    var librarySection by rememberSaveable { mutableStateOf("resources") }
     if (importOpen) ResourceImportDialog(
         existingResources = resources, onImport = onImportResources,
         onClose = { importOpen = false },
@@ -172,7 +176,16 @@ fun LibraryScreen(
             }
         }
     } else {
-        ResourceList(
+        if (librarySection == "study") {
+            StudyBlocksScreen(
+                session = session,
+                resources = resources,
+                padding = padding,
+                onShowResources = { librarySection = "resources" },
+                onSave = onSaveStudyBlock,
+                onDelete = onDeleteStudyBlock,
+            )
+        } else ResourceList(
             resources = resources,
             practiceSummaries = practiceSummaries,
             padding = padding,
@@ -192,6 +205,7 @@ fun LibraryScreen(
             showTags = showTags,
             onShowTags = { showTags = !showTags },
             listState = listState,
+            onShowStudyBlocks = { librarySection = "study" },
         )
     }
 }
@@ -217,6 +231,7 @@ private fun ResourceList(
     showTags: Boolean,
     onShowTags: () -> Unit,
     listState: LazyListState,
+    onShowStudyBlocks: () -> Unit,
 ) {
     val types = remember(resources) { resources.map(SessionResource::type).distinct().sorted() }
     val tags = remember(resources) { resources.flatMap(SessionResource::tags).distinct().sorted() }
@@ -253,6 +268,11 @@ private fun ResourceList(
                 FilledIconButton(onClick = onNewResource) {
                     Icon(Icons.Rounded.Add, contentDescription = "Add resource")
                 }
+            }
+        }
+        item {
+            TextButton(onClick = onShowStudyBlocks, modifier = Modifier.fillMaxWidth()) {
+                Text("Open study blocks")
             }
         }
         importNotice?.let { notice -> item {

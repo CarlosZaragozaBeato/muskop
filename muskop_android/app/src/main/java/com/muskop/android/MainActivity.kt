@@ -49,6 +49,8 @@ class MainActivity : ComponentActivity() {
                     onDeleteResource = sessionViewModel::deleteResource,
                     onUpdateResourceLearning = sessionViewModel::updateResourceLearning,
                     onUpdateResourceOrganization = sessionViewModel::updateResourceOrganization,
+                    onSaveStudyBlock = sessionViewModel::saveStudyBlock,
+                    onDeleteStudyBlock = sessionViewModel::deleteStudyBlock,
                 )
             }
         }

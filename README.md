@@ -47,6 +47,8 @@ React/Capacitor app in `muskop_front/` is a historical reference.
   open full screen in free or routine practice. Score zoom ranges from 50% to 200%.
 - Study path toward the opened resource: explanations, preparation, application
   and explicit gaps in the library, derived from its applied musical concepts.
+- Study blocks in Library for ordered level, song or custom plans, with editable
+  stages, resource references, explicit progress and unavailable-item warnings.
 - Light and dark themes; English interface, user content kept in its own language.
 
 A resource that **trains** `transition:a-minor_to_c-major` can prepare another

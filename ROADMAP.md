@@ -132,13 +132,16 @@ la build con wrapper quedó bloqueada por restricciones del entorno del agente.
       recurso en Library. Implementado en `session-core`, con preservación de
       campos, referencias ausentes y papelera; pendiente de build Gradle antes
       de construir la UI.
-- [ ] Incorporar en Library un apartado organizado para listar, abrir y editar
+- [x] Incorporar en Library un apartado organizado para listar, abrir y editar
       Study blocks, ver la fase actual y el avance, y detectar referencias a
       recursos ocultos, completados o eliminados. Quitar un recurso de un bloque
       no debe borrarlo de la biblioteca; borrar un recurso de la biblioteca no
       debe eliminar silenciosamente el historial del bloque. Exportar los
       bloques dentro de la sesión y documentar el contrato para que los agentes
       puedan generar o actualizar recorridos conservando ids y progreso.
+      Implementado desde estado vacío con editor de etapas/recursos, progreso y
+      avisos de referencias/organización; pendiente de build Gradle y prueba con
+      una sesión que contenga recorridos reales.
 
 - [ ] Al terminar las funcionalidades planificadas, realizar una fase conjunta
       de diseño y rendimiento. Cada mejora visual deberá revisar recomposiciones,

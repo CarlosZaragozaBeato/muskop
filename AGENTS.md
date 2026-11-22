@@ -214,6 +214,10 @@ acordada, con decisiones implementadas y propuestas todavía pendientes.
   desvincula bloques de rutina y conserva el historial de práctica.
 - Library conserva búsqueda, filtros y posición al volver de un recurso. El
   acceso `Add resource` abre el editor existente para teoría/tablaturas/importación.
+- Library abre Study blocks como subsección, no como sexto destino global. Lista,
+  detalle y editor usan `studyBlocks()` una vez por sesión; etapas/items conservan
+  ids y estados propios. El selector referencia recursos existentes y una
+  referencia ausente debe seguir visible hasta sustitución o retirada explícita.
 - Dentro del recurso: cabecera fija, zoom desplegable, afinación/notas/detalles
   plegables y contenido musical prioritario. Los detalles se abren si el dibujo
   no puede representar las notas. `ResourcePreview` es compartido con Práctica:

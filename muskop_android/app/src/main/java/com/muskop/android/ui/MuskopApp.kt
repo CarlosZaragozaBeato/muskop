@@ -52,6 +52,7 @@ import com.muskop.session.ResourceOrganizationUpdate
 import com.muskop.session.ResourceLearningUpdate
 import com.muskop.session.RoutineEditorInput
 import com.muskop.session.SessionDocument
+import com.muskop.session.StudyBlockInput
 
 private const val FREE_PRACTICE_TARGET = "free"
 
@@ -83,6 +84,8 @@ fun MuskopApp(
     onDeleteResource: (String) -> Unit,
     onUpdateResourceLearning: (String, ResourceLearningUpdate) -> Unit,
     onUpdateResourceOrganization: (String, ResourceOrganizationUpdate) -> Unit,
+    onSaveStudyBlock: (StudyBlockInput) -> Unit,
+    onDeleteStudyBlock: (String) -> Unit,
 ) {
     var destination by rememberSaveable { mutableStateOf(Destination.Home) }
     var pendingPractice by rememberSaveable { mutableStateOf<String?>(null) }
@@ -161,6 +164,8 @@ fun MuskopApp(
                 onDeleteResource = onDeleteResource,
                 onUpdateResourceLearning = onUpdateResourceLearning,
                 onUpdateResourceOrganization = onUpdateResourceOrganization,
+                onSaveStudyBlock = onSaveStudyBlock,
+                onDeleteStudyBlock = onDeleteStudyBlock,
             )
             is SessionUiState.Error -> ErrorContent(padding, state, onImportSession, onRetry)
         }
@@ -192,6 +197,8 @@ private fun DestinationContent(
     onDeleteResource: (String) -> Unit,
     onUpdateResourceLearning: (String, ResourceLearningUpdate) -> Unit,
     onUpdateResourceOrganization: (String, ResourceOrganizationUpdate) -> Unit,
+    onSaveStudyBlock: (StudyBlockInput) -> Unit,
+    onDeleteStudyBlock: (String) -> Unit,
 ) {
     when (destination) {
         Destination.Home -> HomeScreen(session, padding, onStartPractice)
@@ -218,6 +225,8 @@ private fun DestinationContent(
             onUpdateResourceOrganization = onUpdateResourceOrganization,
             onImportResources = onImportResources,
             onPracticeResource = onStartResourcePractice,
+            onSaveStudyBlock = onSaveStudyBlock,
+            onDeleteStudyBlock = onDeleteStudyBlock,
         )
         Destination.Progress -> ProgressScreen(session, padding, onSavePracticeGoals)
         Destination.Settings -> SettingsScreen(

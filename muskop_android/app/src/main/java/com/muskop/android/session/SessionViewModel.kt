@@ -27,6 +27,9 @@ import com.muskop.session.savePracticeGoals
 import com.muskop.session.deleteRoutine
 import com.muskop.session.saveResource
 import com.muskop.session.deleteResource
+import com.muskop.session.StudyBlockInput
+import com.muskop.session.saveStudyBlock
+import com.muskop.session.deleteStudyBlock
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -182,6 +185,14 @@ class SessionViewModel(application: Application) : AndroidViewModel(application)
 
     fun updateResourceOrganization(resourceId: String, input: ResourceOrganizationUpdate) {
         mutateSession("The resource organization could not be saved") { session -> session.updateResourceOrganization(resourceId, input) }
+    }
+
+    fun saveStudyBlock(input: StudyBlockInput) {
+        mutateSession("The study block could not be saved") { session -> session.saveStudyBlock(input) }
+    }
+
+    fun deleteStudyBlock(blockId: String) {
+        mutateSession("The study block could not be deleted") { session -> session.deleteStudyBlock(blockId) }
     }
 
     private fun mutateSession(errorMessage: String, update: (SessionDocument) -> SessionDocument) {
