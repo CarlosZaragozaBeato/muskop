@@ -92,6 +92,7 @@ fun RoutinesScreen(
     onPracticeModeChanged: (Boolean) -> Unit = {},
     onPracticeFinished: () -> Unit = {},
     onPracticeAbandoned: () -> Unit = {},
+    onOpenTuner: () -> Unit = {},
 ) {
     val routines = remember(session) { session.routines() }
     val resources = remember(session) { session.resources() }
@@ -189,6 +190,7 @@ fun RoutinesScreen(
             onPersist = onSaveActive,
             onClear = onClearActive,
             onBack = { returnedSnapshot = null; target = null; onPracticeAbandoned() },
+            onOpenTuner = onOpenTuner,
         )
         null -> RoutineList(
             routines = routines,
@@ -226,6 +228,7 @@ fun RoutinesScreen(
                     onPersist = onSaveActive,
                     onClear = onClearActive,
                     onBack = { returnedSnapshot = null; practiceTarget = null; target = null; onPracticeAbandoned() },
+                    onOpenTuner = onOpenTuner,
                 )
             }
         }
@@ -399,6 +402,7 @@ private fun FreePracticeScreen(
     onPersist: (ActivePracticeSnapshot) -> Unit,
     onClear: () -> Unit,
     onBack: () -> Unit,
+    onOpenTuner: () -> Unit,
 ) {
     var skill by rememberSaveable { mutableStateOf(resume?.skill ?: "general") }
     var running by rememberSaveable { mutableStateOf(false) }
@@ -491,6 +495,7 @@ private fun FreePracticeScreen(
         title = "Free practice",
         subtitle = if (running) "Practicing" else if (elapsed > 0) "Paused" else "Ready",
         onBack = ::leavePending,
+        onOpenTuner = onOpenTuner,
         controls = {
             MetronomePanel()
             timerControls()
@@ -564,6 +569,7 @@ private fun RoutinePracticeScreen(
     onPersist: (ActivePracticeSnapshot) -> Unit,
     onClear: () -> Unit,
     onBack: () -> Unit,
+    onOpenTuner: () -> Unit,
 ) {
     var blockIndex by rememberSaveable(routine.id) {
         mutableStateOf((resume?.blockIndex ?: 0).coerceIn(0, routine.blocks.lastIndex))
@@ -720,6 +726,7 @@ private fun RoutinePracticeScreen(
         title = routine.name,
         subtitle = "Block ${blockIndex + 1} of ${routine.blocks.size}",
         onBack = ::leavePending,
+        onOpenTuner = onOpenTuner,
         controls = {
             MetronomePanel(initialBpm = block.bpm)
             timerControls()

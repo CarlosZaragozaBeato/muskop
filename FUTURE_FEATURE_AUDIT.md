@@ -111,6 +111,11 @@ alternativas y lectura de la afinación del recurso pertenecen a una segunda
 entrega. Su validación necesita al menos dos dispositivos o micrófonos, ruido
 ambiente, las seis cuerdas, permiso denegado, pausa y retorno desde segundo plano.
 
+El MVP estándar está implementado en `feat/tuner-mvp`: acceso desde Home y
+práctica, permiso bajo demanda, análisis offline, frecuencia/nota/cents y estados
+de error. Sigue pendiente la matriz manual anterior y una segunda fase para
+afinaciones alternativas o derivadas del recurso.
+
 ### Vía paralela: preescucha de guitarra
 
 Crear `feat/tab-guitar-preview` después de estabilizar la notación rítmica. El

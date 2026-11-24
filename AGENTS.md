@@ -245,6 +245,12 @@ acordada, con decisiones implementadas y propuestas todavía pendientes.
 - La navegación inferior sigue teniendo **cinco** destinos. Los cuatro destinos
   con Settings en cabecera son una propuesta pendiente, no una feature terminada.
 
+- El afinador vive en `tuner/` y se presenta como diálogo para mantener la
+  práctica compuesta debajo. `AudioRecord` solo existe mientras el diálogo está
+  abierto y con permiso; no persistir audio ni convertir afinación en práctica.
+  El MVP usa EADGBE/A4=440 y análisis monofónico. Ver `TUNER.md` antes de ampliar
+  afinaciones, frecuencia de referencia o acceso desde recursos.
+
 - Lectura PIMA: `TabReadingLayout.kt` proyecta notas y distribuye ataques completos
   con espacio mínimo; `library/TabNotationView.kt` dibuja trastes de alto contraste
   y PIMA debajo de cada nota. Las opciones Show/Hide PIMA y la leyenda se comparten

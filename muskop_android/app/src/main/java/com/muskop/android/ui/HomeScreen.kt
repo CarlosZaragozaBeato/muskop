@@ -15,6 +15,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.automirrored.rounded.QueueMusic
 import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Restore
 import androidx.compose.material3.Button
@@ -48,7 +49,12 @@ import java.util.Locale
 private const val FREE_PRACTICE = "free"
 
 @Composable
-fun HomeScreen(session: SessionDocument, padding: PaddingValues, onStartPractice: (String) -> Unit) {
+fun HomeScreen(
+    session: SessionDocument,
+    padding: PaddingValues,
+    onStartPractice: (String) -> Unit,
+    onOpenTuner: () -> Unit,
+) {
     val entries = remember(session) { session.practiceEntries() }
     val routines = remember(session) { session.routines() }
     val goals = remember(session) { session.practiceGoals() }
@@ -133,6 +139,30 @@ fun HomeScreen(session: SessionDocument, padding: PaddingValues, onStartPractice
                         }
                         Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = null)
                     }
+                }
+            }
+        }
+        item {
+            Card(
+                onClick = onOpenTuner,
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+            ) {
+                Row(
+                    Modifier.padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Icon(Icons.Rounded.GraphicEq, contentDescription = null)
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text("Tune guitar", style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            "Offline standard tuning",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = null)
                 }
             }
         }

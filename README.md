@@ -55,6 +55,8 @@ React/Capacitor app in `muskop_front/` is a historical reference.
   stages, resource references, explicit progress and unavailable-item warnings.
 - Start a study-block item in Free practice and return to the same highlighted
   stage after saving, using the existing timer and resource attribution.
+- Offline standard guitar tuner from Home and active practice, with chromatic
+  note, frequency, cents, tuning direction and microphone-permission recovery.
 - Light and dark themes; English interface, user content kept in its own language.
 
 A resource that **trains** `transition:a-minor_to_c-major` can prepare another
@@ -115,6 +117,7 @@ learning status is independent of difficulty and practice time.
 | [RESOURCE_STUDY_PATH.md](RESOURCE_STUDY_PATH.md) | Direct study sequence toward a target resource and missing preparation |
 | [STUDY_BLOCKS.md](STUDY_BLOCKS.md) | Persistent ordered study-plan contract, states and ownership rules |
 | [MUSICAL_PROFILE.md](MUSICAL_PROFILE.md) | Manual 0–100 area assessments, history and separate practice evidence |
+| [TUNER.md](TUNER.md) | Offline microphone tuner, lifecycle, privacy, algorithm and validation limits |
 | [DESIGN_DIRECTION.md](DESIGN_DIRECTION.md) | Agreed visual baseline and remaining design proposals |
 | [TAB_READING.md](TAB_READING.md) | PIMA, contrast and dense-measure reading behavior |
 | [ROADMAP.md](ROADMAP.md) | Current status followed by historical decisions |

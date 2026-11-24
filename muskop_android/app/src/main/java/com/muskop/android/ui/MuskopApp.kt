@@ -43,6 +43,7 @@ import com.muskop.android.library.LibraryScreen
 import com.muskop.android.practice.RoutinesScreen
 import com.muskop.android.progress.ProgressScreen
 import com.muskop.android.session.SessionUiState
+import com.muskop.android.tuner.TunerDialog
 import com.muskop.session.ActivePracticeSnapshot
 import com.muskop.session.PracticeEntryInput
 import com.muskop.session.PracticeGoals
@@ -96,6 +97,7 @@ fun MuskopApp(
     var returnStudyStageId by rememberSaveable { mutableStateOf<String?>(null) }
     var pendingRoutineDraft by remember { mutableStateOf<RoutineEditorInput?>(null) }
     var practiceUiActive by remember { mutableStateOf(false) }
+    var tunerOpen by rememberSaveable { mutableStateOf(false) }
     val practiceMode = practiceUiActive && destination == Destination.Routines && state is SessionUiState.Ready
 
     Scaffold(
@@ -181,6 +183,7 @@ fun MuskopApp(
                     returnStudyStageId = null
                 },
                 onPracticeModeChanged = { practiceUiActive = it },
+                onOpenTuner = { tunerOpen = true },
                 onImportSession = onImportSession,
                 onExportSession = onExportSession,
                 onRecordPractice = onRecordPractice,
@@ -202,6 +205,7 @@ fun MuskopApp(
             is SessionUiState.Error -> ErrorContent(padding, state, onImportSession, onRetry)
         }
     }
+    if (tunerOpen) TunerDialog(onClose = { tunerOpen = false })
 }
 
 @Composable
@@ -223,6 +227,7 @@ private fun DestinationContent(
     onPracticeFinished: () -> Unit,
     onStudyBlockTargetConsumed: () -> Unit,
     onPracticeModeChanged: (Boolean) -> Unit,
+    onOpenTuner: () -> Unit,
     onImportSession: () -> Unit,
     onExportSession: () -> Unit,
     onRecordPractice: (PracticeEntryInput, (Result<Unit>) -> Unit) -> Unit,
@@ -242,7 +247,7 @@ private fun DestinationContent(
     onDeleteStudyBlock: (String) -> Unit,
 ) {
     when (destination) {
-        Destination.Home -> HomeScreen(session, padding, onStartPractice)
+        Destination.Home -> HomeScreen(session, padding, onStartPractice, onOpenTuner)
         Destination.Routines -> RoutinesScreen(
             session = session,
             padding = padding,
@@ -260,6 +265,7 @@ private fun DestinationContent(
             onDeleteRoutine = onDeleteRoutine,
             onPracticeFinished = onPracticeFinished,
             onPracticeAbandoned = onStudyBlockTargetConsumed,
+            onOpenTuner = onOpenTuner,
         )
         Destination.Library -> LibraryScreen(
             session = session,

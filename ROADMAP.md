@@ -114,11 +114,14 @@ la build con wrapper quedó bloqueada por restricciones del entorno del agente.
       normal para mantener un comportamiento coherente. Implementado; pendiente
       de build Gradle y comprobación de legibilidad en dispositivo con distintos
       tamaños de fuente.
-- [ ] Añadir un afinador de guitarra accesible rápidamente desde Home y durante
+- [x] Añadir un afinador de guitarra accesible rápidamente desde Home y durante
       la práctica. Debe funcionar sin conexión, detectar por micrófono la nota,
       frecuencia y desviación en cents, e indicar de forma clara si hay que
-      subir o bajar la afinación. Incluir afinación estándar y afinaciones
-      alternativas guardables o derivadas del recurso abierto, gestionar el
+      subir o bajar la afinación. Incluye afinación estándar, permiso solicitado
+      al abrir, recuperación tras rechazo y señal inestable. Implementado como
+      MVP monofónico; pendiente de prueba en dispositivo real.
+- [ ] Ampliar el afinador con afinaciones alternativas guardables o derivadas
+      del recurso abierto. Mantener la gestión del
       permiso de micrófono solo al usar el afinador y ofrecer una salida útil
       cuando el permiso se rechace o la señal sea inestable.
 - [ ] Añadir una preescucha sonora de los recursos TAB para oír cómo deberían

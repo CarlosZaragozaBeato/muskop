@@ -14,6 +14,7 @@ import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Stop
+import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -34,6 +35,7 @@ internal fun PracticeLayout(
     title: String,
     subtitle: String,
     onBack: () -> Unit,
+    onOpenTuner: () -> Unit,
     controls: @Composable () -> Unit,
     content: @Composable (Modifier) -> Unit,
 ) {
@@ -51,6 +53,9 @@ internal fun PracticeLayout(
                     modifier = Modifier.semantics { heading() })
                 Text(subtitle, style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            IconButton(onClick = onOpenTuner) {
+                Icon(Icons.Rounded.GraphicEq, contentDescription = "Open tuner")
             }
         }
         content(Modifier.weight(1f).fillMaxWidth())
