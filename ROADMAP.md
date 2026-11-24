@@ -29,8 +29,10 @@ visual. Hay cinco destinos; la navegación de cuatro sigue como propuesta.
 - [x] Paso 4a: Study path del recurso objetivo, con explicación, preparación,
       aplicación y conceptos sin ejercicios disponibles. Derivado de relaciones
       directas, sin inferir prerrequisitos ni dominio. Pendiente de prueba en dispositivo.
-- [ ] Paso 4b: ayuda para preparar un borrador de rutina desde el recorrido,
-      con selección del usuario y duración revisable.
+- [x] Paso 4b: ayuda para preparar un borrador de rutina desde el recorrido,
+      con selección del usuario y duración revisable. Implementado con selección
+      explícita, paso por el editor normal y guardado únicamente al confirmar;
+      pendiente de prueba visual en dispositivo.
 
 El propietario ha instalado la app y ha confirmado que las conexiones funcionan
 con nuevos recursos que utilizan los metadatos musicales.

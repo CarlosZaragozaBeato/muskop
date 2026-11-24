@@ -51,6 +51,7 @@ import com.muskop.session.SessionResource
 @Composable
 fun RoutineEditorScreen(
     routine: PracticeRoutine?,
+    draft: RoutineEditorInput? = null,
     resources: List<SessionResource>,
     padding: PaddingValues,
     onSave: (RoutineEditorInput) -> Unit,
@@ -73,15 +74,15 @@ fun RoutineEditorScreen(
             dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Cancel") } },
         )
     }
-    var name by remember(routine) { mutableStateOf(routine?.name.orEmpty()) }
-    var description by remember(routine) { mutableStateOf(routine?.description.orEmpty()) }
-    var category by remember(routine) { mutableStateOf(routine?.category.orEmpty()) }
-    var showDetails by rememberSaveable(routine?.id) { mutableStateOf(description.isNotBlank() || category.isNotBlank()) }
-    var blocks by remember(routine) {
+    var name by remember(routine, draft) { mutableStateOf(routine?.name ?: draft?.name.orEmpty()) }
+    var description by remember(routine, draft) { mutableStateOf(routine?.description ?: draft?.description.orEmpty()) }
+    var category by remember(routine, draft) { mutableStateOf(routine?.category ?: draft?.category.orEmpty()) }
+    var showDetails by rememberSaveable(routine?.id, draft?.name) { mutableStateOf(description.isNotBlank() || category.isNotBlank()) }
+    var blocks by remember(routine, draft) {
         mutableStateOf(
             routine?.blocks?.map { block ->
                 RoutineBlockInput(block.id, block.name, block.minutes, block.bpm, block.resourceId, block.skill, block.notes)
-            } ?: listOf(newBlock()),
+            } ?: draft?.blocks ?: listOf(newBlock()),
         )
     }
 
@@ -104,11 +105,16 @@ fun RoutineEditorScreen(
         item {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
-                    if (routine == null) "New routine" else "Edit routine",
+                    when {
+                        routine != null -> "Edit routine"
+                        draft != null -> "Review routine draft"
+                        else -> "New routine"
+                    },
                     style = MaterialTheme.typography.headlineMedium,
                 )
                 Text(
-                    "Build your practice with simple, focused blocks.",
+                    if (draft == null) "Build your practice with simple, focused blocks."
+                    else "Check the selected resources, duration, tempo and focus before saving.",
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }

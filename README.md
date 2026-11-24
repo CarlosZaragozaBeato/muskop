@@ -49,6 +49,8 @@ React/Capacitor app in `muskop_front/` is a historical reference.
   open full screen in free or routine practice. Score zoom ranges from 50% to 200%.
 - Study path toward the opened resource: explanations, preparation, application
   and explicit gaps in the library, derived from its applied musical concepts.
+- Prepare an editable routine draft from Study path by explicitly selecting
+  explanations and exercises; nothing is saved until the normal editor confirms it.
 - Study blocks in Library for ordered level, song or custom plans, with editable
   stages, resource references, explicit progress and unavailable-item warnings.
 - Start a study-block item in Free practice and return to the same highlighted
@@ -93,8 +95,8 @@ personalization, examples and delivery modes are included.
 
 Standalone routine and exercise-pack imports remain unavailable. Resource
 packages version 1 now support TAB/THEORY through Import resources. Resource time is recorded explicitly from this version; older logs stay
-unattributed. Study path provides a direct visual sequence; creating routine
-drafts from that sequence remains future work. Manual
+unattributed. Study path provides a direct visual sequence and an editable
+routine draft from selected material. Manual
 learning status is independent of difficulty and practice time.
 
 ## Documentation

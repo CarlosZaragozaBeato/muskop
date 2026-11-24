@@ -80,7 +80,9 @@ fun RoutinesScreen(
     padding: PaddingValues,
     initialTarget: String? = null,
     initialResourceId: String? = null,
+    initialRoutineDraft: RoutineEditorInput? = null,
     onInitialTargetConsumed: () -> Unit = {},
+    onInitialRoutineDraftConsumed: () -> Unit = {},
     onRecordPractice: (PracticeEntryInput, (Result<Unit>) -> Unit) -> Unit,
     onReviewResourceLearning: (String, ResourceLearningUpdate, (Result<Unit>) -> Unit) -> Unit,
     onSaveActive: (ActivePracticeSnapshot) -> Unit,
@@ -100,6 +102,7 @@ fun RoutinesScreen(
     var target by rememberSaveable { mutableStateOf<String?>(null) }
     var editingId by rememberSaveable { mutableStateOf<String?>(null) }
     var creatingRoutine by rememberSaveable { mutableStateOf(false) }
+    var routineDraft by remember { mutableStateOf<RoutineEditorInput?>(null) }
     var practiceTarget by rememberSaveable { mutableStateOf<String?>(null) }
     var requestedFreePracticeResourceId by rememberSaveable { mutableStateOf<String?>(null) }
 
@@ -119,6 +122,14 @@ fun RoutinesScreen(
             requestedFreePracticeResourceId = initialResourceId
             target = initialTarget
             onInitialTargetConsumed()
+        }
+    }
+    LaunchedEffect(initialRoutineDraft) {
+        if (initialRoutineDraft != null) {
+            routineDraft = initialRoutineDraft
+            editingId = null
+            creatingRoutine = true
+            onInitialRoutineDraftConsumed()
         }
     }
     reviewEntry?.let { entry ->
@@ -150,9 +161,10 @@ fun RoutinesScreen(
         target = null
     }
     if (creatingRoutine || editingId != null) {
-        BackHandler { creatingRoutine = false; editingId = null }
+        BackHandler { creatingRoutine = false; editingId = null; routineDraft = null }
         RoutineEditorScreen(
             routine = routines.firstOrNull { it.id == editingId },
+            draft = routineDraft.takeIf { editingId == null },
             resources = resources,
             padding = padding,
             onSave = onSaveRoutine,
@@ -161,7 +173,7 @@ fun RoutinesScreen(
                 practiceTarget = null
                 target = null
             },
-            onBack = { creatingRoutine = false; editingId = null },
+            onBack = { creatingRoutine = false; editingId = null; routineDraft = null },
         )
         return
     }
@@ -186,7 +198,7 @@ fun RoutinesScreen(
             onStartFree = { target = FREE_PRACTICE },
             onResume = { target = if (it.kind == "free") FREE_PRACTICE else it.routineId },
             onDiscard = onClearActive,
-            onCreateRoutine = { creatingRoutine = true },
+            onCreateRoutine = { routineDraft = null; creatingRoutine = true },
         )
         else -> {
             val routine = routines.firstOrNull { it.id == target }
@@ -199,7 +211,7 @@ fun RoutinesScreen(
                     resume = stored?.takeIf { it.kind == "routine" && it.routineId == routine.id },
                     padding = padding,
                     onStart = { practiceTarget = routine.id },
-                    onEdit = { editingId = routine.id },
+                    onEdit = { routineDraft = null; editingId = routine.id },
                     onBack = { returnedSnapshot = null; target = null },
                 )
             } else {

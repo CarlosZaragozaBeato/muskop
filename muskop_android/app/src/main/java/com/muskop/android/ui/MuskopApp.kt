@@ -94,6 +94,7 @@ fun MuskopApp(
     var pendingPracticeResource by rememberSaveable { mutableStateOf<String?>(null) }
     var returnStudyBlockId by rememberSaveable { mutableStateOf<String?>(null) }
     var returnStudyStageId by rememberSaveable { mutableStateOf<String?>(null) }
+    var pendingRoutineDraft by remember { mutableStateOf<RoutineEditorInput?>(null) }
     var practiceUiActive by remember { mutableStateOf(false) }
     val practiceMode = practiceUiActive && destination == Destination.Routines && state is SessionUiState.Ready
 
@@ -139,6 +140,7 @@ fun MuskopApp(
                 session = state.session,
                 pendingPractice = pendingPractice,
                 pendingPracticeResource = pendingPracticeResource,
+                pendingRoutineDraft = pendingRoutineDraft,
                 requestedStudyBlockId = returnStudyBlockId.takeIf { destination == Destination.Library },
                 requestedStudyStageId = returnStudyStageId.takeIf { destination == Destination.Library },
                 onStartPractice = { target ->
@@ -158,6 +160,11 @@ fun MuskopApp(
                 onPracticeConsumed = {
                     pendingPractice = null
                     pendingPracticeResource = null
+                },
+                onRoutineDraftConsumed = { pendingRoutineDraft = null },
+                onCreateRoutineDraft = { draft ->
+                    pendingRoutineDraft = draft
+                    destination = Destination.Routines
                 },
                 onStartStudyBlockPractice = { resourceId, blockId, stageId ->
                     returnStudyBlockId = blockId
@@ -204,11 +211,14 @@ private fun DestinationContent(
     session: SessionDocument,
     pendingPractice: String?,
     pendingPracticeResource: String?,
+    pendingRoutineDraft: RoutineEditorInput?,
     requestedStudyBlockId: String?,
     requestedStudyStageId: String?,
     onStartPractice: (String) -> Unit,
     onStartResourcePractice: (String) -> Unit,
     onPracticeConsumed: () -> Unit,
+    onRoutineDraftConsumed: () -> Unit,
+    onCreateRoutineDraft: (RoutineEditorInput) -> Unit,
     onStartStudyBlockPractice: (String, String, String) -> Unit,
     onPracticeFinished: () -> Unit,
     onStudyBlockTargetConsumed: () -> Unit,
@@ -238,7 +248,9 @@ private fun DestinationContent(
             padding = padding,
             initialTarget = pendingPractice,
             initialResourceId = pendingPracticeResource,
+            initialRoutineDraft = pendingRoutineDraft,
             onInitialTargetConsumed = onPracticeConsumed,
+            onInitialRoutineDraftConsumed = onRoutineDraftConsumed,
             onPracticeModeChanged = onPracticeModeChanged,
             onRecordPractice = onRecordPractice,
             onReviewResourceLearning = onReviewResourceLearning,
@@ -264,6 +276,7 @@ private fun DestinationContent(
             requestedStudyStageId = requestedStudyStageId,
             onStudyBlockTargetConsumed = onStudyBlockTargetConsumed,
             onPracticeStudyItem = onStartStudyBlockPractice,
+            onCreateRoutineDraft = onCreateRoutineDraft,
         )
         Destination.Progress -> ProgressScreen(session, padding, onSavePracticeGoals, onSaveMusicalAssessment)
         Destination.Settings -> SettingsScreen(

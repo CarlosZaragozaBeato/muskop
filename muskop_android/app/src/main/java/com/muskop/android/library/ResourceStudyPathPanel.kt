@@ -1,24 +1,43 @@
 package com.muskop.android.library
 
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.muskop.session.RoutineEditorInput
 import com.muskop.session.ResourceStudyPath
 import com.muskop.session.SessionResource
+import com.muskop.session.StudyPathRoutineSelection
+import com.muskop.session.routineDraft
 
 internal fun LazyListScope.resourceStudyPathItems(
     path: ResourceStudyPath,
     onOpen: (SessionResource) -> Unit,
     onReadTarget: () -> Unit,
+    onCreateRoutineDraft: (RoutineEditorInput) -> Unit,
 ) {
     item(key = "path-introduction") {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -39,6 +58,30 @@ internal fun LazyListScope.resourceStudyPathItems(
         }
     }
     if (path.requirements.isEmpty()) return
+
+    item(key = "path-routine-draft") {
+        var showDraft by remember(path.target.id) { mutableStateOf(false) }
+        if (showDraft) {
+            StudyPathRoutineDraftDialog(
+                path = path,
+                onDismiss = { showDraft = false },
+                onCreate = {
+                    showDraft = false
+                    onCreateRoutineDraft(it)
+                },
+            )
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(onClick = { showDraft = true }, modifier = Modifier.fillMaxWidth()) {
+                Text("Prepare routine draft")
+            }
+            Text(
+                "Choose useful material, then review every block and duration before saving.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
 
     item(key = "path-understand") {
         StudyPathHeading("1 · Understand", "Optional explanations of concepts used by the target.")
@@ -80,6 +123,115 @@ internal fun LazyListScope.resourceStudyPathItems(
         }
     }
 }
+
+@Composable
+private fun StudyPathRoutineDraftDialog(
+    path: ResourceStudyPath,
+    onDismiss: () -> Unit,
+    onCreate: (RoutineEditorInput) -> Unit,
+) {
+    val suggestedPreparation = remember(path) {
+        path.requirements.mapNotNull { it.preparationResourceIds.firstOrNull() }.toSet()
+    }
+    var explanationIds by remember(path.target.id) { mutableStateOf(emptySet<String>()) }
+    var preparationIds by remember(path.target.id) { mutableStateOf(suggestedPreparation) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Prepare routine") },
+        text = {
+            LazyColumn(
+                modifier = Modifier.fillMaxWidth().heightIn(max = 480.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                item {
+                    Text(
+                        "The target is always included. Select only the preparation that is useful now.",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                if (path.explanations.isNotEmpty()) {
+                    item { Text("Understand · optional", style = MaterialTheme.typography.titleSmall) }
+                    items(path.explanations, key = { "draft-explain-${it.resource.id}" }) { connection ->
+                        DraftResourceChoice(
+                            title = connection.resource.title,
+                            detail = connection.concepts.joinToString { it.label },
+                            selected = connection.resource.id in explanationIds,
+                            onToggle = { selected ->
+                                explanationIds = explanationIds.toggle(connection.resource.id, selected)
+                            },
+                        )
+                    }
+                }
+                if (path.preparation.isNotEmpty()) {
+                    item { Text("Prepare", style = MaterialTheme.typography.titleSmall) }
+                    items(path.preparation, key = { "draft-prepare-${it.resource.id}" }) { connection ->
+                        DraftResourceChoice(
+                            title = connection.resource.title,
+                            detail = connection.concepts.joinToString { it.label },
+                            selected = connection.resource.id in preparationIds,
+                            onToggle = { selected ->
+                                preparationIds = preparationIds.toggle(connection.resource.id, selected)
+                            },
+                        )
+                    }
+                }
+                if (path.withoutPreparation.isNotEmpty()) {
+                    item {
+                        Text(
+                            "${path.withoutPreparation.size} concepts still have no preparation resource and will not create empty blocks.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+                item {
+                    Text(
+                        "Draft durations: 5 min per selected resource and 10 min for the target. You can change them next.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                onCreate(path.routineDraft(StudyPathRoutineSelection(
+                    explanationResourceIds = explanationIds,
+                    preparationResourceIds = preparationIds,
+                )))
+            }) { Text("Review draft") }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+    )
+}
+
+@Composable
+private fun DraftResourceChoice(
+    title: String,
+    detail: String,
+    selected: Boolean,
+    onToggle: (Boolean) -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().toggleable(
+            value = selected,
+            role = Role.Checkbox,
+            onValueChange = onToggle,
+        ).padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Checkbox(checked = selected, onCheckedChange = null)
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge)
+            Text(detail, style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+private fun Set<String>.toggle(id: String, selected: Boolean): Set<String> =
+    if (selected) this + id else this - id
 
 @Composable
 private fun StudyPathHeading(title: String, description: String) {

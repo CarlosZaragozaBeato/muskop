@@ -57,7 +57,27 @@ habilidades generales. Las referencias mutuas no generan un bucle de recorrido.
 La lista se recalcula al añadir, editar o eliminar recursos. Si faltan conceptos
 aplicados o los metadatos no son interpretables, se muestra un estado vacío con
 acceso a la lectura. Sin ejercicios o explicaciones, se puede leer el objetivo.
-La creación de rutinas desde este recorrido queda como ampliación posterior.
+
+## Borrador de rutina
+
+Cuando el objetivo declara conceptos `uses`, **Prepare routine draft** permite
+elegir explicaciones opcionales y ejercicios de preparación disponibles. La app
+sugiere como punto de partida una alternativa por concepto, pero el usuario puede
+marcar o desmarcar cada recurso. El objetivo siempre forma el último bloque.
+
+El borrador abre el editor normal de rutinas antes de guardar:
+
+- las explicaciones y preparaciones seleccionadas empiezan con 5 minutos;
+- la aplicación en el objetivo empieza con 10 minutos;
+- se reutiliza el BPM de la primera sección que lo declare;
+- la habilidad se deriva solo de familias de concepto conocidas y sigue siendo
+  editable;
+- cada bloque conserva el `resourceId` real y una nota con los conceptos foco.
+
+Nada se persiste al abrir el borrador. Volver descarta el estado temporal y Save
+crea la rutina mediante el contrato existente. Los conceptos sin preparación no
+generan bloques vacíos ni recursos inventados. La operación no cambia aprendizaje,
+Study blocks, organización o historial de práctica.
 
 ## Para el agente de contenido
 
@@ -66,9 +86,10 @@ ejercicios con `trains`, aplicaciones con `uses` y teoría con `explains`, usand
 los mismos ids solo cuando hay coincidencia musical real. No añadir `uses` solo
 para que aparezca una ruta si el concepto no se aplica en el recurso.
 
-No hay formato nuevo de «ruta» para importar. Se importan los recursos con su
-contrato habitual y la app deriva el recorrido. Sigue siendo responsabilidad del
-usuario valorar su aprendizaje; la app no marca los pasos como completados.
+No hay formato nuevo de «ruta» o borrador para importar. Se importan los recursos
+con su contrato habitual, la app deriva el recorrido y el usuario revisa la rutina
+en el editor. Sigue siendo responsabilidad del usuario valorar su aprendizaje;
+la app no marca los pasos como completados.
 
 Referencias: [RESOURCE_METADATA.md](RESOURCE_METADATA.md),
 [RESOURCE_LEARNING.md](RESOURCE_LEARNING.md), [RESOURCE_PRACTICE.md](RESOURCE_PRACTICE.md).

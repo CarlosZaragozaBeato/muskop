@@ -1,6 +1,6 @@
 # Muskop — Contexto para el agente de práctica y contenido
 
-Versión de esta guía: 10. Fecha: 2026-11-22.
+Versión de esta guía: 11. Fecha: 2026-11-24.
 
 **Cómo usarla:** entrega este archivo completo a tu agente junto con la última
 sesión exportada `*.muskop.json`. Añade tu objetivo, tiempo disponible y cómo
@@ -458,7 +458,8 @@ En Library, **Study path** organiza un recorrido directo hacia el recurso
 actual: explicaciones de sus conceptos `uses`, ejercicios que los `trains` y
 aplicación final en el objetivo. Los conceptos sin ejercicios aparecen como
 preparación que falta en la biblioteca. No hay un formato de ruta nuevo que
-generar ni se crean rutinas automáticamente desde esa vista. Si te piden
+generar. El usuario puede seleccionar material y abrir un borrador en el editor
+de rutinas, pero nada se guarda automáticamente. Si te piden
 completar la preparación, reutiliza exactamente los ids de los conceptos usados
 por el objetivo y genera solo los ejercicios que falten o aporten una alternativa
 útil. No inventes relaciones `uses` para forzar un recorrido. Los estados manuales

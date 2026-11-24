@@ -134,9 +134,10 @@ o volver a la práctica pausada con su checkpoint de UI. El resumen/valoración
 usa resultados de persistencia explícitos, sin presentar éxito antes de guardar.
 El tiempo se deriva de atribución explícita en `practiceLog`, sin reconstruir
 registros antiguos. Ver `RESOURCE_PRACTICE.md`. Las ayudas
-de creación de rutinas desde el recorrido siguen pendientes. Study path muestra
-explicaciones, preparación, aplicación y conceptos sin ejercicios disponibles;
-ver `RESOURCE_STUDY_PATH.md`. Los registros pueden incluir
+Study path muestra explicaciones, preparación, aplicación y conceptos sin
+ejercicios disponibles. Su borrador de rutina usa selección explícita y abre el
+editor normal; no guardar al abrirlo ni inventar bloques para conceptos ausentes.
+Ver `RESOURCE_STUDY_PATH.md`. Los registros pueden incluir
 `seconds` además de `minutes`; priorizar segundos positivos para duración total
 y conservar la compatibilidad con registros antiguos.
 

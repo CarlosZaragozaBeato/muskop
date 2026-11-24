@@ -153,6 +153,11 @@ está implementado en `feat/progress-skill-profile` con contrato v1, historial,
 confianza y evidencia derivada separada. La build Gradle y la validación visual
 con la sesión real siguen pendientes.
 
+El borrador de rutina de P7 está implementado en
+`feat/study-path-routine-draft`: selecciona material del recorrido y abre el
+editor existente sin persistencia automática. Los importadores independientes
+de planes/rutinas continúan pendientes y no comparten un formato con el borrador.
+
 Cada entrega que cambie la sesión debe incluir pruebas de importación,
 exportación, reapertura, campos desconocidos, referencias ausentes y ausencia de
 cambios en recursos, rutinas e historial no relacionados. La integración debe

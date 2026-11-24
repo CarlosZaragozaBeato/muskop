@@ -74,6 +74,7 @@ import com.muskop.session.SessionDocument
 import com.muskop.session.SessionResource
 import com.muskop.session.ResourceImportBatch
 import com.muskop.session.ResourceEditorInput
+import com.muskop.session.RoutineEditorInput
 import com.muskop.session.TabSection
 import com.muskop.session.resources
 import com.muskop.session.tabSections
@@ -113,6 +114,7 @@ fun LibraryScreen(
     requestedStudyStageId: String?,
     onStudyBlockTargetConsumed: () -> Unit,
     onPracticeStudyItem: (String, String, String) -> Unit,
+    onCreateRoutineDraft: (RoutineEditorInput) -> Unit,
 ) {
     val resources = remember(session) { session.resources() }
     val practiceSummaries = remember(session) { session.resourcePracticeSummaries() }
@@ -184,6 +186,7 @@ fun LibraryScreen(
                     onUpdateLearning = { onUpdateResourceLearning(selected.id, it) },
                     onUpdateOrganization = { onUpdateResourceOrganization(selected.id, it) },
                     onPractice = { onPracticeResource(selected.id) },
+                    onCreateRoutineDraft = onCreateRoutineDraft,
                     onOpenRelated = { target ->
                         val previousIndex = resourceHistory.indexOf(target.id)
                         resourceHistory = if (previousIndex >= 0) resourceHistory.take(previousIndex)
@@ -453,6 +456,7 @@ private fun ResourceViewer(
     onUpdateLearning: (ResourceLearningUpdate) -> Unit,
     onUpdateOrganization: (ResourceOrganizationUpdate) -> Unit,
     onPractice: () -> Unit,
+    onCreateRoutineDraft: (RoutineEditorInput) -> Unit,
 ) {
     BackHandler(onBack = onBack)
     var confirmDelete by rememberSaveable(resource.id) { mutableStateOf(false) }
@@ -521,7 +525,12 @@ private fun ResourceViewer(
         ) {
             item(key = "resource-organization") { ResourceOrganizationControl(resource, onUpdateOrganization) }
             if (resourceTab == "path") {
-                resourceStudyPathItems(studyPath, onOpenRelated, onReadTarget = { resourceTab = "read" })
+                resourceStudyPathItems(
+                    path = studyPath,
+                    onOpen = onOpenRelated,
+                    onReadTarget = { resourceTab = "read" },
+                    onCreateRoutineDraft = onCreateRoutineDraft,
+                )
             } else if (resourceTab == "connections") {
                 item(key = "resource-practice-target") { ResourcePracticeTargetPanel(resource, practiceSummary, onSave = onUpdateLearning) }
                 item(key = "resource-practice-summary") { ResourcePracticeSummaryPanel(practiceSummary) }
