@@ -116,6 +116,12 @@ práctica, permiso bajo demanda, análisis offline, frecuencia/nota/cents y esta
 de error. Sigue pendiente la matriz manual anterior y una segunda fase para
 afinaciones alternativas o derivadas del recurso.
 
+La primera prueba real detecta una regresión prioritaria de usabilidad: durante
+el sustain de una cuerda la lectura desaparece demasiado pronto. Antes de añadir
+afinaciones alternativas hay que estabilizar el seguimiento con ventanas
+solapadas, umbrales adaptados, suavizado y retención visual limitada, comprobando
+que esta última no muestre indefinidamente una frecuencia ya ausente.
+
 ### Vía paralela: preescucha de guitarra
 
 Crear `feat/tab-guitar-preview` después de estabilizar la notación rítmica. El
