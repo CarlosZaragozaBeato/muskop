@@ -48,5 +48,9 @@ not establish real-device accuracy. Device validation must cover all six
 strings, attack and sustain, at least two microphones, ambient noise, permission
 denial, app background/foreground and repeated open/close cycles.
 
+The owner validated the sustain correction on a real device on 2026-11-25 and
+confirmed that the signal now remains usable to complete a tuning. This is a
+functional acceptance check, not the full multi-device matrix above.
+
 Alternative/saved tunings, tuning derived from an opened resource, calibration
 away from A4=440 Hz and polyphonic detection are not part of this MVP.

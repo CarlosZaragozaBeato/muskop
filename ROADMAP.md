@@ -120,15 +120,15 @@ la build con wrapper quedó bloqueada por restricciones del entorno del agente.
       subir o bajar la afinación. Incluye afinación estándar, permiso solicitado
       al abrir, recuperación tras rechazo y señal inestable. Implementado como
       MVP monofónico; pendiente de prueba en dispositivo real.
-- [ ] Estabilizar la detección del afinador observada en dispositivo: al dejar
+- [x] Estabilizar la detección del afinador observada en dispositivo: al dejar
       sonar una cuerda la lectura pierde la señal demasiado pronto. Revisar
       ventanas solapadas, umbral de amplitud/confianza, suavizado y un breve
       tiempo de retención de la última lectura, sin presentar una nota antigua
       como si siguiera detectándose. Validar las seis cuerdas con ataque y
       sustain, ruido ambiente y al menos dos micrófonos. Implementada una
       corrección con solape del 50 %, mayor sensibilidad periódica y estado
-      `Signal fading…` que caduca a los 1,2 s; el punto seguirá abierto hasta
-      comprobarlo con guitarra en dispositivo.
+      `Signal fading…` que caduca a los 1,2 s. Validado por el propietario el
+      2026-11-25: la señal ya permite completar una afinación.
 - [ ] Ampliar el afinador con afinaciones alternativas guardables o derivadas
       del recurso abierto. Mantener la gestión del
       permiso de micrófono solo al usar el afinador y ofrecer una salida útil

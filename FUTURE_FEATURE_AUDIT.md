@@ -122,6 +122,10 @@ afinaciones alternativas hay que estabilizar el seguimiento con ventanas
 solapadas, umbrales adaptados, suavizado y retención visual limitada, comprobando
 que esta última no muestre indefinidamente una frecuencia ya ausente.
 
+La corrección quedó validada por el propietario el 2026-11-25: el afinador ya
+mantiene una señal suficiente para completar una afinación. Sigue pendiente la
+matriz ampliada con todas las cuerdas, ruido y un segundo micrófono/dispositivo.
+
 ### Vía paralela: preescucha de guitarra
 
 Crear `feat/tab-guitar-preview` después de estabilizar la notación rítmica. El
