@@ -22,9 +22,15 @@ digitación solicitada es la de la **mano derecha** que toca la cuerda, PIMA.
   no inicia, reinicia ni duplica el cronómetro.
 - La pantalla completa se desplaza manualmente. Se retiraron el inicio automático,
   las velocidades y la fila Reading scroll para dejar más superficie a la música.
-- Sobre cada ataque se muestra su duración (`1`, `1/2`, `1/4`, `1/8`, `1/16`).
-  `R` identifica un evento sin notas como silencio. Las notas con `technique`
-  reconocida muestran H, P, /, B, ~, PM o <> y una leyenda explica los símbolos.
+- Sobre cada ataque se dibuja una figura rítmica para redonda, blanca, negra,
+  corchea o semicorchea, acompañada por su fracción compacta (`1`, `1/2`,
+  `1/4`, `1/8`, `1/16`). Los eventos sin notas usan la figura de silencio
+  equivalente; un valor desconocido permanece en detalles sin inventar ritmo.
+- Hammer-on y pull-off dibujan un arco H/P desde la nota anterior de la misma
+  cuerda hasta la nota marcada; slide dibuja la conexión diagonal atendiendo a
+  la dirección de los trastes. Bend usa flecha, vibrato una onda, palm mute PM—
+  y harmonic un rombo alrededor del traste. Si la nota anterior queda en otra
+  fila o no existe, se conserva una marca local en vez de crear una conexión falsa.
 
 ## Datos y límites
 
@@ -46,9 +52,10 @@ necesario, incluso si se ocultaron detalles secundarios en pantalla completa.
 Los recursos antiguos que ya contienen PIMA no necesitan regenerarse. Los que
 carecen de ella requieren contenido con digitación explícita para poder mostrarla.
 
-Duración, técnicas, afinación y notas de estudio se preservan. Esta entrega
-no añade figuras rítmicas, símbolos de técnicas, reproducción, digitación izquierda
-ni cursor sincronizado. Su representación visual ampliada pertenece a otra fase.
+Duración, técnicas, afinación y notas de estudio se preservan. La representación
+gráfica no añade ligaduras, puntillos, tresillos, duración de técnica, cantidad
+de bend, reproducción, digitación izquierda ni cursor sincronizado porque el
+contrato actual no aporta esos datos.
 
 ## Distribución de compases
 
@@ -75,8 +82,9 @@ dependen de MaterialTheme y la escala existente. Canvas aporta descripción
 accesible de pulso, cuerda, traste y PIMA, además del texto de detalles.
 
 Las pruebas de `TabReadingLayoutTest` comprueban preservación, simultaneidad,
-digitación ausente/no compatible, partición de ataques muy próximos y límites
-de compás con varios anchos/zooms. La revisión en dispositivo debe cubrir claro/
+digitación ausente/no compatible, valores rítmicos/técnicos reconocidos,
+conexiones por cuerda, partición de ataques muy próximos y límites de compás
+con varios anchos/zooms. La revisión en dispositivo debe cubrir claro/
 oscuro, 320/360/412 dp, fuente ampliada, acordes simultáneos, trastes de dos
 dígitos, Show/Hide PIMA, pantalla completa, Practice y lectura durante una rutina.
 

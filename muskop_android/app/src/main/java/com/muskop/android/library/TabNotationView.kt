@@ -19,7 +19,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalDensity
@@ -30,7 +33,10 @@ import androidx.compose.ui.unit.dp
 import com.muskop.session.tabDisplayNotes
 import com.muskop.session.tabReadingRows
 import com.muskop.session.tabRhythmMarkers
+import com.muskop.session.tabTechniqueLinks
 import com.muskop.session.TabDisplayNote
+import com.muskop.session.TabRhythmKind
+import com.muskop.session.TabTechniqueKind
 import kotlinx.serialization.json.JsonObject
 
 @Composable
@@ -52,9 +58,9 @@ internal fun PimaReadingOptions(notes: List<TabDisplayNote>, showPima: Boolean, 
             else -> null
         }
         notice?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-        if (notes.any { it.technique.techniqueLabel() != null }) {
+        if (notes.any { it.techniqueKind != null }) {
             Text(
-                "Techniques · H hammer-on · P pull-off · / slide · B bend · ~ vibrato · PM palm mute · <> harmonic",
+                "Techniques · H hammer-on · P pull-off · / slide · B bend · ~ vibrato · PM palm mute · ◇ harmonic",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -69,6 +75,7 @@ internal fun TabMeasureLines(
 ) {
     val notes = remember(measure) { tabDisplayNotes(measure) }
     val rhythm = remember(measure) { tabRhythmMarkers(measure) }
+    val techniqueLinks = remember(notes) { tabTechniqueLinks(notes) }
     val scale = zoom * LocalDensity.current.fontScale
     val rows = remember(notes, measureBeats, stringCount, availableWidth, scale) {
         tabReadingRows(notes, measureBeats, stringCount, availableWidth.value, scale)
@@ -88,15 +95,26 @@ internal fun TabMeasureLines(
                 (note.pima?.let { ", right hand $it" } ?: ", PIMA not specified") +
                 (note.technique?.let { ", technique $it" } ?: "")
         }
+        val accessibleRhythm = rhythm.filter { it.beat >= row.startBeat && it.beat < row.endBeat }
+            .joinToString("; ") { marker ->
+                "beat ${marker.beat}, ${if (marker.rest) "rest" else "attack"}" +
+                    (marker.duration?.let { ", $it" } ?: "")
+            }
+        val visibleTechniqueLinks = techniqueLinks.filter { link ->
+            link.from.beat >= row.startBeat && link.to.beat < row.endBeat
+        }
+        val linkedDestinations = visibleTechniqueLinks.mapTo(mutableSetOf()) { it.to }
         Column(Modifier.width(row.widthDp.dp.coerceAtMost(availableWidth))) {
             Text(label, style = MaterialTheme.typography.labelMedium)
             // Only extreme zoom needs horizontal scroll; ordinary dense measures wrap by attack.
             Column(Modifier.horizontalScroll(rememberScrollState())) {
                 Canvas(Modifier.width(row.widthDp.dp)
-                    .height(((44f + (stringCount - 1) * spacingDp + if (annotated) 32f else 18f) * scale).dp)
-                    .semantics { contentDescription = "$label, $stringCount strings. $accessibleNotes" }) {
+                    .height(((60f + (stringCount - 1) * spacingDp + if (annotated) 32f else 18f) * scale).dp)
+                    .semantics {
+                        contentDescription = "$label, $stringCount strings. $accessibleRhythm. $accessibleNotes"
+                    }) {
                     val unit = 1.dp.toPx() * scale
-                    val top = 44f * unit
+                    val top = 60f * unit
                     val spacing = spacingDp * unit
                     val bottom = top + (stringCount - 1) * spacing
                     val left = row.startXDp.dp.toPx()
@@ -116,14 +134,15 @@ internal fun TabMeasureLines(
                         typeface = Typeface.create("monospace", Typeface.BOLD)
                     }
                     rhythm.filter { it.beat >= row.startBeat && it.beat < row.endBeat }.forEach { marker ->
-                        val rhythmLabel = marker.duration.rhythmLabel()
-                        if (marker.rest || rhythmLabel != null) {
+                        if (marker.rest || marker.kind != null) {
                             val x = row.xAt(marker.beat).dp.toPx()
-                            paint.color = textColor.toArgb()
-                            paint.textAlign = Paint.Align.CENTER
-                            paint.textSize = 10f * unit
-                            val text = (if (marker.rest) "R" else "") + (rhythmLabel ?: "")
-                            drawIntoCanvas { it.nativeCanvas.drawText(text, x, 14f * unit, paint) }
+                            drawRhythmSymbol(x, 19f * unit, marker.kind, marker.rest, textColor, unit)
+                            marker.duration.rhythmLabel()?.let { labelText ->
+                                paint.color = textColor.copy(alpha = 0.72f).toArgb()
+                                paint.textAlign = Paint.Align.CENTER
+                                paint.textSize = 7f * unit
+                                drawIntoCanvas { it.nativeCanvas.drawText(labelText, x, 48f * unit, paint) }
+                            }
                         }
                     }
                     tuning.asReversed().take(stringCount).forEachIndexed { string, name ->
@@ -131,6 +150,19 @@ internal fun TabMeasureLines(
                         paint.textAlign = Paint.Align.RIGHT
                         paint.textSize = 12f * unit
                         drawIntoCanvas { it.nativeCanvas.drawText(name, 24f * unit, top + string * spacing + 4f * unit, paint) }
+                    }
+                    visibleTechniqueLinks.forEach { link ->
+                        drawTechniqueLink(
+                            fromX = row.xAt(link.from.beat).dp.toPx(),
+                            toX = row.xAt(link.to.beat).dp.toPx(),
+                            y = top + (link.to.string - 1) * spacing,
+                            fromFret = link.from.fret,
+                            toFret = link.to.fret,
+                            kind = link.kind,
+                            color = fingerColor,
+                            unit = unit,
+                            paint = paint,
+                        )
                     }
                     row.columns.forEach { column ->
                         val x = column.xDp.dp.toPx()
@@ -140,13 +172,25 @@ internal fun TabMeasureLines(
                             paint.textAlign = Paint.Align.CENTER
                             val fret = note.fret.toString()
                             val halfWidth = maxOf(11f * unit, paint.measureText(fret) / 2f + 3f * unit)
-                            drawRoundRect(surface, Offset(x - halfWidth, y - 11f * unit), Size(halfWidth * 2, 22f * unit), CornerRadius(3f * unit))
+                            if (note.techniqueKind == TabTechniqueKind.HARMONIC) {
+                                val diamond = Path().apply {
+                                    moveTo(x, y - 12f * unit)
+                                    lineTo(x + halfWidth, y)
+                                    lineTo(x, y + 12f * unit)
+                                    lineTo(x - halfWidth, y)
+                                    close()
+                                }
+                                drawPath(diamond, surface)
+                                drawPath(diamond, fingerColor, style = Stroke(width = 1.5f * unit))
+                            } else {
+                                drawRoundRect(surface, Offset(x - halfWidth, y - 11f * unit), Size(halfWidth * 2, 22f * unit), CornerRadius(3f * unit))
+                            }
                             paint.color = textColor.toArgb()
                             drawIntoCanvas { it.nativeCanvas.drawText(fret, x, y + 5f * unit, paint) }
-                            note.technique.techniqueLabel()?.let { technique ->
-                                paint.textSize = 10f * unit
-                                paint.color = fingerColor.toArgb()
-                                drawIntoCanvas { it.nativeCanvas.drawText(technique, x, y - 15f * unit, paint) }
+                            if (note !in linkedDestinations) {
+                                note.techniqueKind?.let { technique ->
+                                    drawStandaloneTechnique(x, y, technique, fingerColor, unit, paint)
+                                }
                             }
                             val finger = note.pima
                             if (showPima && finger != null) {
@@ -163,22 +207,162 @@ internal fun TabMeasureLines(
     }
 }
 
+private fun DrawScope.drawRhythmSymbol(
+    x: Float,
+    y: Float,
+    kind: TabRhythmKind?,
+    rest: Boolean,
+    color: androidx.compose.ui.graphics.Color,
+    unit: Float,
+) {
+    if (rest) {
+        when (kind) {
+            TabRhythmKind.WHOLE, TabRhythmKind.HALF -> {
+                val offset = if (kind == TabRhythmKind.WHOLE) 0f else -3f * unit
+                drawRect(color, Offset(x - 6f * unit, y + offset), Size(12f * unit, 4f * unit))
+            }
+            TabRhythmKind.QUARTER -> {
+                val path = Path().apply {
+                    moveTo(x + 2f * unit, y - 10f * unit)
+                    lineTo(x - 3f * unit, y - 1f * unit)
+                    lineTo(x + 3f * unit, y + 5f * unit)
+                    lineTo(x - 2f * unit, y + 13f * unit)
+                }
+                drawPath(path, color, style = Stroke(width = 2.4f * unit))
+            }
+            TabRhythmKind.EIGHTH, TabRhythmKind.SIXTEENTH -> {
+                drawLine(color, Offset(x, y - 11f * unit), Offset(x, y + 10f * unit), 2f * unit)
+                drawCircle(color, 3.5f * unit, Offset(x - 2f * unit, y + 10f * unit))
+                drawRhythmFlags(x, y - 10f * unit, if (kind == TabRhythmKind.SIXTEENTH) 2 else 1, color, unit)
+            }
+            null -> drawCircle(color, 4f * unit, Offset(x, y), style = Stroke(width = 1.5f * unit))
+        }
+        return
+    }
+
+    val openHead = kind == TabRhythmKind.WHOLE || kind == TabRhythmKind.HALF
+    drawCircle(
+        color = color,
+        radius = 5f * unit,
+        center = Offset(x - 2f * unit, y + 7f * unit),
+        style = if (openHead) Stroke(width = 1.6f * unit) else androidx.compose.ui.graphics.drawscope.Fill,
+    )
+    if (kind != TabRhythmKind.WHOLE) {
+        drawLine(color, Offset(x + 3f * unit, y + 7f * unit), Offset(x + 3f * unit, y - 12f * unit), 1.8f * unit)
+    }
+    val flags = when (kind) {
+        TabRhythmKind.EIGHTH -> 1
+        TabRhythmKind.SIXTEENTH -> 2
+        else -> 0
+    }
+    drawRhythmFlags(x + 3f * unit, y - 12f * unit, flags, color, unit)
+}
+
+private fun DrawScope.drawRhythmFlags(
+    x: Float,
+    y: Float,
+    count: Int,
+    color: androidx.compose.ui.graphics.Color,
+    unit: Float,
+) {
+    repeat(count) { index ->
+        val top = y + index * 6f * unit
+        val flag = Path().apply {
+            moveTo(x, top)
+            quadraticTo(x + 10f * unit, top + 3f * unit, x + 6f * unit, top + 10f * unit)
+        }
+        drawPath(flag, color, style = Stroke(width = 1.8f * unit))
+    }
+}
+
+private fun DrawScope.drawTechniqueLink(
+    fromX: Float,
+    toX: Float,
+    y: Float,
+    fromFret: Int,
+    toFret: Int,
+    kind: TabTechniqueKind,
+    color: androidx.compose.ui.graphics.Color,
+    unit: Float,
+    paint: Paint,
+) {
+    if (toX <= fromX + 20f * unit) return
+    when (kind) {
+        TabTechniqueKind.HAMMER, TabTechniqueKind.PULL -> {
+            val path = Path().apply {
+                moveTo(fromX + 10f * unit, y - 10f * unit)
+                quadraticTo((fromX + toX) / 2f, y - 28f * unit, toX - 10f * unit, y - 10f * unit)
+            }
+            drawPath(path, color, style = Stroke(width = 1.5f * unit))
+            paint.color = color.toArgb()
+            paint.textAlign = Paint.Align.CENTER
+            paint.textSize = 9f * unit
+            val label = if (kind == TabTechniqueKind.HAMMER) "H" else "P"
+            drawIntoCanvas { it.nativeCanvas.drawText(label, (fromX + toX) / 2f, y - 19f * unit, paint) }
+        }
+        TabTechniqueKind.SLIDE -> {
+            val direction = if (toFret >= fromFret) 1f else -1f
+            drawLine(
+                color,
+                Offset(fromX + 11f * unit, y + 6f * unit * direction),
+                Offset(toX - 11f * unit, y - 6f * unit * direction),
+                strokeWidth = 1.8f * unit,
+            )
+        }
+        else -> Unit
+    }
+}
+
+private fun DrawScope.drawStandaloneTechnique(
+    x: Float,
+    y: Float,
+    kind: TabTechniqueKind,
+    color: androidx.compose.ui.graphics.Color,
+    unit: Float,
+    paint: Paint,
+) {
+    paint.color = color.toArgb()
+    paint.textAlign = Paint.Align.CENTER
+    paint.textSize = 9f * unit
+    when (kind) {
+        TabTechniqueKind.BEND -> {
+            drawLine(color, Offset(x + 10f * unit, y - 8f * unit), Offset(x + 10f * unit, y - 25f * unit), 1.5f * unit)
+            drawLine(color, Offset(x + 10f * unit, y - 25f * unit), Offset(x + 6f * unit, y - 20f * unit), 1.5f * unit)
+            drawLine(color, Offset(x + 10f * unit, y - 25f * unit), Offset(x + 14f * unit, y - 20f * unit), 1.5f * unit)
+            drawIntoCanvas { it.nativeCanvas.drawText("B", x, y - 16f * unit, paint) }
+        }
+        TabTechniqueKind.VIBRATO -> {
+            val wave = Path().apply {
+                moveTo(x + 9f * unit, y - 15f * unit)
+                repeat(2) {
+                    relativeQuadraticTo(2f * unit, -3f * unit, 4f * unit, 0f)
+                    relativeQuadraticTo(2f * unit, 3f * unit, 4f * unit, 0f)
+                }
+            }
+            drawPath(wave, color, style = Stroke(width = 1.4f * unit))
+        }
+        TabTechniqueKind.PALM_MUTE -> drawIntoCanvas {
+            it.nativeCanvas.drawText("PM—", x, y - 16f * unit, paint)
+        }
+        TabTechniqueKind.HARMONIC -> drawIntoCanvas {
+            it.nativeCanvas.drawText("◇", x, y - 17f * unit, paint)
+        }
+        TabTechniqueKind.HAMMER, TabTechniqueKind.PULL, TabTechniqueKind.SLIDE -> {
+            val label = when (kind) {
+                TabTechniqueKind.HAMMER -> "H"
+                TabTechniqueKind.PULL -> "P"
+                else -> "/"
+            }
+            drawIntoCanvas { it.nativeCanvas.drawText(label, x, y - 16f * unit, paint) }
+        }
+    }
+}
+
 private fun String?.rhythmLabel(): String? = when (this?.trim()?.lowercase()) {
     "whole" -> "1"
     "half" -> "1/2"
     "quarter" -> "1/4"
     "eighth" -> "1/8"
     "sixteenth" -> "1/16"
-    else -> null
-}
-
-private fun String?.techniqueLabel(): String? = when (this?.trim()?.lowercase()) {
-    "hammer", "hammeron", "hammer-on" -> "H"
-    "pull", "pulloff", "pull-off" -> "P"
-    "slide" -> "/"
-    "bend" -> "B"
-    "vibrato" -> "~"
-    "palmmute", "palm-mute" -> "PM"
-    "harmonic" -> "<>"
     else -> null
 }

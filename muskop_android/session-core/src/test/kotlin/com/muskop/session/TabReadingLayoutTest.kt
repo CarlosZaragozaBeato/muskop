@@ -42,6 +42,30 @@ class TabReadingLayoutTest {
         assertEquals(before, measure.toString())
     }
 
+    @Test fun `rhythm and technique values map only recognized notation`() {
+        assertEquals(TabRhythmKind.WHOLE, " WHOLE ".tabRhythmKind())
+        assertEquals(TabRhythmKind.SIXTEENTH, "sixteenth".tabRhythmKind())
+        assertNull("triplet".tabRhythmKind())
+        assertEquals(TabTechniqueKind.HAMMER, "hammer-on".tabTechniqueKind())
+        assertEquals(TabTechniqueKind.PALM_MUTE, "palmMute".tabTechniqueKind())
+        assertNull("tap".tabTechniqueKind())
+    }
+
+    @Test fun `destination techniques connect to preceding note on the same string`() {
+        val notes = listOf(
+            TabDisplayNote(1.0, 1, 0, "a"),
+            TabDisplayNote(1.0, 5, 0, "p"),
+            TabDisplayNote(2.0, 1, 1, "a", technique = "hammer"),
+            TabDisplayNote(2.5, 5, 2, "p", technique = "bend"),
+            TabDisplayNote(3.0, 1, 0, "a", technique = "pull"),
+            TabDisplayNote(4.0, 2, 3, "m", technique = "slide"),
+        )
+        val links = tabTechniqueLinks(notes)
+        assertEquals(listOf(TabTechniqueKind.HAMMER, TabTechniqueKind.PULL), links.map { it.kind })
+        assertEquals(listOf(0 to 1, 1 to 0), links.map { it.from.fret to it.to.fret })
+        assertTrue(links.all { it.from.string == it.to.string })
+    }
+
     @Test fun `missing unsupported and uppercase fingers never get inferred from the string`() {
         val notes = tabDisplayNotes(Json.parseToJsonElement("""{"events":[{"beat":1,"notes":[
           {"string":6,"fret":0},{"string":3,"fret":2,"finger":"unknown"},

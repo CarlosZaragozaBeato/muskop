@@ -23,8 +23,9 @@ React/Capacitor app in `muskop_front/` is a historical reference.
   durations, explicit rests and common note techniques.
 - PIMA beside each supplied note, a hide/show legend, high-contrast frets and
   spaced attacks across full reading, full screen and measure practice.
-- Compact rhythm cues above tablature attacks (`1/4`, `1/8`, etc.), explicit
-  rests and note techniques such as hammer-on, pull-off, slide, bend and vibrato.
+- Graphical rhythm cues above tablature attacks with compact fractions, explicit
+  rests, connected hammer-on/pull-off/slide and dedicated bend, vibrato, palm
+  mute and harmonic marks.
 - Routine editor, preparation screen, timed blocks, free practice, pause/resume
   and an independent metronome. Practice controls use a compact icon row and
   routine preparation does not start the timer.

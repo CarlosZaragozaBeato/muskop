@@ -182,8 +182,11 @@ El orden recomendado, las dependencias y los riesgos están en
       Show/Hide, trastes de alto contraste y ataques con separación mínima.
       Compartido por lectura completa, pantalla completa y Practice. Pendiente
       de comprobación visual en dispositivo; ver [TAB_READING.md](TAB_READING.md).
-- [ ] Siguiente fase de lectura: notación de duraciones/silencios y técnicas
-      gráficas. No se implementan como parte de la primera entrega PIMA.
+- [x] Siguiente fase de lectura: notación gráfica de duraciones, silencios y
+      técnicas. Incluye figuras rítmicas con apoyo fraccional, arcos H/P,
+      conexión de slide, flecha de bend, onda de vibrato, PM y armónico en
+      rombo. Implementado sobre la proyección compartida sin cambiar el JSON;
+      pendiente de build Gradle y comprobación visual en dispositivo.
 
 ### Generación externa de contenido
 

@@ -19,9 +19,65 @@ data class TabDisplayNote(
     val technique: String? = null,
 ) {
     val pima: String? get() = finger?.trim()?.lowercase(Locale.ROOT)?.takeIf { it in setOf("p", "i", "m", "a") }
+    val techniqueKind: TabTechniqueKind? get() = technique.tabTechniqueKind()
 }
 
-data class TabRhythmMarker(val beat: Double, val duration: String?, val rest: Boolean)
+enum class TabRhythmKind { WHOLE, HALF, QUARTER, EIGHTH, SIXTEENTH }
+
+enum class TabTechniqueKind { HAMMER, PULL, SLIDE, BEND, VIBRATO, PALM_MUTE, HARMONIC }
+
+data class TabRhythmMarker(val beat: Double, val duration: String?, val rest: Boolean) {
+    val kind: TabRhythmKind? get() = duration.tabRhythmKind()
+}
+
+data class TabTechniqueLink(
+    val from: TabDisplayNote,
+    val to: TabDisplayNote,
+    val kind: TabTechniqueKind,
+)
+
+fun String?.tabRhythmKind(): TabRhythmKind? = when (this?.trim()?.lowercase(Locale.ROOT)) {
+    "whole" -> TabRhythmKind.WHOLE
+    "half" -> TabRhythmKind.HALF
+    "quarter" -> TabRhythmKind.QUARTER
+    "eighth" -> TabRhythmKind.EIGHTH
+    "sixteenth" -> TabRhythmKind.SIXTEENTH
+    else -> null
+}
+
+fun String?.tabTechniqueKind(): TabTechniqueKind? = when (this?.trim()?.lowercase(Locale.ROOT)) {
+    "hammer", "hammeron", "hammer-on" -> TabTechniqueKind.HAMMER
+    "pull", "pulloff", "pull-off" -> TabTechniqueKind.PULL
+    "slide" -> TabTechniqueKind.SLIDE
+    "bend" -> TabTechniqueKind.BEND
+    "vibrato" -> TabTechniqueKind.VIBRATO
+    "palmmute", "palm-mute" -> TabTechniqueKind.PALM_MUTE
+    "harmonic" -> TabTechniqueKind.HARMONIC
+    else -> null
+}
+
+/** Connect destination-marked legato/slide notes to the preceding note on that string. */
+fun tabTechniqueLinks(notes: List<TabDisplayNote>): List<TabTechniqueLink> {
+    val previousByString = mutableMapOf<Int, TabDisplayNote>()
+    return buildList {
+        notes.groupBy { it.beat }.toSortedMap().values.forEach { simultaneous ->
+            simultaneous.forEach { note ->
+                val kind = note.techniqueKind
+                val previous = previousByString[note.string]
+                if (previous != null && kind in CONNECTION_TECHNIQUES) {
+                    add(TabTechniqueLink(previous, note, kind!!))
+                }
+            }
+            simultaneous.forEach { note -> previousByString[note.string] = note }
+        }
+    }
+}
+
+private val CONNECTION_TECHNIQUES = setOf(
+    TabTechniqueKind.HAMMER,
+    TabTechniqueKind.PULL,
+    TabTechniqueKind.SLIDE,
+)
 
 fun tabRhythmMarkers(measure: JsonObject): List<TabRhythmMarker> = (measure["events"] as? JsonArray)
     .orEmpty().mapNotNull { item ->

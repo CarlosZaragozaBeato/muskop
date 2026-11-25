@@ -257,6 +257,12 @@ acordada, con decisiones implementadas y propuestas todavía pendientes.
   entre lectura completa, pantalla completa y Practice por compás. No inferir
   digitación ausente ni confundir PIMA con mano izquierda. Ver `TAB_READING.md`.
 
+- La misma proyección normaliza únicamente para lectura las duraciones y siete
+  técnicas soportadas. H/P/slide se conectan hacia la nota marcada desde la
+  anterior de la misma cuerda; no conectar notas simultáneas, filas distintas
+  ni técnicas desconocidas. Bend, vibrato, PM y armónico no deben inventar
+  cantidad, extensión o destino ausentes del JSON. Ver `TAB_READING.md`.
+
 El usuario ha probado esta primera actualización y comunica que funciona bien
 por ahora; quiere utilizar más la aplicación antes de otra revisión completa.
 Las iteraciones de diseño se retomarán cuando las solicite. Mantener separados

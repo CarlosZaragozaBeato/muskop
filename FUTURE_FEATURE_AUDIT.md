@@ -102,6 +102,11 @@ Decisiones que deben mantenerse:
 | P8 | Notación avanzada y otras ampliaciones del motor | Alto esfuerzo visual y musical; conviene abordarlo por técnicas concretas y fixtures reales después del flujo de estudio. |
 | P9 | Revisión final de diseño y rendimiento | Optimizar recomposiciones, agregaciones, listas, memoria y apertura sobre la sesión real; toda mejora visual debe conservar o mejorar la fluidez medida. |
 
+La primera entrega de P8 para notación gráfica está implementada en
+`feat/tab-graphical-notation`: cinco duraciones/silencios y siete técnicas sobre
+la proyección compartida. Quedan fuera ligaduras, puntillos, tresillos, cantidad
+de bend y duración de técnica porque el contrato actual no contiene esos datos.
+
 ### Vía paralela: afinador
 
 El afinador puede arrancar después de P0 en una rama separada. El MVP debe
