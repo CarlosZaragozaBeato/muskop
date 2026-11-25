@@ -7,14 +7,8 @@ import android.media.MediaRecorder
 import android.os.Handler
 import android.os.Looper
 import android.os.Process
+import android.os.SystemClock
 import kotlin.math.max
-
-internal sealed interface TunerSignal {
-    data object Listening : TunerSignal
-    data object Weak : TunerSignal
-    data class Detected(val pitch: TunerPitch, val confidence: Double) : TunerSignal
-    data class Error(val message: String) : TunerSignal
-}
 
 internal class TunerAudioEngine(
     private val onSignal: (TunerSignal) -> Unit,
@@ -38,8 +32,8 @@ internal class TunerAudioEngine(
             }
             val samples = ShortArray(WINDOW_SIZE)
             val detector = PitchDetector(sampleRate, WINDOW_SIZE)
-            val recentFrequencies = ArrayDeque<Double>()
-            var weakFrames = 0
+            val tracker = PitchSignalTracker()
+            var bufferedSamples = 0
             try {
                 val minBytes = AudioRecord.getMinBufferSize(
                     sampleRate,
@@ -61,22 +55,26 @@ internal class TunerAudioEngine(
                 audioRecord.startRecording()
                 emit(TunerSignal.Listening)
                 while (running) {
-                    val count = audioRecord.read(samples, 0, samples.size, AudioRecord.READ_BLOCKING)
-                    if (count <= 0) continue
-                    val estimate = detector.detect(samples, count)
-                    if (estimate == null) {
-                        weakFrames += 1
-                        if (weakFrames >= 3) {
-                            recentFrequencies.clear()
-                            emit(TunerSignal.Weak)
-                        }
-                    } else {
-                        weakFrames = 0
-                        recentFrequencies.addLast(estimate.frequencyHz)
-                        if (recentFrequencies.size > 5) recentFrequencies.removeFirst()
-                        val smoothed = recentFrequencies.sorted()[recentFrequencies.size / 2]
-                        emit(TunerSignal.Detected(tunerPitch(smoothed), estimate.confidence))
+                    if (bufferedSamples == WINDOW_SIZE) {
+                        samples.copyInto(
+                            destination = samples,
+                            destinationOffset = 0,
+                            startIndex = HOP_SIZE,
+                            endIndex = WINDOW_SIZE,
+                        )
+                        bufferedSamples = WINDOW_SIZE - HOP_SIZE
                     }
+                    val count = audioRecord.read(
+                        samples,
+                        bufferedSamples,
+                        WINDOW_SIZE - bufferedSamples,
+                        AudioRecord.READ_BLOCKING,
+                    )
+                    if (count <= 0) continue
+                    bufferedSamples += count
+                    if (bufferedSamples < WINDOW_SIZE) continue
+                    val estimate = detector.detect(samples, WINDOW_SIZE)
+                    emit(tracker.update(estimate, SystemClock.elapsedRealtimeNanos()))
                 }
             } catch (_: SecurityException) {
                 emit(TunerSignal.Error("Microphone permission is required for the tuner."))
@@ -116,5 +114,6 @@ internal class TunerAudioEngine(
 
     private companion object {
         const val WINDOW_SIZE = 4096
+        const val HOP_SIZE = WINDOW_SIZE / 2
     }
 }

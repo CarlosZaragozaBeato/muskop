@@ -78,8 +78,10 @@ internal class PitchDetector(
     private companion object {
         const val MIN_FREQUENCY_HZ = 70.0
         const val MAX_FREQUENCY_HZ = 1200.0
-        const val MIN_AMPLITUDE = 0.008
-        const val MIN_CONFIDENCE = 0.65
-        const val YIN_THRESHOLD = 0.16
+        // Guitar sustain becomes quiet long before the string stops being useful.
+        // Periodicity and the tracker timeout still protect this lower level from noise.
+        const val MIN_AMPLITUDE = 0.0025
+        const val MIN_CONFIDENCE = 0.55
+        const val YIN_THRESHOLD = 0.20
     }
 }

@@ -23,7 +23,21 @@ class PitchDetectorTest {
     @Test fun `silence and very weak input do not produce a pitch`() {
         val detector = PitchDetector(SAMPLE_RATE)
         assertNull(detector.detect(ShortArray(SIZE), SIZE))
-        assertNull(detector.detect(sine(110.0, amplitude = 100), SIZE))
+        assertNull(detector.detect(sine(110.0, amplitude = 50), SIZE))
+    }
+
+    @Test fun `quiet guitar sustain still produces a pitch`() {
+        val estimate = PitchDetector(SAMPLE_RATE).detect(sine(110.0, amplitude = 180), SIZE)
+        assertNotNull(estimate)
+        assertTrue(abs(estimate.frequencyHz - 110.0) < 0.7)
+    }
+
+    @Test fun `tracker holds briefly then expires a missing signal`() {
+        val tracker = PitchSignalTracker(holdDurationNanos = 1_000L)
+        val estimate = PitchEstimate(110.0, confidence = 0.9, amplitude = 0.1)
+        assertTrue(tracker.update(estimate, nowNanos = 10_000L) is TunerSignal.Detected)
+        assertTrue(tracker.update(null, nowNanos = 10_500L) is TunerSignal.Fading)
+        assertTrue(tracker.update(null, nowNanos = 11_001L) is TunerSignal.Weak)
     }
 
     @Test fun `frequency maps to note cents and standard string`() {

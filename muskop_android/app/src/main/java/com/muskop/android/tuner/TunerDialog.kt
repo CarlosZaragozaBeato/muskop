@@ -150,13 +150,14 @@ private fun ListeningTuner(modifier: Modifier = Modifier) {
             TunerSignal.Listening -> TunerEmptyState("Listening…", "Play one string and let it ring.")
             TunerSignal.Weak -> TunerEmptyState("Signal unclear", "Play one string closer to the microphone and mute the others.")
             is TunerSignal.Error -> TunerEmptyState("Tuner unavailable", current.message)
-            is TunerSignal.Detected -> DetectedPitch(current.pitch)
+            is TunerSignal.Detected -> DetectedPitch(current.pitch, fading = false)
+            is TunerSignal.Fading -> DetectedPitch(current.pitch, fading = true)
         }
     }
 }
 
 @Composable
-private fun DetectedPitch(pitch: TunerPitch) {
+private fun DetectedPitch(pitch: TunerPitch, fading: Boolean) {
     val inTune = abs(pitch.cents) <= 5.0
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -173,9 +174,10 @@ private fun DetectedPitch(pitch: TunerPitch) {
             style = MaterialTheme.typography.titleMedium,
         )
         Text(
-            tuningInstruction(pitch.cents),
+            if (fading) "Signal fading…" else tuningInstruction(pitch.cents),
             style = MaterialTheme.typography.titleLarge,
-            color = if (inTune) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+            color = if (!fading && inTune) MaterialTheme.colorScheme.primary
+                else MaterialTheme.colorScheme.onSurfaceVariant,
         )
         TuningMeter(pitch.cents)
         StandardTuningRow(pitch.standardString)

@@ -125,7 +125,10 @@ la build con wrapper quedó bloqueada por restricciones del entorno del agente.
       ventanas solapadas, umbral de amplitud/confianza, suavizado y un breve
       tiempo de retención de la última lectura, sin presentar una nota antigua
       como si siguiera detectándose. Validar las seis cuerdas con ataque y
-      sustain, ruido ambiente y al menos dos micrófonos.
+      sustain, ruido ambiente y al menos dos micrófonos. Implementada una
+      corrección con solape del 50 %, mayor sensibilidad periódica y estado
+      `Signal fading…` que caduca a los 1,2 s; el punto seguirá abierto hasta
+      comprobarlo con guitarra en dispositivo.
 - [ ] Ampliar el afinador con afinaciones alternativas guardables o derivadas
       del recurso abierto. Mantener la gestión del
       permiso de micrófono solo al usar el afinador y ofrecer una salida útil

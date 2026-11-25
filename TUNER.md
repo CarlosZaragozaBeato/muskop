@@ -22,10 +22,16 @@ still install Muskop and receive a useful unavailable state.
 ## Engine and lifecycle
 
 `TunerAudioEngine` owns `AudioRecord` on a dedicated audio-priority thread. It
-tries 44.1 kHz then 48 kHz, reads 4096 mono PCM samples and feeds a reusable
-YIN-style detector. Five recent accepted frequencies are median-smoothed before
-the UI conversion to note/cents. Silence, low amplitude and low-confidence
-periods do not produce a note.
+tries 44.1 kHz then 48 kHz and feeds a reusable YIN-style detector with 4096
+mono PCM samples and 50% overlapping windows. Five recent accepted frequencies
+are median-smoothed before the UI conversion to note/cents. The detector accepts
+the quieter periodic tail of a guitar string while still rejecting silence and
+low-confidence input.
+
+If a valid reading is briefly lost, `PitchSignalTracker` preserves it for at
+most 1.2 seconds and the UI explicitly labels it `Signal fading…`. This avoids
+the previous immediate disappearance without presenting the retained value as
+a live detection. After the deadline the tuner returns to `Signal unclear`.
 
 Opening the tuner starts the engine only after permission is granted. Closing
 the dialog stops and releases `AudioRecord`, interrupts the worker and removes
@@ -35,11 +41,12 @@ avoid its clicks entering the microphone.
 
 ## Validation and limits
 
-Unit tests synthesize E2, A2 and E4, reject silence/weak input and verify note,
-cents and standard-string mapping. These tests do not establish real-device
-accuracy. Device validation must cover all six strings, at least two microphones,
-ambient noise, permission denial, app background/foreground and repeated open/
-close cycles.
+Unit tests synthesize E2, A2 and E4, accept a quiet periodic sustain, reject
+silence/very weak input, verify note/cents and standard-string mapping, and
+check that a missing reading is retained briefly then expires. These tests do
+not establish real-device accuracy. Device validation must cover all six
+strings, attack and sustain, at least two microphones, ambient noise, permission
+denial, app background/foreground and repeated open/close cycles.
 
 Alternative/saved tunings, tuning derived from an opened resource, calibration
 away from A4=440 Hz and polyphonic detection are not part of this MVP.
