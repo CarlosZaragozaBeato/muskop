@@ -163,6 +163,7 @@ conservarse sin convertirlos por tu cuenta.
 | --- | --- |
 | Un ejercicio/recurso individual | Un JSON de tablatura v2, sin envoltorio de sesión; Library → Add resource → Import generated tablature → Save |
 | Varios recursos | Un paquete muskopResources v1 TAB/THEORY, un array o varios archivos; Library → Import resources → revisar → Import |
+| Un pack de ejercicios | Un `muskopExercisePack: 1`; Library → Import resources → revisar → Import |
 | Una propuesta de rutina | Un `muskopRoutine: 1`; Routines → Import routine → revisar en el editor → Save routine |
 | Una sesión actualizada con recursos/rutinas | Copia íntegra de la sesión recibida con las adiciones solicitadas, en un archivo nuevo `*.muskop.json`; se importa desde Settings |
 | Una explicación teórica | Texto para el editor de teoría, un recurso THEORY en Import resources o dentro de una sesión completa |
@@ -173,8 +174,8 @@ Si el usuario ha practicado después de exportar, debe usar una exportación nue
 para evitar perder esos registros al importar una copia anterior.
 
 La UI Android importa individualmente rutinas `muskopRoutine: 1` desde Routines
-y las abre en el editor antes de guardar. Los packs `muskopExercisePack` siguen
-sin importador. También admite paquetes `muskopResources: 1` de TAB/THEORY desde
+y las abre en el editor antes de guardar. También admite paquetes
+`muskopResources: 1` y `muskopExercisePack: 1` de TAB/THEORY desde
 Import resources de Library, con validación previa. No pegar paquetes en el editor
 Import generated tablature. Una rutina portable puede usar `resourceTitle` para
 resolver un título único; una rutina incluida en una sesión usa `resourceId`.
@@ -234,6 +235,14 @@ aviso. Nuevos lotes deben omitir learning/organization salvo petición expresa:
 si se incluyen a nivel de recurso, se conservan y pueden quedar fuera de Active.
 Campos adicionales de recurso/contenido se preservan; los del contenedor del
 paquete no se incorporan. No requiere copiar el historial ni importar la sesión.
+
+Un pack de ejercicios usa `muskopExercisePack: 1` y un array `exercises`. Cada
+elemento requiere `title` y `content`; `type` es TAB por defecto o THEORY.
+`skill` admite `arpegios`, `cambios-acordes`, `patrones`, `velocidad`, `tecnica`,
+`repertorio` y `general`; `level` es un entero desde 1 y `description` es
+opcional. Skill/nivel ausentes usan general/1. El pack se añade con ids nuevos
+en la misma operación atómica que otros lotes y conserva esos metadatos dentro
+de `resource.exercise`.
 
 Ejemplo completo de un ejercicio PIMA y su explicación, importables juntos:
 

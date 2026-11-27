@@ -17,6 +17,8 @@ React/Capacitor app in `muskop_front/` is a historical reference.
   status changes and safe deletion to session trash with routine-link warnings.
 - Import multiple TAB/THEORY resources from selected JSON files, a pasted array
   or a `muskopResources: 1` package, with review and a single append operation.
+- Import `muskopExercisePack: 1` through the same atomic Library review while
+  preserving skill, level and description as exercise metadata.
 - Import generated tablature v2 by pasting JSON or choosing a file; preserve
   musical information and unknown fields. Read by block or as a full resource.
 - Manual tablature editor for six-string 4/4 material, including PIMA,
@@ -99,9 +101,9 @@ personalization, examples and delivery modes are included.
 | Resources and routines in a complete updated session | Settings → Import; preserves prior data only if the agent kept it in the returned document |
 | Theory note | Native editor, Import resources, or inside a complete session |
 
-Standalone exercise-pack imports remain unavailable. Individual routines use
-`muskopRoutine: 1`; resource packages version 1 support TAB/THEORY through
-Import resources. Resource time is recorded explicitly from this version; older logs stay
+Individual routines use `muskopRoutine: 1`; resource and exercise packages
+version 1 support TAB/THEORY through Import resources. Resource time is
+recorded explicitly from this version; older logs stay
 unattributed. Study path provides a direct visual sequence and an editable
 routine draft from selected material. Manual
 learning status is independent of difficulty and practice time.

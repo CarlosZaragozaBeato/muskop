@@ -236,13 +236,12 @@ Reglas:
 
 ---
 
-# Formato de PACKS DE EJERCICIOS (referencia de la aplicación anterior)
+# Formato de PACKS DE EJERCICIOS
 
-**No hay importador de este pack en la UI Android actual.** Entregar documentos
-de tablatura individuales o una copia completa de la sesión según la petición.
-No pegar este envoltorio en Import generated tablature.
+Android nativo admite este pack desde Library → Import resources. La app valida
+todo el lote y muestra una revisión antes de añadirlo; no pegar este envoltorio
+en Import generated tablature.
 
-La aplicación anterior también importaba **packs de ejercicios** (en Explorar → Importar pack).
 Un pack agrupa varios ejercicios propios —tablaturas o artículos de teoría—
 con sus metadatos de **habilidad** y **nivel**, para compartirlos, guardarlos
 o pedírselos a un agente. Cada ejercicio importado se añade a la librería del

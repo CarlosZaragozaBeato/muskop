@@ -17,7 +17,10 @@ const val MAX_RESOURCE_IMPORT_BYTES = 10_000_000
 data class ResourceImportSource(val name: String, val text: String)
 
 /** Prepared content, never a set of edits to existing resource identities. */
-class ResourceImportBatch internal constructor(internal val documents: List<JsonObject>) {
+class ResourceImportBatch internal constructor(
+    internal val documents: List<JsonObject>,
+    val warnings: List<String> = emptyList(),
+) {
     val resources: List<SessionResource> get() = documents.mapIndexed { index, resource ->
         SessionResource(
             "import-preview-$index", resource.requiredText("title"), resource.requiredText("type"),
@@ -39,14 +42,22 @@ fun prepareResourceImports(sources: List<ResourceImportSource>): ResourceImportB
     }
     require(sizes.sumOf { it.toLong() } <= MAX_RESOURCE_IMPORT_BYTES) { "The selected files exceed 10 MB in total." }
     val documents = mutableListOf<JsonObject>()
+    val warnings = mutableListOf<String>()
     sources.forEach { source ->
         try {
             val root = Json.parseToJsonElement(source.text.trimStart().removePrefix("\uFEFF"))
+            var exercisePack = false
             val entries = when (root) {
                 is JsonArray -> root
                 is JsonObject -> {
                     require("muskopSession" !in root) { "Use Settings to import a session. This action adds resources only." }
-                    if ("muskopResources" in root) {
+                    if ("muskopExercisePack" in root) {
+                        exercisePack = true
+                        require((root["muskopExercisePack"] as? JsonPrimitive)?.let { !it.isString && it.intOrNull == 1 } == true) {
+                            "Expected exercise pack version 1."
+                        }
+                        root["exercises"] as? JsonArray ?: throw IllegalArgumentException("The exercise pack needs an exercises array.")
+                    } else if ("muskopResources" in root) {
                         require((root["muskopResources"] as? JsonPrimitive)?.let { !it.isString && it.intOrNull == 1 } == true) {
                             "Expected resource package version 1."
                         }
@@ -59,8 +70,10 @@ fun prepareResourceImports(sources: List<ResourceImportSource>): ResourceImportB
             require(documents.size + entries.size <= MAX_RESOURCE_IMPORT_ITEMS) { "Import at most $MAX_RESOURCE_IMPORT_ITEMS resources at once." }
             entries.forEachIndexed { index, item ->
                 try {
-                    documents += normalizeImportedResource(item as? JsonObject
-                        ?: throw IllegalArgumentException("A resource must be an object."))
+                    val resource = item as? JsonObject ?: throw IllegalArgumentException("A resource must be an object.")
+                    documents += normalizeImportedResource(
+                        if (exercisePack) normalizeExercisePackResource(resource, warnings) else resource,
+                    )
                 } catch (error: IllegalArgumentException) {
                     throw IllegalArgumentException("Resource ${index + 1}: ${error.message}", error)
                 }
@@ -70,7 +83,7 @@ fun prepareResourceImports(sources: List<ResourceImportSource>): ResourceImportB
         }
     }
     checkBatchSize(documents)
-    return ResourceImportBatch(documents.toList())
+    return ResourceImportBatch(documents.toList(), warnings.toList())
 }
 
 /** Validate all entries first, then append everything with fresh ids in one session mutation. */
@@ -121,6 +134,47 @@ private fun normalizeImportedResource(resource: JsonObject): JsonObject {
     ))
 }
 
+private fun normalizeExercisePackResource(
+    exercise: JsonObject,
+    warnings: MutableList<String>,
+): JsonObject {
+    val title = exercise.requiredText("title").trim()
+    val rawType = exercise["type"]
+    require(rawType == null || rawType is JsonPrimitive && rawType.isString) { "Exercise type must be text." }
+    val type = (rawType as? JsonPrimitive)?.content?.uppercase(Locale.ROOT) ?: "TAB"
+    require(type in setOf("TAB", "THEORY")) { "Exercise type must be TAB or THEORY." }
+
+    val rawSkill = (exercise["skill"] as? JsonPrimitive)?.takeIf { it.isString }?.content
+    val skill = rawSkill?.takeIf(EXERCISE_PACK_SKILLS::contains) ?: "general"
+    if (exercise["skill"] != null && rawSkill !in EXERCISE_PACK_SKILLS) {
+        warnings += "$title: unsupported skill was changed to general."
+    }
+
+    val rawLevel = (exercise["level"] as? JsonPrimitive)?.takeIf { !it.isString }?.intOrNull
+    val level = rawLevel?.takeIf { it >= 1 } ?: 1
+    if (exercise["level"] != null && rawLevel?.takeIf { it >= 1 } == null) {
+        warnings += "$title: invalid level was changed to 1."
+    }
+
+    val description = exercise["description"]
+    require(description == null || description is JsonNull || description is JsonPrimitive && description.isString) {
+        "Exercise description must be text."
+    }
+    val existingExercise = exercise["exercise"] as? JsonObject
+    val normalizedDescription = (description as? JsonPrimitive)?.takeIf { it.isString }?.content.orEmpty()
+    val metadata = JsonObject(existingExercise.orEmpty().toMutableMap().apply {
+        this["skill"] = JsonPrimitive(skill)
+        this["level"] = JsonPrimitive(level)
+        this["description"] = JsonPrimitive(normalizedDescription)
+    })
+    return JsonObject(exercise + mapOf(
+        "title" to JsonPrimitive(title),
+        "type" to JsonPrimitive(type),
+        "category" to (exercise["category"] ?: JsonPrimitive(skill)),
+        "exercise" to metadata,
+    ))
+}
+
 private fun JsonObject.requiredText(key: String): String = (this[key] as? JsonPrimitive)
     ?.takeIf { it.isString && it.content.isNotBlank() }?.content
     ?: throw IllegalArgumentException("The resource needs a non-empty $key.")
@@ -130,3 +184,13 @@ private fun checkBatchSize(documents: List<JsonObject>) {
         "Prepared resources exceed 10 MB in total."
     }
 }
+
+private val EXERCISE_PACK_SKILLS = setOf(
+    "arpegios",
+    "cambios-acordes",
+    "patrones",
+    "velocidad",
+    "tecnica",
+    "repertorio",
+    "general",
+)

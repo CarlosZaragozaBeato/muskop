@@ -67,6 +67,7 @@ internal fun ResourceImportDialog(
     var saving by remember { mutableStateOf(false) }
     val busy = loading || saving
     val previews = remember(batch) { batch?.resources.orEmpty() }
+    val warnings = remember(batch) { batch?.warnings.orEmpty() }
     val titles = remember(existingResources) { existingResources.map { it.title.lowercase(Locale.ROOT) }.toSet() }
     val duplicates = previews.count { it.title.lowercase(Locale.ROOT) in titles }
     val inactive = previews.count { it.organizationStatus() != ResourceStatus.ACTIVE }
@@ -113,7 +114,7 @@ internal fun ResourceImportDialog(
                 }
                 LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     item {
-                        Text("Choose multiple JSON files or paste a resource package. TAB and THEORY resources are added as new copies to this session.")
+                        Text("Choose JSON files or paste a resource/exercise package. TAB and THEORY items are added as new copies to this session.")
                         TextButton(enabled = !busy, onClick = { picker.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }) {
                             Text("Choose files")
                         }
@@ -138,6 +139,7 @@ internal fun ResourceImportDialog(
                             Text("Existing resources and practice history are kept.")
                             if (duplicates > 0) Text("$duplicates titles already exist. They will be added as separate resources.")
                             if (inactive > 0) Text("$inactive resources are outside Active. Use All resources after importing to find them.")
+                            warnings.forEach { warning -> Text(warning, color = MaterialTheme.colorScheme.error) }
                         }
                     }
                     items(previews, key = { it.id }) { resource ->

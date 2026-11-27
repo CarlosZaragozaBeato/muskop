@@ -8,8 +8,32 @@ import kotlin.test.assertTrue
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.int
+import kotlinx.serialization.json.jsonPrimitive
 
 class ResourceImportTest {
+    @Test fun `exercise pack imports tab and theory metadata with safe fallbacks`() {
+        val raw = """{"muskopExercisePack":1,"exercises":[
+          {"title":"Pack tab","type":"TAB","skill":"arpegios","level":2,"description":"Warm up","future":"keep","content":${tab()}},
+          {"title":"Pack theory","type":"THEORY","skill":"unknown","level":0,
+           "content":{"kind":"theory","body":"Read slowly"}}
+        ]}"""
+
+        val batch = prepareResourceImport(raw)
+        val updated = SessionFactory.create("Test").importResources(batch)
+        val imported = updated.resources()
+
+        assertEquals(listOf("TAB", "THEORY"), imported.map { it.type })
+        assertEquals("arpegios", imported[0].exercise?.get("skill")?.jsonPrimitive?.content)
+        assertEquals(2, imported[0].exercise?.get("level")?.jsonPrimitive?.int)
+        assertEquals("general", imported[1].exercise?.get("skill")?.jsonPrimitive?.content)
+        assertEquals(1, imported[1].exercise?.get("level")?.jsonPrimitive?.int)
+        assertEquals(2, batch.warnings.size)
+        assertTrue(batch.warnings.all { it.startsWith("Pack theory:") })
+        val saved = (updated.toJsonObject().getValue("resources") as JsonArray).first() as JsonObject
+        assertEquals("keep", saved.getValue("future").jsonPrimitive.content)
+    }
+
     @Test fun `documented package imports a connected exercise and theory without personal assessments`() {
         val raw = requireNotNull(javaClass.getResource("/fixtures/resource-bundle-v1.json")).readText()
         val batch = prepareResourceImport(raw)
@@ -85,6 +109,8 @@ class ResourceImportTest {
     @Test fun `empty future packages sessions and unsupported resource types are rejected`() {
         listOf("[]", "{}", "null", "{", """{"muskopResources":2,"resources":[]}""",
             """{"muskopResources":"1","resources":[]}""", """{"muskopResources":1,"resources":[]}""",
+            """{"muskopExercisePack":2,"exercises":[]}""", """{"muskopExercisePack":1,"exercises":[]}""",
+            """{"muskopExercisePack":1,"exercises":[{"title":"Bad","type":"MEDIA","content":{}}]}""",
             """{"muskopSession":2,"resources":[]}""", """{"muskopRoutine":1,"name":"Routine"}""",
             """{"title":"Media","type":"MEDIA","content":{}}""").forEach {
             assertFailsWith<IllegalArgumentException> { prepareResourceImport(it) }

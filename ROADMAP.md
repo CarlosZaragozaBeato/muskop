@@ -205,7 +205,8 @@ tablaturas v2 individuales, lotes TAB/THEORY y sesiones completas. Library
 Import resources permite archivos múltiples, arrays y paquetes muskopResources v1
 con validación previa y añadido conjunto. Las rutinas `muskopRoutine: 1` se
 importan individualmente como borrador revisable en el editor. Los packs de
-ejercicios siguen pendientes. Ver [RESOURCE_IMPORT.md](RESOURCE_IMPORT.md) y
+ejercicios `muskopExercisePack: 1` se incorporan mediante la misma revisión
+atómica de Library. Ver [RESOURCE_IMPORT.md](RESOURCE_IMPORT.md) y
 [ROUTINE_IMPORT.md](ROUTINE_IMPORT.md).
 
 Referencias actuales: [AGENTS.md](AGENTS.md), [README.md](README.md),

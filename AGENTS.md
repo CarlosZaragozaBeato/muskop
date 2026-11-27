@@ -122,9 +122,11 @@ Responsabilidades:
 Importar una sesión reemplaza el documento activo; no fusiona bibliotecas.
 La importación individual acepta tablaturas v2. Library → Import resources
 admite archivos múltiples, arrays y paquetes `muskopResources: 1` de TAB/THEORY.
+También admite `muskopExercisePack: 1`, normalizando skill/nivel en
+`resource.exercise` y mostrando avisos antes del guardado atómico.
 Se prepara/valida el lote y se añade con ids nuevos en una mutación/guardado;
-ver `RESOURCE_IMPORT.md`. Las rutinas individuales y packs de ejercicios
-siguen sin importador nativo; las rutinas se crean en el editor o en una sesión.
+ver `RESOURCE_IMPORT.md`. Las rutinas individuales usan su importador revisable;
+los paquetes de varias rutinas siguen sin importador nativo.
 No convertir un lote en una importación de sesión ni guardar elemento por elemento.
 El estado manual y el tiempo/última práctica por recurso están implementados.
 El detalle de Library abre Free practice con ese recurso seleccionado; no inicia

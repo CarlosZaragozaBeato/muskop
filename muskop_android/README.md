@@ -70,10 +70,10 @@ se inventa. Alcance y límites: [TAB_READING.md](../TAB_READING.md).
 
 - Tablatura individual: Library → Add resource → Import generated tablature.
 - Lotes TAB/THEORY: Library → Import resources, con archivos múltiples, array
-  pegado o paquete `muskopResources: 1`. Revisión previa y añadido conjunto
+  pegado, paquete `muskopResources: 1` o `muskopExercisePack: 1`. Revisión previa y añadido conjunto
   con ids nuevos; ver [RESOURCE_IMPORT.md](../RESOURCE_IMPORT.md).
-- Rutinas: editor nativo o incorporadas en una sesión completa. No hay importador
-  individual de `muskopRoutine` ni de `muskopExercisePack`.
+- Rutinas: editor nativo, `muskopRoutine: 1` revisable o incorporadas en una
+  sesión completa; ver [ROUTINE_IMPORT.md](../ROUTINE_IMPORT.md).
 - Teoría: editor nativo, Import resources o contenido de una sesión completa.
 - Los tags organizativos y los conceptos musicales son campos distintos.
 

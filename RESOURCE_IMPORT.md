@@ -11,6 +11,8 @@ no importa ni reemplaza una sesión completa.
 2. Un array JSON de documentos de tablatura v2 y/o objetos recurso.
 3. Un paquete portable `muskopResources: 1` con `resources` como array.
 4. Un único documento/recurso, por comodidad, desde el mismo flujo.
+5. Un paquete `muskopExercisePack: 1` con `exercises` TAB/THEORY y metadatos
+   `skill`, `level` y `description`.
 
 Ejemplo mínimo de paquete con dos recursos THEORY, válido para comprobar el lote:
 
@@ -36,8 +38,8 @@ adicionales. Tags del objeto recurso prevalecen sobre los del contenido; si
 faltan se reutilizan los del documento. Los paquetes heredados TAB/THEORY del
 frontend usan esta misma envoltura.
 
-No se admiten otros tipos (MEDIA, COLLECTION, CHORD, SNIPPET), paquetes de
-ejercicios `muskopExercisePack`, rutinas ni sesiones completas en esta entrada.
+No se admiten otros tipos (MEDIA, COLLECTION, CHORD, SNIPPET), rutinas ni
+sesiones completas en esta entrada.
 Las rutinas individuales se importan desde Routines → Import routine; ver
 [ROUTINE_IMPORT.md](ROUTINE_IMPORT.md).
 Tampoco paquetes anidados o versiones futuras. Import generated tablature del
@@ -67,6 +69,9 @@ Import resources de Library.
 - Si el lote contiene recursos ocultos/completados o estados no interpretables,
   el resumen y el resultado avisan de que están fuera de Active. Se accede a ellos
   desde All resources. Los nuevos recursos sin clasificación quedan Active/Normal.
+- Los exercise packs usan TAB por defecto, skill `general` y level 1 cuando se
+  omiten. Skill o level presentes pero inválidos se corrigen a esos valores con
+  un aviso en la revisión. Sus metadatos quedan en `resource.exercise`.
 - Se conserva la sesión actual: rutinas, historial, valoraciones, objetivos,
   trash, práctica pendiente y campos desconocidos. Solo se añaden recursos y
   se actualiza user.updatedAt. No se importan rutinas ni se remapean referencias
