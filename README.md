@@ -29,6 +29,8 @@ React/Capacitor app in `muskop_front/` is a historical reference.
 - Routine editor, preparation screen, timed blocks, free practice, pause/resume
   and an independent metronome. Practice controls use a compact icon row and
   routine preparation does not start the timer.
+- Import one `muskopRoutine: 1` JSON file or pasted draft, resolve existing
+  resources by id or unique title, and review it in the normal editor before saving.
 - Progress with practice time, recent activity, streak, goals and skill breakdown.
 - A versioned 0–100 musical profile with manual assessments, confidence and
   history. Practice evidence is shown separately and never raises the score.
@@ -93,12 +95,13 @@ personalization, examples and delivery modes are included.
 | --- | --- |
 | Individual tablature v2 | Library → Add resource → Import generated tablature → Save |
 | Multiple TAB/THEORY resources | Library → Import resources → choose files or review pasted JSON → Import |
-| Routine plan | Create/edit it in Routines; no standalone routine JSON importer yet |
+| Routine plan | Routines → Import routine → review in the editor → Save routine |
 | Resources and routines in a complete updated session | Settings → Import; preserves prior data only if the agent kept it in the returned document |
 | Theory note | Native editor, Import resources, or inside a complete session |
 
-Standalone routine and exercise-pack imports remain unavailable. Resource
-packages version 1 now support TAB/THEORY through Import resources. Resource time is recorded explicitly from this version; older logs stay
+Standalone exercise-pack imports remain unavailable. Individual routines use
+`muskopRoutine: 1`; resource packages version 1 support TAB/THEORY through
+Import resources. Resource time is recorded explicitly from this version; older logs stay
 unattributed. Study path provides a direct visual sequence and an editable
 routine draft from selected material. Manual
 learning status is independent of difficulty and practice time.
@@ -112,6 +115,7 @@ learning status is independent of difficulty and practice time.
 | [AGENT_CONTEXT.md](AGENT_CONTEXT.md) | Individual tablature format and explicitly marked legacy formats |
 | [RESOURCE_METADATA.md](RESOURCE_METADATA.md) | Musical metadata v1 and exact connection semantics |
 | [RESOURCE_IMPORT.md](RESOURCE_IMPORT.md) | Multiple JSON files, resource packages, validation and append behavior |
+| [ROUTINE_IMPORT.md](ROUTINE_IMPORT.md) | Standalone routine validation, resource matching and editor review |
 | [RESOURCE_LEARNING.md](RESOURCE_LEARNING.md) | Personal learning status and persistence contract |
 | [RESOURCE_ORGANIZATION.md](RESOURCE_ORGANIZATION.md) | Hide/complete resources, recover them and prioritize selection |
 | [RESOURCE_PRACTICE.md](RESOURCE_PRACTICE.md) | Resource time, last practice, checkpoints and idempotent recording |

@@ -38,6 +38,8 @@ frontend usan esta misma envoltura.
 
 No se admiten otros tipos (MEDIA, COLLECTION, CHORD, SNIPPET), paquetes de
 ejercicios `muskopExercisePack`, rutinas ni sesiones completas en esta entrada.
+Las rutinas individuales se importan desde Routines → Import routine; ver
+[ROUTINE_IMPORT.md](ROUTINE_IMPORT.md).
 Tampoco paquetes anidados o versiones futuras. Import generated tablature del
 editor individual sigue esperando un documento TAB; los lotes van a la entrada
 Import resources de Library.

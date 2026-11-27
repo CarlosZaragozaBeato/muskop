@@ -14,6 +14,7 @@ data class RoutineBlockInput(
     val resourceId: String?,
     val skill: String?,
     val notes: String?,
+    internal val source: JsonObject? = null,
 )
 
 data class RoutineEditorInput(
@@ -22,6 +23,7 @@ data class RoutineEditorInput(
     val description: String?,
     val category: String?,
     val blocks: List<RoutineBlockInput>,
+    internal val source: JsonObject? = null,
 )
 
 fun SessionDocument.saveRoutine(input: RoutineEditorInput): SessionDocument {
@@ -38,7 +40,8 @@ fun SessionDocument.saveRoutine(input: RoutineEditorInput): SessionDocument {
     val existing = routines.mapNotNull { it as? JsonObject }.firstOrNull { it.stringValue("id") == routineId }
     val existingBlocks = existing?.objectList("blocks").orEmpty().associateBy { it.stringValue("id") }
     val updatedRoutine = JsonObject(
-        (existing?.toMutableMap() ?: mutableMapOf()).apply {
+        (existing ?: input.source)?.toMutableMap().orEmpty().toMutableMap().apply {
+            remove("muskopRoutine")
             this["id"] = JsonPrimitive(routineId)
             this["name"] = JsonPrimitive(input.name.trim())
             this["description"] = input.description.trimOrNull().asJson()
@@ -72,7 +75,7 @@ fun SessionDocument.deleteRoutine(routineId: String): SessionDocument {
 }
 
 private fun RoutineBlockInput.toJson(existing: JsonObject?): JsonObject = JsonObject(
-    (existing?.toMutableMap() ?: mutableMapOf()).apply {
+    (existing ?: source)?.toMutableMap().orEmpty().toMutableMap().apply {
         this["id"] = JsonPrimitive(id ?: UUID.randomUUID().toString())
         this["name"] = JsonPrimitive(name.trim())
         this["minutes"] = JsonPrimitive(minutes)

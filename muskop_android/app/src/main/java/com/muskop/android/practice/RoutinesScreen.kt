@@ -20,6 +20,7 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.automirrored.rounded.QueueMusic
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material.icons.rounded.FileUpload
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Restore
 import androidx.compose.material3.AlertDialog
@@ -103,12 +104,26 @@ fun RoutinesScreen(
     var target by rememberSaveable { mutableStateOf<String?>(null) }
     var editingId by rememberSaveable { mutableStateOf<String?>(null) }
     var creatingRoutine by rememberSaveable { mutableStateOf(false) }
+    var importOpen by rememberSaveable { mutableStateOf(false) }
     var routineDraft by remember { mutableStateOf<RoutineEditorInput?>(null) }
     var practiceTarget by rememberSaveable { mutableStateOf<String?>(null) }
     var requestedFreePracticeResourceId by rememberSaveable { mutableStateOf<String?>(null) }
 
     var reviewEntry by rememberSaveable { mutableStateOf<PracticeEntryInput?>(null) }
     var reviewSnapshot by rememberSaveable { mutableStateOf<ActivePracticeSnapshot?>(null) }
+
+    if (importOpen) {
+        RoutineImportDialog(
+            resources = resources,
+            onReview = { imported ->
+                routineDraft = imported
+                editingId = null
+                creatingRoutine = true
+                importOpen = false
+            },
+            onClose = { importOpen = false },
+        )
+    }
 
     val inPractice = reviewEntry != null || !creatingRoutine && editingId == null &&
         (target == FREE_PRACTICE || (target != null && practiceTarget == target &&
@@ -201,6 +216,7 @@ fun RoutinesScreen(
             onResume = { target = if (it.kind == "free") FREE_PRACTICE else it.routineId },
             onDiscard = onClearActive,
             onCreateRoutine = { routineDraft = null; creatingRoutine = true },
+            onImportRoutine = { importOpen = true },
         )
         else -> {
             val routine = routines.firstOrNull { it.id == target }
@@ -245,6 +261,7 @@ private fun RoutineList(
     onResume: (ActivePracticeSnapshot) -> Unit,
     onDiscard: () -> Unit,
     onCreateRoutine: () -> Unit,
+    onImportRoutine: () -> Unit,
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize().padding(padding),
@@ -264,8 +281,13 @@ private fun RoutineList(
                         modifier = Modifier.semantics { heading() })
                     Text("Choose how you want to practice today", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                FilledIconButton(onClick = onCreateRoutine) {
-                    Icon(Icons.Rounded.Add, contentDescription = "Create routine")
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilledIconButton(onClick = onImportRoutine) {
+                        Icon(Icons.Rounded.FileUpload, contentDescription = "Import routine")
+                    }
+                    FilledIconButton(onClick = onCreateRoutine) {
+                        Icon(Icons.Rounded.Add, contentDescription = "Create routine")
+                    }
                 }
             }
         }

@@ -174,16 +174,14 @@ Reglas de `measures` / `events` / `notes`:
 
 ---
 
-# Formato de RUTINAS (referencia de la aplicación anterior)
+# Formato de RUTINAS
 
-**No es una entrada de importación disponible en Android nativo.** Hoy una
-rutina se crea en el editor o dentro de una sesión completa, con ids de bloque
-y `resourceId`. Para ese flujo usa CONTENT_AGENT_CONTEXT.md. Lo siguiente se
-conserva como contrato histórico; `resourceTitle` no enlaza bloques al importar
-una sesión nativa.
+Android nativo admite una rutina individual desde Routines → Import routine.
+El JSON se valida y abre como borrador en el editor; no se guarda hasta que el
+usuario lo confirma. `resourceTitle` se enlaza solo si existe un único recurso
+con ese título exacto; también se admite un `resourceId` existente.
 
-La aplicación anterior importaba **rutinas de práctica** (en Rutinas →
-Importar). Una rutina es una lista ordenada de bloques con duración, BPM
+Una rutina es una lista ordenada de bloques con duración, BPM
 objetivo, habilidad que entrena y, opcionalmente, un recurso de la librería
 del usuario referenciado **por título**.
 

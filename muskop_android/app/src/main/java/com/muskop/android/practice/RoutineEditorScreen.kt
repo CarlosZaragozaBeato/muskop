@@ -191,7 +191,15 @@ fun RoutineEditorScreen(
         item {
             Button(
                 onClick = {
-                    onSave(RoutineEditorInput(routine?.id, name, description, category, blocks))
+                    onSave(
+                        draft?.copy(
+                            id = null,
+                            name = name,
+                            description = description,
+                            category = category,
+                            blocks = blocks,
+                        ) ?: RoutineEditorInput(routine?.id, name, description, category, blocks),
+                    )
                     onBack()
                 },
                 enabled = name.isNotBlank() && blocks.all {

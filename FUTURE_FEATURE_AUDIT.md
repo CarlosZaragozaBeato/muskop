@@ -188,8 +188,10 @@ con la sesión real siguen pendientes.
 
 El borrador de rutina de P7 está implementado en
 `feat/study-path-routine-draft`: selecciona material del recorrido y abre el
-editor existente sin persistencia automática. Los importadores independientes
-de planes/rutinas continúan pendientes y no comparten un formato con el borrador.
+editor existente sin persistencia automática. La importación individual
+`muskopRoutine: 1` reutiliza ahora ese mismo editor y resuelve recursos por id o
+título único. Los packs de ejercicios y paquetes de varias rutinas continúan
+pendientes.
 
 Cada entrega que cambie la sesión debe incluir pruebas de importación,
 exportación, reapertura, campos desconocidos, referencias ausentes y ausencia de

@@ -203,8 +203,10 @@ El flujo preferido es entregar al agente la sesión exportada y
 El agente reutiliza la biblioteca y genera material relacionado. Android acepta
 tablaturas v2 individuales, lotes TAB/THEORY y sesiones completas. Library
 Import resources permite archivos múltiples, arrays y paquetes muskopResources v1
-con validación previa y añadido conjunto. Rutinas sueltas y packs de ejercicios
-siguen pendientes. Ver [RESOURCE_IMPORT.md](RESOURCE_IMPORT.md).
+con validación previa y añadido conjunto. Las rutinas `muskopRoutine: 1` se
+importan individualmente como borrador revisable en el editor. Los packs de
+ejercicios siguen pendientes. Ver [RESOURCE_IMPORT.md](RESOURCE_IMPORT.md) y
+[ROUTINE_IMPORT.md](ROUTINE_IMPORT.md).
 
 Referencias actuales: [AGENTS.md](AGENTS.md), [README.md](README.md),
 [RESOURCE_METADATA.md](RESOURCE_METADATA.md) y [DESIGN_DIRECTION.md](DESIGN_DIRECTION.md).

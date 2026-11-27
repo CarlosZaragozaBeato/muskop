@@ -163,7 +163,7 @@ conservarse sin convertirlos por tu cuenta.
 | --- | --- |
 | Un ejercicio/recurso individual | Un JSON de tablatura v2, sin envoltorio de sesión; Library → Add resource → Import generated tablature → Save |
 | Varios recursos | Un paquete muskopResources v1 TAB/THEORY, un array o varios archivos; Library → Import resources → revisar → Import |
-| Una propuesta de rutina | Plan legible para introducir en el editor nativo, con recursos y minutos claros |
+| Una propuesta de rutina | Un `muskopRoutine: 1`; Routines → Import routine → revisar en el editor → Save routine |
 | Una sesión actualizada con recursos/rutinas | Copia íntegra de la sesión recibida con las adiciones solicitadas, en un archivo nuevo `*.muskop.json`; se importa desde Settings |
 | Una explicación teórica | Texto para el editor de teoría, un recurso THEORY en Import resources o dentro de una sesión completa |
 
@@ -172,16 +172,50 @@ devuelta debe partir de la exportación más reciente y conservar su informació
 Si el usuario ha practicado después de exportar, debe usar una exportación nueva
 para evitar perder esos registros al importar una copia anterior.
 
-La UI Android no importa individualmente rutinas `muskopRoutine` ni packs
-`muskopExercisePack`. Sí admite paquetes `muskopResources: 1` de TAB/THEORY desde
+La UI Android importa individualmente rutinas `muskopRoutine: 1` desde Routines
+y las abre en el editor antes de guardar. Los packs `muskopExercisePack` siguen
+sin importador. También admite paquetes `muskopResources: 1` de TAB/THEORY desde
 Import resources de Library, con validación previa. No pegar paquetes en el editor
-Import generated tablature. Una rutina incluida en una sesión usa `resourceId`,
-no `resourceTitle`.
+Import generated tablature. Una rutina portable puede usar `resourceTitle` para
+resolver un título único; una rutina incluida en una sesión usa `resourceId`.
 
 Por defecto, devuelve una explicación breve y los archivos separados. Si el
 usuario pide únicamente JSON, devuelve solo el objeto correcto para ese modo,
 sin comentarios, Markdown ni texto alrededor. No mezcles un informe con datos
 importables en el mismo archivo.
+
+### Rutina individual sin reemplazar la sesión
+
+Para una rutina importable devuelve un único objeto `muskopRoutine: 1`. No uses
+un array ni lo mezcles con recursos. La app crea ids nuevos y abre el editor
+antes de guardar.
+
+```json
+{
+  "muskopRoutine": 1,
+  "name": "Daily fingerstyle",
+  "description": "Short focused review",
+  "category": "daily",
+  "blocks": [
+    {
+      "name": "PIMA warm-up",
+      "minutes": 5,
+      "bpm": 60,
+      "skill": "arpegios",
+      "resourceTitle": "PIMA warm-up on Am",
+      "notes": "Keep the hand relaxed and the pulse even."
+    }
+  ]
+}
+```
+
+La rutina requiere nombre y 1–100 bloques. Cada bloque requiere nombre y
+`minutes` entre 1 y 240; `bpm` es opcional entre 20 y 300. `skill` puede ser
+`arpegios`, `cambios-acordes`, `patrones`, `velocidad`, `tecnica`, `repertorio`
+o `general`. Usa `resourceTitle` solo con el título exacto de un recurso que ya
+esté en la sesión; si hay títulos duplicados o ausentes, el usuario elegirá el
+recurso en el editor. Si recibiste la sesión actual y el recurso ya existe,
+también puedes usar su `resourceId`. No inventes ids ni prácticas.
 
 ### Lotes de recursos sin reemplazar la sesión
 

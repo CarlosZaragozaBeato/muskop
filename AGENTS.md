@@ -93,6 +93,9 @@ Responsabilidades:
 - Rutinas con bloques, duración, BPM, habilidad, recurso asociado, edición,
   preparación previa, práctica libre y práctica guiada. Start/Continue en la
   preparación inicia el tiempo; abrir el detalle de rutina no lo inicia.
+- Importación de una rutina `muskopRoutine: 1` desde archivo o texto como
+  borrador revisable. Resuelve recursos existentes sin guardar hasta confirmar
+  en el editor; ver `ROUTINE_IMPORT.md`.
 - Reanudación de práctica conservando bloque, tiempo restante y tiempo por
   habilidad.
 - Metrónomo con presets y con el BPM específico de la rutina, aunque no sea un
