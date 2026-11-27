@@ -607,6 +607,7 @@ fun ResourcePreview(
                         }
                     }
                     TabDocumentDetails(resource.content)
+                    TabAudioPreviewPanel(resource, sections)
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()),
                             horizontalArrangement = Arrangement.spacedBy(8.dp)) {

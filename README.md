@@ -28,6 +28,8 @@ React/Capacitor app in `muskop_front/` is a historical reference.
 - Graphical rhythm cues above tablature attacks with compact fractions, explicit
   rests, connected hammer-on/pull-off/slide and dedicated bend, vibrato, palm
   mute and harmonic marks.
+- Offline TAB guitar preview with plucked-string synthesis, section/measure
+  selection, BPM-aware chords, rests and play/pause/stop controls.
 - Routine editor, preparation screen, timed blocks, free practice, pause/resume
   and an independent metronome. Practice controls use a compact icon row and
   routine preparation does not start the timer.
@@ -130,6 +132,7 @@ learning status is independent of difficulty and practice time.
 | [TUNER.md](TUNER.md) | Offline microphone tuner, lifecycle, privacy, algorithm and validation limits |
 | [DESIGN_DIRECTION.md](DESIGN_DIRECTION.md) | Agreed visual baseline and remaining design proposals |
 | [TAB_READING.md](TAB_READING.md) | PIMA, contrast and dense-measure reading behavior |
+| [TAB_AUDIO_PREVIEW.md](TAB_AUDIO_PREVIEW.md) | Offline TAB synthesis, transport, data boundaries and audio limitations |
 | [ROADMAP.md](ROADMAP.md) | Current status followed by historical decisions |
 | [CONSOLIDATION_PLAN.md](CONSOLIDATION_PLAN.md) | Deferred stabilization checklist and release criteria |
 | [FUTURE_FEATURE_AUDIT.md](FUTURE_FEATURE_AUDIT.md) | Recommended implementation order, dependencies and risks for future features |

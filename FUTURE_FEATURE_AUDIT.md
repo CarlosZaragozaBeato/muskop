@@ -1,6 +1,7 @@
 # Auditoría de funcionalidades futuras
 
-Estado: **en ejecución**. Revisión original realizada el 2026-11-21
+Estado: **funcionalidades planificadas implementadas; validación en curso**.
+Revisión original realizada el 2026-11-21
 sobre la rama `feat/android-native-migration`, con `f78d9e0` como último commit
 observado. Antes de empezar una feature hay que comprobar de nuevo rama, estado
 Git y documentación vigente.
@@ -135,8 +136,8 @@ La siguiente fase incorpora seis presets seleccionables y guarda su id en
 `settings.tunerTuningId`: Standard, Drop D, Half step down, D standard, Open G
 y Open D. El cambio de preset reinicia únicamente el análisis del micrófono y
 adapta las seis cuerdas objetivo. La derivación desde una tablatura de seis
-cuerdas está implementada desde Library y no reemplaza el preset guardado. Las afinaciones personalizadas
-automática desde el recurso abierto siguen pendientes de contexto y diseño.
+cuerdas está implementada desde Library y no reemplaza el preset guardado. Los
+presets globales completamente personalizados quedan fuera del alcance acordado.
 
 ### Vía paralela: preescucha de guitarra
 
@@ -146,12 +147,12 @@ cuerda pulsada, medir latencia y APK, y reproducir una sección TAB con su BPM.
 Play/pause/stop, audio focus, interrupciones y segundo plano son obligatorios;
 loop, cambio de tempo y técnicas expresivas pertenecen a entregas posteriores.
 
-El prototipo llegó a sintetizar el PCM y a implementar transporte en su rama,
-pero las dos pruebas del propietario terminaron con un fallo al preparar la
-salida de audio. `MODE_STREAM` no resolvió el problema observado. La rama queda
-aislada y pendiente; no apilar nuevas features sobre ella. Retomar el diagnóstico
-al final con el error exacto de Logcat y una matriz mínima de dispositivo,
-altavoz, auriculares, compás corto y sección completa.
+Los dos intentos de salida con AudioTrack fallaron en el dispositivo aunque el
+plan y el PCM eran correctos. La implementación final conserva la síntesis
+Karplus–Strong offline, transporte, selección sección/compás y límite de dos
+minutos, pero escribe un WAV PCM efímero y lo reproduce mediante MediaPlayer.
+Quedan pendientes la validación auditiva real y futuras técnicas expresivas,
+loop/cambio de tempo y reproducción de secciones solo de acordes.
 
 ## Cómo medir el progreso sin engañar
 

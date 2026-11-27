@@ -137,18 +137,18 @@ la build con wrapper quedó bloqueada por restricciones del entorno del agente.
       sobrescribir el preset global. Mantener la gestión del
       permiso de micrófono solo al usar el afinador y ofrecer una salida útil
       cuando el permiso se rechace o la señal sea inestable.
-- [ ] Añadir una preescucha sonora de los recursos TAB para oír cómo deberían
+- [x] Añadir una preescucha sonora de los recursos TAB para oír cómo deberían
       sonar con un timbre de guitarra. Debe funcionar sin conexión, respetar
       notas simultáneas, silencios, duraciones y BPM del recurso/sección, y
       ofrecer play/pause/stop y selección de compás o sección. Es una referencia
       de estudio, no una grabación humana ni una prueba de dominio; reproducirla
       no registra tiempo de práctica. Evaluar muestras frente a síntesis antes
       de fijar el motor y aproximar técnicas solo cuando el resultado sea claro.
-      El prototipo aislado en `feat/tab-guitar-preview` genera el plan y el PCM,
-      pero sus dos pruebas en dispositivo no consiguieron preparar la salida de
-      audio, tampoco después de cambiar de búfer estático a streaming. Se aplaza
-      su diagnóstico y no se considera implementado; retomarlo al terminar el
-      resto de features pendientes, con Logcat/ADB disponible.
+      Implementado con síntesis de cuerda pulsada, transporte, audio focus,
+      selección de sección/compás y WAV PCM temporal mediante MediaPlayer. Esta
+      salida sustituye los dos intentos fallidos con AudioTrack y queda pendiente
+      de validación en dispositivo. Técnicas expresivas y secciones solo de
+      acordes quedan fuera.
 - [x] Añadir el contrato de **Study blocks** como agrupaciones persistentes y ordenadas de
       recursos. Deben servir para recorridos por niveles —por ejemplo, diez
       niveles con varias fases en cada nivel—, para estudiar una canción por

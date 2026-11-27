@@ -271,6 +271,12 @@ acordada, con decisiones implementadas y propuestas todavía pendientes.
   ni técnicas desconocidas. Bend, vibrato, PM y armónico no deben inventar
   cantidad, extensión o destino ausentes del JSON. Ver `TAB_READING.md`.
 
+- La preescucha TAB se separa en `TabPlaybackPlan` (timeline puro),
+  `TabPreviewSynth` (PCM en segundo plano), `TabAudioPreviewEngine` (WAV
+  temporal, MediaPlayer y audio focus) y `TabAudioPreviewPanel` (UI). No escribir sesión, práctica ni
+  progreso desde este flujo. No sintetizar cantidad de bend, duración de técnica
+  u otras expresiones no declaradas. Ver `TAB_AUDIO_PREVIEW.md`.
+
 El usuario ha probado esta primera actualización y comunica que funciona bien
 por ahora; quiere utilizar más la aplicación antes de otra revisión completa.
 Las iteraciones de diseño se retomarán cuando las solicite. Mantener separados
