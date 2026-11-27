@@ -165,6 +165,7 @@ conservarse sin convertirlos por tu cuenta.
 | Varios recursos | Un paquete muskopResources v1 TAB/THEORY, un array o varios archivos; Library → Import resources → revisar → Import |
 | Un pack de ejercicios | Un `muskopExercisePack: 1`; Library → Import resources → revisar → Import |
 | Una propuesta de rutina | Un `muskopRoutine: 1`; Routines → Import routine → revisar en el editor → Save routine |
+| Varias rutinas | Un paquete `muskopRoutines: 1`; Routines → Import routine → revisar → Import routines |
 | Una sesión actualizada con recursos/rutinas | Copia íntegra de la sesión recibida con las adiciones solicitadas, en un archivo nuevo `*.muskop.json`; se importa desde Settings |
 | Una explicación teórica | Texto para el editor de teoría, un recurso THEORY en Import resources o dentro de una sesión completa |
 
@@ -173,8 +174,9 @@ devuelta debe partir de la exportación más reciente y conservar su informació
 Si el usuario ha practicado después de exportar, debe usar una exportación nueva
 para evitar perder esos registros al importar una copia anterior.
 
-La UI Android importa individualmente rutinas `muskopRoutine: 1` desde Routines
-y las abre en el editor antes de guardar. También admite paquetes
+La UI Android importa rutinas individuales `muskopRoutine: 1` desde Routines y
+las abre en el editor antes de guardar. Para varias rutinas admite un paquete
+`muskopRoutines: 1`, revisado y guardado de forma atómica. También admite paquetes
 `muskopResources: 1` y `muskopExercisePack: 1` de TAB/THEORY desde
 Import resources de Library, con validación previa. No pegar paquetes en el editor
 Import generated tablature. Una rutina portable puede usar `resourceTitle` para
@@ -187,9 +189,13 @@ importables en el mismo archivo.
 
 ### Rutina individual sin reemplazar la sesión
 
-Para una rutina importable devuelve un único objeto `muskopRoutine: 1`. No uses
-un array ni lo mezcles con recursos. La app crea ids nuevos y abre el editor
-antes de guardar.
+Para una rutina importable devuelve un único objeto `muskopRoutine: 1`. Para
+varias, devuelve `{"muskopRoutines":1,"routines":[...]}` con un máximo de 50
+rutinas; los objetos internos siguen las mismas reglas y no necesitan repetir
+`muskopRoutine`. No uses
+un array ni lo mezcles con recursos. La app crea ids nuevos: abre el editor para
+una rutina individual y muestra una revisión conjunta antes de guardar un
+paquete.
 
 ```json
 {

@@ -94,8 +94,9 @@ Responsabilidades:
   preparación previa, práctica libre y práctica guiada. Start/Continue en la
   preparación inicia el tiempo; abrir el detalle de rutina no lo inicia.
 - Importación de una rutina `muskopRoutine: 1` desde archivo o texto como
-  borrador revisable. Resuelve recursos existentes sin guardar hasta confirmar
-  en el editor; ver `ROUTINE_IMPORT.md`.
+  borrador revisable, y de paquetes `muskopRoutines: 1` con hasta 50 rutinas en
+  un único guardado. Resuelve recursos existentes y asigna ids nuevos; ver
+  `ROUTINE_IMPORT.md`.
 - Reanudación de práctica conservando bloque, tiempo restante y tiempo por
   habilidad.
 - Metrónomo con presets y con el BPM específico de la rutina, aunque no sea un
@@ -126,7 +127,7 @@ También admite `muskopExercisePack: 1`, normalizando skill/nivel en
 `resource.exercise` y mostrando avisos antes del guardado atómico.
 Se prepara/valida el lote y se añade con ids nuevos en una mutación/guardado;
 ver `RESOURCE_IMPORT.md`. Las rutinas individuales usan su importador revisable;
-los paquetes de varias rutinas siguen sin importador nativo.
+los paquetes de varias rutinas se validan completos y se guardan atómicamente.
 No convertir un lote en una importación de sesión ni guardar elemento por elemento.
 El estado manual y el tiempo/última práctica por recurso están implementados.
 El detalle de Library abre Free practice con ese recurso seleccionado; no inicia

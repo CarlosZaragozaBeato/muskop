@@ -42,6 +42,7 @@ class MainActivity : ComponentActivity() {
                     onSaveActivePractice = sessionViewModel::saveActivePractice,
                     onClearActivePractice = sessionViewModel::clearActivePractice,
                     onSaveRoutine = sessionViewModel::saveRoutine,
+                    onImportRoutines = sessionViewModel::importRoutines,
                     onDeleteRoutine = sessionViewModel::deleteRoutine,
                     onSavePracticeGoals = sessionViewModel::savePracticeGoals,
                     onSaveMusicalAssessment = sessionViewModel::saveMusicalAssessment,

@@ -12,7 +12,9 @@ import com.muskop.session.ActivePracticeSnapshot
 import com.muskop.session.RoutineEditorInput
 import com.muskop.session.ResourceEditorInput
 import com.muskop.session.ResourceImportBatch
+import com.muskop.session.RoutineImportBatch
 import com.muskop.session.importResources
+import com.muskop.session.importRoutines
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.CancellationException
@@ -175,6 +177,26 @@ class SessionViewModel(application: Application) : AndroidViewModel(application)
                     repository.save(updated)
                     mutableState.value = SessionUiState.Ready(updated)
                     Result.success(batch.resources.size)
+                } catch (cancelled: CancellationException) { throw cancelled }
+                catch (error: Exception) { Result.failure(error) }
+                onResult(result)
+            }
+        }
+    }
+
+    fun importRoutines(batch: RoutineImportBatch, onResult: (Result<Int>) -> Unit) {
+        viewModelScope.launch {
+            mutationMutex.withLock {
+                val session = (mutableState.value as? SessionUiState.Ready)?.session
+                if (session == null) {
+                    onResult(Result.failure(IllegalStateException("Open a session before importing routines.")))
+                    return@withLock
+                }
+                val result = try {
+                    val updated = withContext(Dispatchers.Default) { session.importRoutines(batch) }
+                    repository.save(updated)
+                    mutableState.value = SessionUiState.Ready(updated)
+                    Result.success(batch.routines.size)
                 } catch (cancelled: CancellationException) { throw cancelled }
                 catch (error: Exception) { Result.failure(error) }
                 onResult(result)

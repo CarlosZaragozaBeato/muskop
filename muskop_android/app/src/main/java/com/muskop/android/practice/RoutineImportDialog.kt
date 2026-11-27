@@ -33,9 +33,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.muskop.session.MAX_ROUTINE_IMPORT_BYTES
 import com.muskop.session.RoutineEditorInput
-import com.muskop.session.RoutineImportDraft
+import com.muskop.session.RoutineImportBatch
 import com.muskop.session.SessionResource
-import com.muskop.session.prepareRoutineImport
+import com.muskop.session.prepareRoutineImports
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -45,22 +45,25 @@ import kotlinx.coroutines.withContext
 internal fun RoutineImportDialog(
     resources: List<SessionResource>,
     onReview: (RoutineEditorInput) -> Unit,
+    onImport: (RoutineImportBatch, (Result<Int>) -> Unit) -> Unit,
+    onImported: (Int) -> Unit,
     onClose: () -> Unit,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var text by remember { mutableStateOf("") }
-    var draft by remember { mutableStateOf<RoutineImportDraft?>(null) }
+    var batch by remember { mutableStateOf<RoutineImportBatch?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     var loading by remember { mutableStateOf(false) }
+    var saving by remember { mutableStateOf(false) }
 
     fun prepare(load: suspend () -> String) {
-        draft = null
+        batch = null
         error = null
         loading = true
         scope.launch {
             try {
-                draft = withContext(Dispatchers.IO) { prepareRoutineImport(load(), resources) }
+                batch = withContext(Dispatchers.IO) { prepareRoutineImports(load(), resources) }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (failure: Exception) {
@@ -92,7 +95,8 @@ internal fun RoutineImportDialog(
         }
     }
 
-    Dialog(onDismissRequest = { if (!loading) onClose() }) {
+    val busy = loading || saving
+    Dialog(onDismissRequest = { if (!busy) onClose() }) {
         Surface(
             shape = MaterialTheme.shapes.large,
             modifier = Modifier.fillMaxWidth().fillMaxHeight(0.9f),
@@ -100,32 +104,32 @@ internal fun RoutineImportDialog(
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("Import routine", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-                    IconButton(onClick = onClose, enabled = !loading) {
+                    IconButton(onClick = onClose, enabled = !busy) {
                         Icon(Icons.Rounded.Close, contentDescription = "Close routine import")
                     }
                 }
                 LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     item {
-                        Text("Choose one muskopRoutine JSON file or paste it here. Nothing is saved until you review the normal routine editor.")
+                        Text("Choose a muskopRoutine or muskopRoutines JSON file, or paste it here. A single routine opens in the editor; a package is saved only after this review.")
                         TextButton(
-                            enabled = !loading,
+                            enabled = !busy,
                             onClick = { picker.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) },
                         ) { Text("Choose file") }
                         OutlinedTextField(
                             value = text,
-                            onValueChange = { text = it; draft = null; error = null },
+                            onValueChange = { text = it; batch = null; error = null },
                             modifier = Modifier.fillMaxWidth(),
                             label = { Text("Routine JSON") },
                             minLines = 4,
                             maxLines = 9,
-                            enabled = !loading,
+                            enabled = !busy,
                         )
                         TextButton(
-                            enabled = text.isNotBlank() && !loading,
+                            enabled = text.isNotBlank() && !busy,
                             onClick = { val raw = text; prepare { raw } },
                         ) { Text("Review pasted JSON") }
                         Text(
-                            "One routine · up to 100 blocks · 2 MB maximum",
+                            "Up to 50 routines · 100 blocks each · 2 MB maximum",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -140,26 +144,67 @@ internal fun RoutineImportDialog(
                         }
                     }
                     error?.let { message -> item { Text(message, color = MaterialTheme.colorScheme.error) } }
-                    draft?.let { prepared ->
+                    batch?.let { prepared ->
                         item {
                             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                Text(prepared.routine.name, style = MaterialTheme.typography.titleMedium)
                                 Text(
-                                    "${prepared.routine.blocks.size} blocks · ${prepared.routine.blocks.sumOf { it.minutes }} min",
+                                    if (prepared.routines.size == 1) "Routine ready to edit" else "${prepared.routines.size} routines ready to import",
+                                    style = MaterialTheme.typography.titleMedium,
+                                )
+                                Text(
+                                    "${prepared.routines.sumOf { it.blocks.size }} blocks · ${prepared.routines.sumOf { routine -> routine.blocks.sumOf { it.minutes } }} min total",
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
-                                prepared.warnings.forEach { warning ->
-                                    Text(warning, color = MaterialTheme.colorScheme.error)
+                                prepared.drafts.forEachIndexed { index, draft ->
+                                    Column(Modifier.padding(top = 6.dp)) {
+                                        Text("${index + 1}. ${draft.routine.name}", style = MaterialTheme.typography.titleSmall)
+                                        Text(
+                                            "${draft.routine.blocks.size} blocks · ${draft.routine.blocks.sumOf { it.minutes }} min",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                        draft.warnings.forEach { warning ->
+                                            Text(warning, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                                        }
+                                    }
                                 }
                             }
                         }
                     }
+                    if (saving) item {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            CircularProgressIndicator()
+                            Text("Saving routine package…")
+                        }
+                    }
                 }
                 Button(
-                    enabled = draft != null && !loading,
+                    enabled = batch != null && !busy,
                     modifier = Modifier.fillMaxWidth(),
-                    onClick = { draft?.routine?.let(onReview) },
-                ) { Text("Review in routine editor") }
+                    onClick = {
+                        val prepared = batch ?: return@Button
+                        if (prepared.routines.size == 1) {
+                            onReview(prepared.routines.single())
+                        } else {
+                            saving = true
+                            error = null
+                            onImport(prepared) { result ->
+                                saving = false
+                                result.fold(
+                                    onSuccess = onImported,
+                                    onFailure = { failure ->
+                                        error = failure.message ?: "The routine package could not be saved."
+                                    },
+                                )
+                            }
+                        }
+                    },
+                ) {
+                    Text(if (batch?.routines?.size == 1) "Review in routine editor" else "Import ${batch?.routines?.size ?: 0} routines")
+                }
             }
         }
     }

@@ -97,11 +97,13 @@ personalization, examples and delivery modes are included.
 | --- | --- |
 | Individual tablature v2 | Library → Add resource → Import generated tablature → Save |
 | Multiple TAB/THEORY resources | Library → Import resources → choose files or review pasted JSON → Import |
-| Routine plan | Routines → Import routine → review in the editor → Save routine |
+| One routine | Routines → Import routine → review in the editor → Save routine |
+| Several routines | A `muskopRoutines: 1` package → Routines → Import routine → review → Import routines |
 | Resources and routines in a complete updated session | Settings → Import; preserves prior data only if the agent kept it in the returned document |
 | Theory note | Native editor, Import resources, or inside a complete session |
 
-Individual routines use `muskopRoutine: 1`; resource and exercise packages
+Individual routines use `muskopRoutine: 1`, routine packages use
+`muskopRoutines: 1`, and resource and exercise packages
 version 1 support TAB/THEORY through Import resources. Resource time is
 recorded explicitly from this version; older logs stay
 unattributed. Study path provides a direct visual sequence and an editable
@@ -117,7 +119,7 @@ learning status is independent of difficulty and practice time.
 | [AGENT_CONTEXT.md](AGENT_CONTEXT.md) | Individual tablature format and explicitly marked legacy formats |
 | [RESOURCE_METADATA.md](RESOURCE_METADATA.md) | Musical metadata v1 and exact connection semantics |
 | [RESOURCE_IMPORT.md](RESOURCE_IMPORT.md) | Multiple JSON files, resource packages, validation and append behavior |
-| [ROUTINE_IMPORT.md](ROUTINE_IMPORT.md) | Standalone routine validation, resource matching and editor review |
+| [ROUTINE_IMPORT.md](ROUTINE_IMPORT.md) | Standalone/package routine validation, resource matching and atomic import |
 | [RESOURCE_LEARNING.md](RESOURCE_LEARNING.md) | Personal learning status and persistence contract |
 | [RESOURCE_ORGANIZATION.md](RESOURCE_ORGANIZATION.md) | Hide/complete resources, recover them and prioritize selection |
 | [RESOURCE_PRACTICE.md](RESOURCE_PRACTICE.md) | Resource time, last practice, checkpoints and idempotent recording |

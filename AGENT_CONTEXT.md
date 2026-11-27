@@ -176,7 +176,10 @@ Reglas de `measures` / `events` / `notes`:
 
 # Formato de RUTINAS
 
-Android nativo admite una rutina individual desde Routines → Import routine.
+Android nativo admite una rutina individual `muskopRoutine: 1` y paquetes de
+hasta 50 rutinas `muskopRoutines: 1` desde Routines → Import routine. La
+individual se revisa en el editor; el paquete se valida entero y se guarda de
+forma atómica tras la vista previa.
 El JSON se valida y abre como borrador en el editor; no se guarda hasta que el
 usuario lo confirma. `resourceTitle` se enlaza solo si existe un único recurso
 con ese título exacto; también se admite un `resourceId` existente.

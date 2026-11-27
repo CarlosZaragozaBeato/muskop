@@ -59,6 +59,7 @@ import com.muskop.session.PracticeTime
 import com.muskop.session.PracticeEntryInput
 import com.muskop.session.PracticeRoutine
 import com.muskop.session.RoutineEditorInput
+import com.muskop.session.RoutineImportBatch
 import com.muskop.session.SessionDocument
 import com.muskop.session.SessionResource
 import com.muskop.session.activePractice
@@ -89,6 +90,7 @@ fun RoutinesScreen(
     onSaveActive: (ActivePracticeSnapshot) -> Unit,
     onClearActive: () -> Unit,
     onSaveRoutine: (RoutineEditorInput) -> Unit,
+    onImportRoutines: (RoutineImportBatch, (Result<Int>) -> Unit) -> Unit,
     onDeleteRoutine: (String) -> Unit,
     onPracticeModeChanged: (Boolean) -> Unit = {},
     onPracticeFinished: () -> Unit = {},
@@ -106,6 +108,7 @@ fun RoutinesScreen(
     var creatingRoutine by rememberSaveable { mutableStateOf(false) }
     var importOpen by rememberSaveable { mutableStateOf(false) }
     var routineDraft by remember { mutableStateOf<RoutineEditorInput?>(null) }
+    var importNotice by rememberSaveable { mutableStateOf<String?>(null) }
     var practiceTarget by rememberSaveable { mutableStateOf<String?>(null) }
     var requestedFreePracticeResourceId by rememberSaveable { mutableStateOf<String?>(null) }
 
@@ -120,6 +123,11 @@ fun RoutinesScreen(
                 editingId = null
                 creatingRoutine = true
                 importOpen = false
+            },
+            onImport = onImportRoutines,
+            onImported = { count ->
+                importOpen = false
+                importNotice = "$count routines imported"
             },
             onClose = { importOpen = false },
         )
@@ -217,6 +225,7 @@ fun RoutinesScreen(
             onDiscard = onClearActive,
             onCreateRoutine = { routineDraft = null; creatingRoutine = true },
             onImportRoutine = { importOpen = true },
+            importNotice = importNotice,
         )
         else -> {
             val routine = routines.firstOrNull { it.id == target }
@@ -262,6 +271,7 @@ private fun RoutineList(
     onDiscard: () -> Unit,
     onCreateRoutine: () -> Unit,
     onImportRoutine: () -> Unit,
+    importNotice: String?,
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize().padding(padding),
@@ -289,6 +299,15 @@ private fun RoutineList(
                         Icon(Icons.Rounded.Add, contentDescription = "Create routine")
                     }
                 }
+            }
+        }
+        importNotice?.let { notice ->
+            item {
+                Text(
+                    notice,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                )
             }
         }
         active?.let { snapshot ->

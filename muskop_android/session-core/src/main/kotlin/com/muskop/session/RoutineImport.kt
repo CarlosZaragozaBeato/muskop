@@ -9,15 +9,27 @@ import kotlinx.serialization.json.intOrNull
 
 const val MAX_ROUTINE_IMPORT_BYTES = 2_000_000
 const val MAX_ROUTINE_IMPORT_BLOCKS = 100
+const val MAX_ROUTINE_IMPORT_ITEMS = 50
 
 data class RoutineImportDraft(
     val routine: RoutineEditorInput,
     val warnings: List<String>,
 )
 
+class RoutineImportBatch internal constructor(val drafts: List<RoutineImportDraft>) {
+    val routines: List<RoutineEditorInput> get() = drafts.map(RoutineImportDraft::routine)
+    val warnings: List<String> get() = drafts.flatMap(RoutineImportDraft::warnings)
+}
+
 fun prepareRoutineImport(raw: String, resources: List<SessionResource>): RoutineImportDraft {
+    val batch = prepareRoutineImports(raw, resources)
+    require(batch.drafts.size == 1) { "Choose one routine JSON or use package import." }
+    return batch.drafts.single()
+}
+
+fun prepareRoutineImports(raw: String, resources: List<SessionResource>): RoutineImportBatch {
     require(raw.toByteArray(Charsets.UTF_8).size <= MAX_ROUTINE_IMPORT_BYTES) {
-        "The routine file is larger than 2 MB."
+        "The routine file or package is larger than 2 MB."
     }
     val root = try {
         Json.parseToJsonElement(raw.trimStart().removePrefix("\uFEFF")) as? JsonObject
@@ -29,8 +41,45 @@ fun prepareRoutineImport(raw: String, resources: List<SessionResource>): Routine
     }
     require("muskopSession" !in root) { "Use Settings to import a complete session." }
     require("muskopResources" !in root && "muskopExercisePack" !in root) {
-        "Expected one routine, not a resource or exercise package."
+        "Expected a routine or routine package, not a resource package."
     }
+    val documents = if ("muskopRoutines" in root) {
+        require(root.version("muskopRoutines") == 1) { "Expected routine package version 1." }
+        val routines = root["routines"] as? JsonArray
+            ?: throw IllegalArgumentException("The routine package needs a routines array.")
+        require(routines.isNotEmpty()) { "The routine package is empty." }
+        require(routines.size <= MAX_ROUTINE_IMPORT_ITEMS) { "Import at most $MAX_ROUTINE_IMPORT_ITEMS routines at once." }
+        routines.mapIndexed { index, item ->
+            val routine = item as? JsonObject
+                ?: throw IllegalArgumentException("Routine ${index + 1} must be an object.")
+            if ("muskopRoutine" in routine) {
+                require(routine.version("muskopRoutine") == 1) { "Routine ${index + 1} has an unsupported version." }
+                routine
+            } else JsonObject(routine + ("muskopRoutine" to JsonPrimitive(1)))
+        }
+    } else listOf(root)
+    return RoutineImportBatch(documents.mapIndexed { index, document ->
+        try {
+            prepareRoutineObject(document, resources)
+        } catch (error: IllegalArgumentException) {
+            throw IllegalArgumentException("Routine ${index + 1}: ${error.message}", error)
+        }
+    })
+}
+
+fun SessionDocument.importRoutines(batch: RoutineImportBatch): SessionDocument {
+    require(batch.drafts.isNotEmpty() && batch.drafts.size <= MAX_ROUTINE_IMPORT_ITEMS) {
+        "Import between 1 and $MAX_ROUTINE_IMPORT_ITEMS routines."
+    }
+    return batch.drafts.fold(this) { session, draft ->
+        session.saveRoutine(draft.routine.copy(
+            id = null,
+            blocks = draft.routine.blocks.map { it.copy(id = null) },
+        ))
+    }
+}
+
+private fun prepareRoutineObject(root: JsonObject, resources: List<SessionResource>): RoutineImportDraft {
     val version = root["muskopRoutine"]
     require((version as? JsonPrimitive)?.let { !it.isString && it.intOrNull == 1 } == true) {
         "Expected routine format version 1."
@@ -73,6 +122,9 @@ fun prepareRoutineImport(raw: String, resources: List<SessionResource>): Routine
         warnings = warnings,
     )
 }
+
+private fun JsonObject.version(key: String): Int? = (this[key] as? JsonPrimitive)
+    ?.takeIf { !it.isString }?.intOrNull
 
 private fun resolveResource(
     block: JsonObject,

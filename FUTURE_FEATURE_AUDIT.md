@@ -191,8 +191,10 @@ El borrador de rutina de P7 está implementado en
 editor existente sin persistencia automática. La importación individual
 `muskopRoutine: 1` reutiliza ahora ese mismo editor y resuelve recursos por id o
 título único. `muskopExercisePack: 1` queda integrado en Import resources con
-validación y guardado atómico; solo continúan pendientes los paquetes de varias
-rutinas/planes.
+validación y guardado atómico. Los paquetes `muskopRoutines: 1` de varias
+rutinas también están implementados con ids nuevos, vista previa y un único
+guardado; los formatos de planificación distintos de rutinas o Study blocks no
+se introducirán sin un caso de uso concreto.
 
 Cada entrega que cambie la sesión debe incluir pruebas de importación,
 exportación, reapertura, campos desconocidos, referencias ausentes y ausencia de

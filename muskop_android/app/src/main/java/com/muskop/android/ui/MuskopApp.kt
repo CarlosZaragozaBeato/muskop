@@ -53,6 +53,7 @@ import com.muskop.session.ResourceEditorInput
 import com.muskop.session.ResourceOrganizationUpdate
 import com.muskop.session.ResourceLearningUpdate
 import com.muskop.session.RoutineEditorInput
+import com.muskop.session.RoutineImportBatch
 import com.muskop.session.SessionDocument
 import com.muskop.session.StudyBlockInput
 import com.muskop.session.DEFAULT_TUNER_TUNING_ID
@@ -81,6 +82,7 @@ fun MuskopApp(
     onSaveActivePractice: (ActivePracticeSnapshot) -> Unit,
     onClearActivePractice: () -> Unit,
     onSaveRoutine: (RoutineEditorInput) -> Unit,
+    onImportRoutines: (RoutineImportBatch, (Result<Int>) -> Unit) -> Unit,
     onDeleteRoutine: (String) -> Unit,
     onSavePracticeGoals: (PracticeGoals) -> Unit,
     onSaveMusicalAssessment: (MusicalAssessmentInput) -> Unit,
@@ -194,6 +196,7 @@ fun MuskopApp(
                 onSaveActivePractice = onSaveActivePractice,
                 onClearActivePractice = onClearActivePractice,
                 onSaveRoutine = onSaveRoutine,
+                onImportRoutines = onImportRoutines,
                 onDeleteRoutine = onDeleteRoutine,
                 onSavePracticeGoals = onSavePracticeGoals,
                 onSaveMusicalAssessment = onSaveMusicalAssessment,
@@ -245,6 +248,7 @@ private fun DestinationContent(
     onSaveActivePractice: (ActivePracticeSnapshot) -> Unit,
     onClearActivePractice: () -> Unit,
     onSaveRoutine: (RoutineEditorInput) -> Unit,
+    onImportRoutines: (RoutineImportBatch, (Result<Int>) -> Unit) -> Unit,
     onDeleteRoutine: (String) -> Unit,
     onSavePracticeGoals: (PracticeGoals) -> Unit,
     onSaveMusicalAssessment: (MusicalAssessmentInput) -> Unit,
@@ -272,6 +276,7 @@ private fun DestinationContent(
             onSaveActive = onSaveActivePractice,
             onClearActive = onClearActivePractice,
             onSaveRoutine = onSaveRoutine,
+            onImportRoutines = onImportRoutines,
             onDeleteRoutine = onDeleteRoutine,
             onPracticeFinished = onPracticeFinished,
             onPracticeAbandoned = onStudyBlockTargetConsumed,

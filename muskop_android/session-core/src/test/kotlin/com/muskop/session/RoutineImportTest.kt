@@ -33,6 +33,37 @@ class RoutineImportTest {
         assertNull(draft.routine.blocks.single().id)
     }
 
+    @Test fun `routine package prepares every routine and aggregates warnings`() {
+        val raw = """{"muskopRoutines":1,"routines":[
+          {"name":"First routine","blocks":[{"name":"PIMA","minutes":10,"resourceTitle":"My exercise"}]},
+          {"name":"Second routine","blocks":[{"name":"Review","minutes":5,"resourceTitle":"Missing"}]}
+        ]}"""
+
+        val batch = prepareRoutineImports(raw, listOf(resource))
+
+        assertEquals(listOf("First routine", "Second routine"), batch.routines.map { it.name })
+        assertEquals("resource-1", batch.routines.first().blocks.single().resourceId)
+        assertEquals(1, batch.warnings.size)
+        assertTrue(batch.warnings.single().contains("Missing"))
+    }
+
+    @Test fun `routine package saves all routines atomically with fresh identities`() {
+        val raw = """{"muskopRoutines":1,"routines":[
+          {"name":"First","future":"one","blocks":[{"name":"A","minutes":5}]},
+          {"name":"Second","future":"two","blocks":[{"name":"B","minutes":10}]}
+        ]}"""
+        val original = SessionFactory.create("Test")
+        val updated = original.importRoutines(prepareRoutineImports(raw, emptyList()))
+
+        assertEquals(listOf("First", "Second"), updated.routines().map { it.name })
+        assertEquals(2, updated.routines().map { it.id }.toSet().size)
+        val saved = updated.toJsonObject().getValue("routines").jsonArray.map { it.jsonObject }
+        assertEquals(listOf("one", "two"), saved.map { it.getValue("future").jsonPrimitive.content })
+        assertEquals(original.resources(), updated.resources())
+        assertEquals(original.practiceEntries(), updated.practiceEntries())
+        assertEquals(updated.toJsonObject(), SessionImporter.fromJson(updated.toJson()).toJsonObject())
+    }
+
     @Test fun `saving imported draft assigns fresh ids and preserves unknown fields`() {
         val original = SessionFactory.create("Test")
         val imported = prepareRoutineImport(routineJson(), listOf(resource)).routine
@@ -73,6 +104,8 @@ class RoutineImportTest {
             "{\"muskopRoutine\":2,\"name\":\"Bad\",\"blocks\":[]}",
             "{\"muskopSession\":2}",
             "{\"muskopResources\":1}",
+            "{\"muskopRoutines\":2,\"routines\":[]}",
+            "{\"muskopRoutines\":1,\"routines\":[]}",
             "{\"name\":\"No version\",\"blocks\":[{\"name\":\"A\",\"minutes\":5}]}",
             "{\"muskopRoutine\":1,\"name\":\"Bad\",\"blocks\":[{\"name\":\"A\",\"minutes\":0}]}",
             "{\"muskopRoutine\":1,\"name\":\"Bad\",\"blocks\":[{\"name\":\"A\",\"minutes\":5,\"bpm\":500}]}",
