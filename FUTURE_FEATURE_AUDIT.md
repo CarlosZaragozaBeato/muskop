@@ -139,6 +139,13 @@ cuerda pulsada, medir latencia y APK, y reproducir una sección TAB con su BPM.
 Play/pause/stop, audio focus, interrupciones y segundo plano son obligatorios;
 loop, cambio de tempo y técnicas expresivas pertenecen a entregas posteriores.
 
+El prototipo llegó a sintetizar el PCM y a implementar transporte en su rama,
+pero las dos pruebas del propietario terminaron con un fallo al preparar la
+salida de audio. `MODE_STREAM` no resolvió el problema observado. La rama queda
+aislada y pendiente; no apilar nuevas features sobre ella. Retomar el diagnóstico
+al final con el error exacto de Logcat y una matriz mínima de dispositivo,
+altavoz, auriculares, compás corto y sección completa.
+
 ## Cómo medir el progreso sin engañar
 
 El futuro panel puede mostrar por área musical:
