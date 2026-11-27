@@ -11,6 +11,7 @@ import android.os.SystemClock
 import kotlin.math.max
 
 internal class TunerAudioEngine(
+    private val targetStrings: List<GuitarString>,
     private val onSignal: (TunerSignal) -> Unit,
 ) {
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -32,7 +33,7 @@ internal class TunerAudioEngine(
             }
             val samples = ShortArray(WINDOW_SIZE)
             val detector = PitchDetector(sampleRate, WINDOW_SIZE)
-            val tracker = PitchSignalTracker()
+            val tracker = PitchSignalTracker(targetStrings = targetStrings)
             var bufferedSamples = 0
             try {
                 val minBytes = AudioRecord.getMinBufferSize(

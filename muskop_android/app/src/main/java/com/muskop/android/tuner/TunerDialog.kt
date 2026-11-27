@@ -9,6 +9,8 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,10 +24,14 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.GraphicEq
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -41,6 +47,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -60,13 +67,20 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import kotlin.math.abs
 
 @Composable
-fun TunerDialog(onClose: () -> Unit) {
+fun TunerDialog(
+    selectedTuningId: String,
+    onSelectTuning: (String) -> Unit,
+    onClose: () -> Unit,
+) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     var permissionGranted by remember {
         mutableStateOf(ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED)
     }
     var permissionRequested by remember { mutableStateOf(false) }
+    var tuningId by rememberSaveable(selectedTuningId) { mutableStateOf(selectedTuningId) }
+    var tuningPickerOpen by rememberSaveable { mutableStateOf(false) }
+    val tuning = tunerTuning(tuningId)
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         permissionGranted = granted
         permissionRequested = true
@@ -108,7 +122,11 @@ fun TunerDialog(onClose: () -> Unit) {
                     }
                 }
                 if (permissionGranted) {
-                    ListeningTuner(Modifier.weight(1f))
+                    ListeningTuner(
+                        tuning = tuning,
+                        onChooseTuning = { tuningPickerOpen = true },
+                        modifier = Modifier.weight(1f),
+                    )
                 } else {
                     PermissionRequired(
                         denied = permissionRequested,
@@ -130,34 +148,60 @@ fun TunerDialog(onClose: () -> Unit) {
             }
         }
     }
+    if (tuningPickerOpen) {
+        TuningPickerDialog(
+            selectedId = tuning.id,
+            onSelect = { selected ->
+                tuningId = selected.id
+                tuningPickerOpen = false
+                onSelectTuning(selected.id)
+            },
+            onClose = { tuningPickerOpen = false },
+        )
+    }
 }
 
 @Composable
-private fun ListeningTuner(modifier: Modifier = Modifier) {
+private fun ListeningTuner(
+    tuning: TunerTuning,
+    onChooseTuning: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     var signal by remember { mutableStateOf<TunerSignal>(TunerSignal.Listening) }
-    DisposableEffect(Unit) {
-        val engine = TunerAudioEngine { signal = it }
+    DisposableEffect(tuning.id) {
+        signal = TunerSignal.Listening
+        val engine = TunerAudioEngine(tuning.strings) { signal = it }
         engine.start()
         onDispose(engine::stop)
     }
     Column(
-        modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(24.dp),
+        modifier = modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text("Standard tuning · E A D G B E", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        TextButton(onClick = onChooseTuning, modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.weight(1f), horizontalAlignment = Alignment.Start) {
+                Text(tuning.name, style = MaterialTheme.typography.titleMedium)
+                Text(
+                    tuning.notesLabel,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = "Choose tuning")
+        }
         when (val current = signal) {
             TunerSignal.Listening -> TunerEmptyState("Listening…", "Play one string and let it ring.")
             TunerSignal.Weak -> TunerEmptyState("Signal unclear", "Play one string closer to the microphone and mute the others.")
             is TunerSignal.Error -> TunerEmptyState("Tuner unavailable", current.message)
-            is TunerSignal.Detected -> DetectedPitch(current.pitch, fading = false)
-            is TunerSignal.Fading -> DetectedPitch(current.pitch, fading = true)
+            is TunerSignal.Detected -> DetectedPitch(current.pitch, tuning, fading = false)
+            is TunerSignal.Fading -> DetectedPitch(current.pitch, tuning, fading = true)
         }
     }
 }
 
 @Composable
-private fun DetectedPitch(pitch: TunerPitch, fading: Boolean) {
+private fun DetectedPitch(pitch: TunerPitch, tuning: TunerTuning, fading: Boolean) {
     val inTune = abs(pitch.cents) <= 5.0
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -180,10 +224,10 @@ private fun DetectedPitch(pitch: TunerPitch, fading: Boolean) {
                 else MaterialTheme.colorScheme.onSurfaceVariant,
         )
         TuningMeter(pitch.cents)
-        StandardTuningRow(pitch.standardString)
+        TuningRow(tuning.strings, pitch.targetString)
         Text(
-            pitch.standardString?.let { "Standard string ${it.label} · ${it.note}${it.octave}" }
-                ?: "Detected note is outside the six open standard strings.",
+            pitch.targetString?.let { "Target string ${it.label} · ${it.note}${it.octave}" }
+                ?: "Detected note is outside the selected open strings.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -210,9 +254,9 @@ private fun TuningMeter(cents: Double) {
 }
 
 @Composable
-private fun StandardTuningRow(active: GuitarString?) {
+private fun TuningRow(strings: List<GuitarString>, active: GuitarString?) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        STANDARD_TUNING.forEach { string ->
+        strings.forEach { string ->
             val selected = active == string
             Column(
                 Modifier.weight(1f)
@@ -230,6 +274,41 @@ private fun StandardTuningRow(active: GuitarString?) {
             }
         }
     }
+}
+
+@Composable
+private fun TuningPickerDialog(
+    selectedId: String,
+    onSelect: (TunerTuning) -> Unit,
+    onClose: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text("Choose tuning") },
+        text = {
+            LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                items(TUNER_TUNINGS, key = TunerTuning::id) { tuning ->
+                    TextButton(
+                        onClick = { onSelect(tuning) },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Column(Modifier.weight(1f), horizontalAlignment = Alignment.Start) {
+                            Text(
+                                tuning.name,
+                                fontWeight = if (tuning.id == selectedId) FontWeight.Bold else FontWeight.Normal,
+                            )
+                            Text(
+                                tuning.notesLabel,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onClose) { Text("Close") } },
+    )
 }
 
 @Composable

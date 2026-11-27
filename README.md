@@ -56,8 +56,9 @@ React/Capacitor app in `muskop_front/` is a historical reference.
   stages, resource references, explicit progress and unavailable-item warnings.
 - Start a study-block item in Free practice and return to the same highlighted
   stage after saving, using the existing timer and resource attribution.
-- Offline standard guitar tuner from Home and active practice, with chromatic
-  note, frequency, cents, tuning direction and microphone-permission recovery.
+- Offline guitar tuner from Home and active practice, with six saved tuning
+  presets, chromatic note, frequency, cents, tuning direction and
+  microphone-permission recovery.
 - Light and dark themes; English interface, user content kept in its own language.
 
 A resource that **trains** `transition:a-minor_to_c-major` can prepare another

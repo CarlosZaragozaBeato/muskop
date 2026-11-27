@@ -5,6 +5,7 @@ import kotlin.math.abs
 /** Smooths accepted pitches and expires the last reading after a short sustain gap. */
 internal class PitchSignalTracker(
     private val holdDurationNanos: Long = 1_200_000_000L,
+    private val targetStrings: List<GuitarString> = STANDARD_TUNING,
 ) {
     private val recentFrequencies = ArrayDeque<Double>()
     private var lastDetectedAtNanos: Long? = null
@@ -12,13 +13,13 @@ internal class PitchSignalTracker(
 
     fun update(estimate: PitchEstimate?, nowNanos: Long): TunerSignal {
         if (estimate != null) {
-            val rawPitch = tunerPitch(estimate.frequencyHz)
+            val rawPitch = tunerPitch(estimate.frequencyHz, targetStrings)
             if (lastPitch?.let { abs(it.midi - rawPitch.midi) >= 2 } == true) {
                 recentFrequencies.clear()
             }
             recentFrequencies.addLast(estimate.frequencyHz)
             if (recentFrequencies.size > SMOOTHING_WINDOW) recentFrequencies.removeFirst()
-            val smoothedPitch = tunerPitch(medianFrequency())
+            val smoothedPitch = tunerPitch(medianFrequency(), targetStrings)
             lastPitch = smoothedPitch
             lastDetectedAtNanos = nowNanos
             return TunerSignal.Detected(smoothedPitch, estimate.confidence)

@@ -208,6 +208,31 @@ class SessionMigrationTest {
     }
 
     @Test
+    fun `saving tuner tuning preserves session and unknown settings`() {
+        val session = SessionImporter.fromJson(fixture("session-v1-current.json"))
+        val withUnknownSetting = session.withRootValue(
+            "settings",
+            JsonObject(mapOf(
+                "futureSetting" to JsonPrimitive("keep-me"),
+                "tunerTuningId" to JsonPrimitive("future-tuning"),
+            )),
+        )
+
+        assertEquals(DEFAULT_TUNER_TUNING_ID, withUnknownSetting.tunerTuningId())
+        val updated = withUnknownSetting.saveTunerTuning("drop-d")
+
+        assertEquals("drop-d", updated.tunerTuningId())
+        assertEquals(
+            "keep-me",
+            updated.toJsonObject().getValue("settings").jsonObject
+                .getValue("futureSetting").jsonPrimitive.content,
+        )
+        assertEquals(session.resources(), updated.resources())
+        assertEquals(session.practiceEntries(), updated.practiceEntries())
+        assertFailsWith<IllegalArgumentException> { session.saveTunerTuning("unknown") }
+    }
+
+    @Test
     fun `resource metadata edits keep tab content intact`() {
         val session = SessionImporter.fromJson(fixture("session-v1-current.json"))
         val originalContent = session.resources().single().content

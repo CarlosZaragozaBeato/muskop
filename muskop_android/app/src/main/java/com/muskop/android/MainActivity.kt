@@ -52,6 +52,7 @@ class MainActivity : ComponentActivity() {
                     onUpdateResourceOrganization = sessionViewModel::updateResourceOrganization,
                     onSaveStudyBlock = sessionViewModel::saveStudyBlock,
                     onDeleteStudyBlock = sessionViewModel::deleteStudyBlock,
+                    onSaveTunerTuning = sessionViewModel::saveTunerTuning,
                 )
             }
         }

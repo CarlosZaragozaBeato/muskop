@@ -131,6 +131,12 @@ La corrección quedó validada por el propietario el 2026-11-25: el afinador ya
 mantiene una señal suficiente para completar una afinación. Sigue pendiente la
 matriz ampliada con todas las cuerdas, ruido y un segundo micrófono/dispositivo.
 
+La siguiente fase incorpora seis presets seleccionables y guarda su id en
+`settings.tunerTuningId`: Standard, Drop D, Half step down, D standard, Open G
+y Open D. El cambio de preset reinicia únicamente el análisis del micrófono y
+adapta las seis cuerdas objetivo. Las afinaciones personalizadas y la derivación
+automática desde el recurso abierto siguen pendientes de contexto y diseño.
+
 ### Vía paralela: preescucha de guitarra
 
 Crear `feat/tab-guitar-preview` después de estabilizar la notación rítmica. El

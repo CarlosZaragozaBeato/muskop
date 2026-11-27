@@ -32,6 +32,7 @@ import com.muskop.session.deleteResource
 import com.muskop.session.StudyBlockInput
 import com.muskop.session.saveStudyBlock
 import com.muskop.session.deleteStudyBlock
+import com.muskop.session.saveTunerTuning
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -199,6 +200,10 @@ class SessionViewModel(application: Application) : AndroidViewModel(application)
 
     fun deleteStudyBlock(blockId: String) {
         mutateSession("The study block could not be deleted") { session -> session.deleteStudyBlock(blockId) }
+    }
+
+    fun saveTunerTuning(tuningId: String) {
+        mutateSession("The tuner tuning could not be saved") { session -> session.saveTunerTuning(tuningId) }
     }
 
     private fun mutateSession(errorMessage: String, update: (SessionDocument) -> SessionDocument) {

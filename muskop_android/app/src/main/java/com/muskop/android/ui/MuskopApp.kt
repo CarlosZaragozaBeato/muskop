@@ -55,6 +55,8 @@ import com.muskop.session.ResourceLearningUpdate
 import com.muskop.session.RoutineEditorInput
 import com.muskop.session.SessionDocument
 import com.muskop.session.StudyBlockInput
+import com.muskop.session.DEFAULT_TUNER_TUNING_ID
+import com.muskop.session.tunerTuningId
 
 private const val FREE_PRACTICE_TARGET = "free"
 
@@ -89,6 +91,7 @@ fun MuskopApp(
     onUpdateResourceOrganization: (String, ResourceOrganizationUpdate) -> Unit,
     onSaveStudyBlock: (StudyBlockInput) -> Unit,
     onDeleteStudyBlock: (String) -> Unit,
+    onSaveTunerTuning: (String) -> Unit,
 ) {
     var destination by rememberSaveable { mutableStateOf(Destination.Home) }
     var pendingPractice by rememberSaveable { mutableStateOf<String?>(null) }
@@ -205,7 +208,14 @@ fun MuskopApp(
             is SessionUiState.Error -> ErrorContent(padding, state, onImportSession, onRetry)
         }
     }
-    if (tunerOpen) TunerDialog(onClose = { tunerOpen = false })
+    if (tunerOpen) {
+        TunerDialog(
+            selectedTuningId = (state as? SessionUiState.Ready)?.session?.tunerTuningId()
+                ?: DEFAULT_TUNER_TUNING_ID,
+            onSelectTuning = onSaveTunerTuning,
+            onClose = { tunerOpen = false },
+        )
+    }
 }
 
 @Composable

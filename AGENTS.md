@@ -248,8 +248,9 @@ acordada, con decisiones implementadas y propuestas todavía pendientes.
 - El afinador vive en `tuner/` y se presenta como diálogo para mantener la
   práctica compuesta debajo. `AudioRecord` solo existe mientras el diálogo está
   abierto y con permiso; no persistir audio ni convertir afinación en práctica.
-  El MVP usa EADGBE/A4=440 y análisis monofónico. Ver `TUNER.md` antes de ampliar
-  afinaciones, frecuencia de referencia o acceso desde recursos.
+  Usa A4=440, análisis monofónico y seis presets; la selección se guarda en
+  `settings.tunerTuningId` conservando el resto de Settings. Ver `TUNER.md`
+  antes de ampliar presets, frecuencia de referencia o acceso desde recursos.
 
 - Lectura PIMA: `TabReadingLayout.kt` proyecta notas y distribuye ataques completos
   con espacio mínimo; `library/TabNotationView.kt` dibuja trastes de alto contraste

@@ -1,5 +1,6 @@
 package com.muskop.android.tuner
 
+import com.muskop.session.SUPPORTED_TUNER_TUNING_IDS
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.sin
@@ -45,12 +46,31 @@ class PitchDetectorTest {
         assertEquals("A", pitch.note)
         assertEquals(4, pitch.octave)
         assertTrue(abs(pitch.cents) < 0.01)
-        assertNull(pitch.standardString)
+        assertNull(pitch.targetString)
 
         val lowE = tunerPitch(82.4069)
         assertEquals("E", lowE.note)
-        assertEquals("6", lowE.standardString?.label)
+        assertEquals("6", lowE.targetString?.label)
         assertEquals("In tune", tuningInstruction(lowE.cents))
+    }
+
+    @Test fun `selected alternative tuning maps its open strings`() {
+        val dropD = tunerTuning("drop-d")
+        val lowD = tunerPitch(73.4162, dropD.strings)
+
+        assertEquals("D", lowD.note)
+        assertEquals("6", lowD.targetString?.label)
+        assertNull(tunerPitch(82.4069, dropD.strings).targetString)
+    }
+
+    @Test fun `all tuning presets define six ordered guitar strings`() {
+        assertEquals(6, TUNER_TUNINGS.size)
+        assertEquals(SUPPORTED_TUNER_TUNING_IDS, TUNER_TUNINGS.map(TunerTuning::id).toSet())
+        TUNER_TUNINGS.forEach { tuning ->
+            assertEquals(listOf("6", "5", "4", "3", "2", "1"), tuning.strings.map { it.label })
+            assertEquals(6, tuning.strings.size)
+        }
+        assertEquals("standard", tunerTuning("missing").id)
     }
 
     private fun sine(frequency: Double, amplitude: Int = 12_000): ShortArray = ShortArray(SIZE) { index ->
