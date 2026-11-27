@@ -255,7 +255,8 @@ acordada, con decisiones implementadas y propuestas todavía pendientes.
   práctica compuesta debajo. `AudioRecord` solo existe mientras el diálogo está
   abierto y con permiso; no persistir audio ni convertir afinación en práctica.
   Usa A4=440, análisis monofónico y seis presets; la selección se guarda en
-  `settings.tunerTuningId` conservando el resto de Settings. Ver `TUNER.md`
+  `settings.tunerTuningId` conservando el resto de Settings. Una TAB válida de
+  seis cuerdas puede abrirlo con su afinación sin cambiar ese preset. Ver `TUNER.md`
   antes de ampliar presets, frecuencia de referencia o acceso desde recursos.
 
 - Lectura PIMA: `TabReadingLayout.kt` proyecta notas y distribuye ataques completos

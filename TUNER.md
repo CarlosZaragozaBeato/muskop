@@ -9,6 +9,10 @@ practice composition and timer are not recreated.
 - Six selectable tunings: Standard, Drop D, Half step down, D standard, Open G
   and Open D. The selected preset is saved in the exportable session under
   `settings.tunerTuningId` and remains active when the tuner is reopened.
+- A compatible six-string TAB resource shows **Tune to this resource** in its
+  header. The tuner starts with the resource's declared low-to-high tuning,
+  infers conventional guitar octaves when omitted and does not overwrite the
+  saved global preset.
 - Monophonic microphone analysis from 70 to 1200 Hz.
 - Detected chromatic note, octave, frequency and deviation in cents.
 - Clear Tune up, Tune down and In tune guidance (±5 cents).
@@ -54,7 +58,9 @@ The owner validated the sustain correction on a real device on 2026-11-25 and
 confirmed that the signal now remains usable to complete a tuning. This is a
 functional acceptance check, not the full multi-device matrix above.
 
-Custom tunings, tuning derived automatically from an opened resource,
+Arbitrary user-created global presets, resource tunings other than six strings,
 calibration away from A4=440 Hz and polyphonic detection are not implemented.
 An absent or unsupported saved preset safely falls back to Standard without
-rewriting the original session until the user chooses another preset.
+rewriting the original session until the user chooses another preset. A resource
+with missing, mixed-octave or invalid tuning data does not show the contextual
+tuner action.

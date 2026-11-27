@@ -129,11 +129,12 @@ la build con wrapper quedó bloqueada por restricciones del entorno del agente.
       corrección con solape del 50 %, mayor sensibilidad periódica y estado
       `Signal fading…` que caduca a los 1,2 s. Validado por el propietario el
       2026-11-25: la señal ya permite completar una afinación.
-- [x] Ampliar el afinador con afinaciones alternativas guardables o derivadas
+- [x] Ampliar el afinador con afinaciones alternativas guardables y derivadas
       del recurso abierto. Implementada la primera vía con seis presets
       guardables en la sesión: Standard, Drop D, Half step down, D standard,
-      Open G y Open D. La derivación desde el recurso queda como ampliación
-      posterior porque el afinador global aún no recibe ese contexto. Mantener la gestión del
+      Open G y Open D. Las tablaturas válidas de seis cuerdas ofrecen ahora una
+      acción contextual que abre el afinador con su afinación declarada, sin
+      sobrescribir el preset global. Mantener la gestión del
       permiso de micrófono solo al usar el afinador y ofrecer una salida útil
       cuando el permiso se rechace o la señal sea inestable.
 - [ ] Añadir una preescucha sonora de los recursos TAB para oír cómo deberían

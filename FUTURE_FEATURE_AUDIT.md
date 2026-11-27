@@ -134,7 +134,8 @@ matriz ampliada con todas las cuerdas, ruido y un segundo micrófono/dispositivo
 La siguiente fase incorpora seis presets seleccionables y guarda su id en
 `settings.tunerTuningId`: Standard, Drop D, Half step down, D standard, Open G
 y Open D. El cambio de preset reinicia únicamente el análisis del micrófono y
-adapta las seis cuerdas objetivo. Las afinaciones personalizadas y la derivación
+adapta las seis cuerdas objetivo. La derivación desde una tablatura de seis
+cuerdas está implementada desde Library y no reemplaza el preset guardado. Las afinaciones personalizadas
 automática desde el recurso abierto siguen pendientes de contexto y diseño.
 
 ### Vía paralela: preescucha de guitarra

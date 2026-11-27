@@ -67,8 +67,9 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import kotlin.math.abs
 
 @Composable
-fun TunerDialog(
+internal fun TunerDialog(
     selectedTuningId: String,
+    resourceTuning: TunerTuning? = null,
     onSelectTuning: (String) -> Unit,
     onClose: () -> Unit,
 ) {
@@ -78,9 +79,12 @@ fun TunerDialog(
         mutableStateOf(ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED)
     }
     var permissionRequested by remember { mutableStateOf(false) }
-    var tuningId by rememberSaveable(selectedTuningId) { mutableStateOf(selectedTuningId) }
+    val availableTunings = remember(resourceTuning) { listOfNotNull(resourceTuning) + TUNER_TUNINGS }
+    var tuningId by rememberSaveable(selectedTuningId, resourceTuning?.id) {
+        mutableStateOf(resourceTuning?.id ?: selectedTuningId)
+    }
     var tuningPickerOpen by rememberSaveable { mutableStateOf(false) }
-    val tuning = tunerTuning(tuningId)
+    val tuning = availableTunings.firstOrNull { it.id == tuningId } ?: tunerTuning(selectedTuningId)
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         permissionGranted = granted
         permissionRequested = true
@@ -151,10 +155,11 @@ fun TunerDialog(
     if (tuningPickerOpen) {
         TuningPickerDialog(
             selectedId = tuning.id,
+            tunings = availableTunings,
             onSelect = { selected ->
                 tuningId = selected.id
                 tuningPickerOpen = false
-                onSelectTuning(selected.id)
+                if (selected.id != resourceTuning?.id) onSelectTuning(selected.id)
             },
             onClose = { tuningPickerOpen = false },
         )
@@ -279,6 +284,7 @@ private fun TuningRow(strings: List<GuitarString>, active: GuitarString?) {
 @Composable
 private fun TuningPickerDialog(
     selectedId: String,
+    tunings: List<TunerTuning>,
     onSelect: (TunerTuning) -> Unit,
     onClose: () -> Unit,
 ) {
@@ -287,7 +293,7 @@ private fun TuningPickerDialog(
         title = { Text("Choose tuning") },
         text = {
             LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                items(TUNER_TUNINGS, key = TunerTuning::id) { tuning ->
+                items(tunings, key = TunerTuning::id) { tuning ->
                     TextButton(
                         onClick = { onSelect(tuning) },
                         modifier = Modifier.fillMaxWidth(),

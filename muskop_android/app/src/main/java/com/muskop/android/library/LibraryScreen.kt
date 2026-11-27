@@ -92,6 +92,7 @@ import com.muskop.session.StudyBlockInput
 import com.muskop.session.resourcePracticeSummaries
 import com.muskop.session.practiceTargetMinutes
 import com.muskop.session.resourceStudyPath
+import com.muskop.android.tuner.resourceTunerTuning
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.contentOrNull
@@ -115,6 +116,7 @@ fun LibraryScreen(
     onStudyBlockTargetConsumed: () -> Unit,
     onPracticeStudyItem: (String, String, String) -> Unit,
     onCreateRoutineDraft: (RoutineEditorInput) -> Unit,
+    onOpenResourceTuner: (String) -> Unit,
 ) {
     val resources = remember(session) { session.resources() }
     val practiceSummaries = remember(session) { session.resourcePracticeSummaries() }
@@ -186,6 +188,7 @@ fun LibraryScreen(
                     onUpdateLearning = { onUpdateResourceLearning(selected.id, it) },
                     onUpdateOrganization = { onUpdateResourceOrganization(selected.id, it) },
                     onPractice = { onPracticeResource(selected.id) },
+                    onOpenTuner = { onOpenResourceTuner(selected.id) },
                     onCreateRoutineDraft = onCreateRoutineDraft,
                     onOpenRelated = { target ->
                         val previousIndex = resourceHistory.indexOf(target.id)
@@ -456,6 +459,7 @@ private fun ResourceViewer(
     onUpdateLearning: (ResourceLearningUpdate) -> Unit,
     onUpdateOrganization: (ResourceOrganizationUpdate) -> Unit,
     onPractice: () -> Unit,
+    onOpenTuner: () -> Unit,
     onCreateRoutineDraft: (RoutineEditorInput) -> Unit,
 ) {
     BackHandler(onBack = onBack)
@@ -481,6 +485,7 @@ private fun ResourceViewer(
     val connectionsState = rememberLazyListState()
     val pathState = rememberLazyListState()
     val readingStates = rememberSaveableStateHolder()
+    val hasTunerTuning = remember(resource) { resource.resourceTunerTuning() != null }
     Column(Modifier.fillMaxSize().padding(padding)) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically) {
@@ -496,6 +501,11 @@ private fun ResourceViewer(
             }
             IconButton(onClick = { onEdit(resource) }) {
                 Icon(Icons.Rounded.Edit, contentDescription = "Edit resource")
+            }
+            if (hasTunerTuning) {
+                IconButton(onClick = onOpenTuner) {
+                    Icon(Icons.Rounded.Tune, contentDescription = "Tune to this resource")
+                }
             }
             IconButton(onClick = { confirmDelete = true }) {
                 Icon(Icons.Rounded.DeleteOutline, contentDescription = "Delete resource")

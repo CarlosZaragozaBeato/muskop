@@ -44,6 +44,7 @@ import com.muskop.android.practice.RoutinesScreen
 import com.muskop.android.progress.ProgressScreen
 import com.muskop.android.session.SessionUiState
 import com.muskop.android.tuner.TunerDialog
+import com.muskop.android.tuner.resourceTunerTuning
 import com.muskop.session.ActivePracticeSnapshot
 import com.muskop.session.PracticeEntryInput
 import com.muskop.session.PracticeGoals
@@ -58,6 +59,7 @@ import com.muskop.session.SessionDocument
 import com.muskop.session.StudyBlockInput
 import com.muskop.session.DEFAULT_TUNER_TUNING_ID
 import com.muskop.session.tunerTuningId
+import com.muskop.session.resources
 
 private const val FREE_PRACTICE_TARGET = "free"
 
@@ -103,6 +105,7 @@ fun MuskopApp(
     var pendingRoutineDraft by remember { mutableStateOf<RoutineEditorInput?>(null) }
     var practiceUiActive by remember { mutableStateOf(false) }
     var tunerOpen by rememberSaveable { mutableStateOf(false) }
+    var tunerResourceId by rememberSaveable { mutableStateOf<String?>(null) }
     val practiceMode = practiceUiActive && destination == Destination.Routines && state is SessionUiState.Ready
 
     Scaffold(
@@ -188,7 +191,8 @@ fun MuskopApp(
                     returnStudyStageId = null
                 },
                 onPracticeModeChanged = { practiceUiActive = it },
-                onOpenTuner = { tunerOpen = true },
+                onOpenTuner = { tunerResourceId = null; tunerOpen = true },
+                onOpenResourceTuner = { resourceId -> tunerResourceId = resourceId; tunerOpen = true },
                 onImportSession = onImportSession,
                 onExportSession = onExportSession,
                 onRecordPractice = onRecordPractice,
@@ -212,11 +216,15 @@ fun MuskopApp(
         }
     }
     if (tunerOpen) {
+        val readySession = (state as? SessionUiState.Ready)?.session
+        val resourceTuning = readySession?.resources()?.firstOrNull { it.id == tunerResourceId }
+            ?.resourceTunerTuning()
         TunerDialog(
-            selectedTuningId = (state as? SessionUiState.Ready)?.session?.tunerTuningId()
+            selectedTuningId = readySession?.tunerTuningId()
                 ?: DEFAULT_TUNER_TUNING_ID,
+            resourceTuning = resourceTuning,
             onSelectTuning = onSaveTunerTuning,
-            onClose = { tunerOpen = false },
+            onClose = { tunerOpen = false; tunerResourceId = null },
         )
     }
 }
@@ -241,6 +249,7 @@ private fun DestinationContent(
     onStudyBlockTargetConsumed: () -> Unit,
     onPracticeModeChanged: (Boolean) -> Unit,
     onOpenTuner: () -> Unit,
+    onOpenResourceTuner: (String) -> Unit,
     onImportSession: () -> Unit,
     onExportSession: () -> Unit,
     onRecordPractice: (PracticeEntryInput, (Result<Unit>) -> Unit) -> Unit,
@@ -298,6 +307,7 @@ private fun DestinationContent(
             onStudyBlockTargetConsumed = onStudyBlockTargetConsumed,
             onPracticeStudyItem = onStartStudyBlockPractice,
             onCreateRoutineDraft = onCreateRoutineDraft,
+            onOpenResourceTuner = onOpenResourceTuner,
         )
         Destination.Progress -> ProgressScreen(session, padding, onSavePracticeGoals, onSaveMusicalAssessment)
         Destination.Settings -> SettingsScreen(
