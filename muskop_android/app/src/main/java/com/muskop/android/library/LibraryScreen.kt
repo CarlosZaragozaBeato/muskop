@@ -581,15 +581,23 @@ fun ResourcePreview(
 ) {
     when {
         resource.type.equals("TAB", ignoreCase = true) -> {
-            val sections = resource.tabSections()
+            val sections = remember(resource) { resource.tabSections() }
             if (sections.isEmpty()) {
                 Text("This tablature has no visible sections.")
             } else {
+                val tabDocument = resource.content as? JsonObject
+                val signature = remember(tabDocument) {
+                    (tabDocument?.get("timeSignature") as? kotlinx.serialization.json.JsonPrimitive)?.contentOrNull
+                }
+                val tuning = remember(tabDocument) {
+                    (tabDocument?.get("tuning") as? JsonArray)
+                        ?.mapNotNull { (it as? kotlinx.serialization.json.JsonPrimitive)?.contentOrNull }
+                        .orEmpty()
+                }
+                val documentBpm = remember(tabDocument) {
+                    (tabDocument?.get("baseBpm") as? kotlinx.serialization.json.JsonPrimitive)?.contentOrNull
+                }
                 Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    val tabDocument = resource.content as? JsonObject
-                    val signature = (tabDocument?.get("timeSignature") as? kotlinx.serialization.json.JsonPrimitive)?.contentOrNull
-                    val tuning = (tabDocument?.get("tuning") as? JsonArray)?.mapNotNull { (it as? kotlinx.serialization.json.JsonPrimitive)?.contentOrNull }.orEmpty()
-                    val documentBpm = (tabDocument?.get("baseBpm") as? kotlinx.serialization.json.JsonPrimitive)?.contentOrNull
                     var showZoom by rememberSaveable(resource.id) { mutableStateOf(false) }
                     var zoom by rememberSaveable(resource.id) { mutableFloatStateOf(1f) }
                     var overview by rememberSaveable(resource.id) { mutableStateOf(true) }

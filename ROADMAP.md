@@ -175,10 +175,14 @@ la build con wrapper quedó bloqueada por restricciones del entorno del agente.
       completa automáticamente el item. Implementado; pendiente de prueba con
       Study blocks reales en dispositivo.
 
-- [ ] Al terminar las funcionalidades planificadas, realizar una fase conjunta
+- [x] Al terminar las funcionalidades planificadas, realizar una fase conjunta
       de diseño y rendimiento. Cada mejora visual deberá revisar recomposiciones,
       cálculos repetidos, agregaciones, listas grandes, memoria y tiempos de
       apertura con la sesión real; no aceptar un rediseño que empeore la fluidez.
+      Auditoría estática completada el 2026-11-27 con una sesión de unos 1,9 MB:
+      Settings memoriza proyecciones/conteos/vínculos y el audio construye su
+      timeline únicamente al pulsar Play, fuera del hilo principal. Empieza la
+      fase de pruebas en dispositivo; no añadir features durante ella.
 
 Estas propuestas quedan aparcadas mientras esté vigente el
 [plan de consolidación](CONSOLIDATION_PLAN.md).

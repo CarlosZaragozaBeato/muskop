@@ -199,7 +199,8 @@ acordada, con decisiones implementadas y propuestas todavía pendientes.
 - Diseño y rendimiento se revisan juntos. Evitar parsear/agregar historial o
   construir colecciones grandes dentro de cada tarjeta o recomposición; calcular
   una vez por `SessionDocument`, memorizar proyecciones y usar listas perezosas.
-  Después de todas las features habrá una auditoría final con la sesión real.
+  La auditoría final del 2026-11-27 corrigió Settings y la preparación anticipada
+  de audio; el proyecto está en feature freeze y prueba en dispositivo.
 - Inicio: acción de práctica antes de métricas. Rutinas: tarjetas que abren
   preparación; edición desde el detalle y tratamiento explícito de rutinas vacías.
 - `practice/PracticeLayout.kt` comparte cabecera, zona de lectura y controles

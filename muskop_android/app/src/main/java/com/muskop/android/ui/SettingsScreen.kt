@@ -26,25 +26,31 @@ fun SettingsScreen(
     onDeleteResource: (String) -> Unit,
     onUpdateResourceOrganization: (String, ResourceOrganizationUpdate) -> Unit,
 ) {
-    val inventory = session.inventory()
-    val resources = session.resources()
-    val routines = session.routines()
-    val types = resources.map { it.type.uppercase() }.distinct().sorted()
+    val inventory = remember(session) { session.inventory() }
+    val resources = remember(session) { session.resources() }
+    val routineLinks = remember(session) {
+        session.routines().flatMap { it.blocks }.mapNotNull { it.resourceId }
+            .groupingBy { it }.eachCount()
+    }
+    val types = remember(resources) { resources.map { it.type.uppercase() }.distinct().sorted() }
+    val statusCounts = remember(resources) { ResourceStatus.entries.associateWith(resources::countStatus) }
     var query by rememberSaveable { mutableStateOf("") }
     var view by rememberSaveable { mutableStateOf(ResourceView.ALL) }
     var type by rememberSaveable { mutableStateOf<String?>(null) }
     var deleteCandidate by rememberSaveable { mutableStateOf<String?>(null) }
-    val filtered = resources.filter { resource ->
-        (query.isBlank() || resource.title.contains(query.trim(), ignoreCase = true)) &&
-            (type == null || resource.type.equals(type, ignoreCase = true)) &&
-            when (view) {
-                ResourceView.ACTIVE -> resource.organizationStatus() == ResourceStatus.ACTIVE
-                ResourceView.HIDDEN -> resource.organizationStatus() == ResourceStatus.HIDDEN
-                ResourceView.COMPLETED -> resource.organizationStatus() == ResourceStatus.COMPLETED
-                ResourceView.ALL -> true
+    val filtered = remember(resources, query, type, view) {
+        val term = query.trim()
+        resources.filter { resource ->
+            (term.isEmpty() || resource.title.contains(term, ignoreCase = true)) &&
+                (type == null || resource.type.equals(type, ignoreCase = true)) &&
+                when (view) {
+                    ResourceView.ACTIVE -> resource.organizationStatus() == ResourceStatus.ACTIVE
+                    ResourceView.HIDDEN -> resource.organizationStatus() == ResourceStatus.HIDDEN
+                    ResourceView.COMPLETED -> resource.organizationStatus() == ResourceStatus.COMPLETED
+                    ResourceView.ALL -> true
+                }
             }
     }
-    fun links(resourceId: String) = routines.sumOf { routine -> routine.blocks.count { it.resourceId == resourceId } }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize().padding(padding),
@@ -72,9 +78,9 @@ fun SettingsScreen(
         item { Text("Resources", style = MaterialTheme.typography.titleLarge) }
         item {
             Text(
-                "${resources.countStatus(ResourceStatus.ACTIVE)} active · " +
-                    "${resources.countStatus(ResourceStatus.HIDDEN)} hidden · " +
-                    "${resources.countStatus(ResourceStatus.COMPLETED)} completed",
+                "${statusCounts[ResourceStatus.ACTIVE]} active · " +
+                    "${statusCounts[ResourceStatus.HIDDEN]} hidden · " +
+                    "${statusCounts[ResourceStatus.COMPLETED]} completed",
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
@@ -101,7 +107,7 @@ fun SettingsScreen(
         } else items(filtered, key = { it.id }) { resource ->
             ResourceManagementCard(
                 resource = resource,
-                routineLinks = links(resource.id),
+                routineLinks = routineLinks[resource.id] ?: 0,
                 onStatus = { status ->
                     if (status != resource.organizationStatus()) {
                         onUpdateResourceOrganization(resource.id, ResourceOrganizationUpdate(status = status))
@@ -131,7 +137,7 @@ fun SettingsScreen(
             text = {
                 Text(buildString {
                     append("“${resource.title}” will move to session trash. Practice history remains saved.")
-                    val count = links(resourceId)
+                    val count = routineLinks[resourceId] ?: 0
                     if (count > 0) append(" $count routine ${if (count == 1) "block" else "blocks"} will lose the resource link.")
                 })
             },

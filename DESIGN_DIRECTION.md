@@ -513,3 +513,26 @@ to practice, conservando el checkpoint exacto de UI y volviendo pausada. Durante
 el guardado no se abandona la pantalla. Contrato en
 [PRACTICE_REVIEW.md](PRACTICE_REVIEW.md). Pendiente comprobación real en dispositivo
 de los estados de error/recreación, accesibilidad, fuente ampliada y ambos temas.
+
+## 25. Auditoría final de rendimiento — 2026-11-27
+
+La revisión estática final se hizo contra una exportación privada de unos 1,9 MB,
+con decenas de recursos y cientos de prácticas. No se copió ni modificó esa
+sesión. Los flujos principales ya usan listas perezosas y memorizan las
+proyecciones pesadas de Home, Library, Routines y Progress.
+
+Se corrigieron dos costes concretos antes de congelar funcionalidades:
+
+- Settings ya no vuelve a reconstruir inventario, recursos, rutinas, estados y
+  vínculos en cada carácter de búsqueda. Las proyecciones dependen de la sesión
+  y el filtrado ligero depende de los controles visibles.
+- Abrir una tablatura no construye el timeline ni el PCM de la preescucha. El
+  timeline se prepara al pulsar Play y la síntesis/WAV se ejecuta fuera del hilo
+  principal. Se memorizan también secciones, afinación, compás y BPM del visor.
+
+La compilación directa de todos los fuentes Android Kotlin/Compose es correcta.
+Esto no mide frames, memoria real ni arranque en un teléfono: la siguiente fase
+debe comprobar fluidez al buscar en Settings, abrir una TAB densa, hacer zoom,
+abrir pantalla completa y preparar audio. Cualquier pulido visual futuro debe
+medirse sobre esos recorridos y no reintroducir parsing o agregaciones dentro de
+tarjetas/recomposiciones.

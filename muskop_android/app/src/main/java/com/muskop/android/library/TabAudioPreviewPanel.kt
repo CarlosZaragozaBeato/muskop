@@ -41,7 +41,11 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.muskop.session.SessionResource
 import com.muskop.session.TabSection
+import com.muskop.session.tabDisplayNotes
 import com.muskop.session.tabPlaybackPlan
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.coroutines.delay
 
 @Composable
@@ -56,8 +60,12 @@ internal fun TabAudioPreviewPanel(resource: SessionResource, sections: List<TabS
     val effectiveSectionIndex = sectionIndex.takeIf { it in playableSections } ?: playableSections.first()
     val section = sections[effectiveSectionIndex]
     val effectiveMeasureIndex = measureIndex?.takeIf { it in section.measures.indices }
-    val plan = remember(resource, effectiveSectionIndex, effectiveMeasureIndex) {
-        tabPlaybackPlan(resource, effectiveSectionIndex, effectiveMeasureIndex)
+    val hasNotes = remember(section, effectiveMeasureIndex) {
+        val measures = effectiveMeasureIndex?.let { listOf(section.measures[it]) } ?: section.measures
+        measures.any { tabDisplayNotes(it).isNotEmpty() }
+    }
+    val bpm = remember(resource, section) {
+        section.bpm ?: ((resource.content as? JsonObject)?.get("baseBpm")?.jsonPrimitive?.intOrNull ?: 80)
     }
     var state by remember { mutableStateOf<TabPreviewState>(TabPreviewState.Idle) }
     var progress by remember { mutableFloatStateOf(0f) }
@@ -74,7 +82,7 @@ internal fun TabAudioPreviewPanel(resource: SessionResource, sections: List<TabS
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
-    LaunchedEffect(plan) {
+    LaunchedEffect(resource, effectiveSectionIndex, effectiveMeasureIndex) {
         engine.stop()
         progress = 0f
     }
@@ -104,7 +112,7 @@ internal fun TabAudioPreviewPanel(resource: SessionResource, sections: List<TabS
                 Column(Modifier.weight(1f)) {
                     Text("Guitar preview", style = MaterialTheme.typography.titleMedium)
                     Text(
-                        "Synthesized on device · ${plan?.bpm ?: 80} BPM",
+                        "Synthesized on device · $bpm BPM",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -114,10 +122,12 @@ internal fun TabAudioPreviewPanel(resource: SessionResource, sections: List<TabS
                         when (state) {
                             is TabPreviewState.Playing -> engine.pause()
                             is TabPreviewState.Paused, is TabPreviewState.Completed -> engine.resumeOrReplay()
-                            else -> plan?.let(engine::prepareAndPlay)
+                            else -> engine.prepareAndPlay {
+                                tabPlaybackPlan(resource, effectiveSectionIndex, effectiveMeasureIndex)
+                            }
                         }
                     },
-                    enabled = plan?.notes?.isNotEmpty() == true && state !is TabPreviewState.Preparing,
+                    enabled = hasNotes && state !is TabPreviewState.Preparing,
                 ) {
                     Icon(
                         if (state is TabPreviewState.Playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
@@ -141,7 +151,7 @@ internal fun TabAudioPreviewPanel(resource: SessionResource, sections: List<TabS
                 trackColor = MaterialTheme.colorScheme.outlineVariant,
             )
             Text(
-                previewStatus(state, plan?.notes?.isNotEmpty() == true),
+                previewStatus(state, hasNotes),
                 style = MaterialTheme.typography.bodySmall,
                 color = if (state is TabPreviewState.Error) MaterialTheme.colorScheme.error
                     else MaterialTheme.colorScheme.onSurfaceVariant,

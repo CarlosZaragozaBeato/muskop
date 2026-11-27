@@ -1,9 +1,37 @@
 # Plan de consolidación de Muskop Android
 
-Estado: **en curso**. Preparado el 2026-11-15 y retomado el 2026-11-21. El
-propietario autorizó iniciar las funcionalidades futuras; las mejoras de P1 que
-no cambian el contrato de sesión pueden avanzar mientras quedan pendientes la
-build Gradle y las pruebas en dispositivo de esta consolidación.
+Estado: **feature freeze; listo para pruebas**. Preparado el 2026-11-15,
+retomado el 2026-11-21 y actualizado el 2026-11-27 tras completar las
+funcionalidades planificadas y la auditoría estática final. Quedan pendientes la
+build Gradle/APK y la validación sistemática en dispositivo.
+
+## Corte actual para comenzar a probar — 2026-11-27
+
+- Rama de trabajo apilada: `chore/final-design-performance-audit`; su padre
+  funcional es `a453c60` (`feat: add reliable tab audio preview`).
+- No añadir nuevas funcionalidades durante esta fase. Corregir únicamente
+  pérdidas de datos, crashes, bloqueos, regresiones reproducibles o defectos de
+  usabilidad que impidan completar los recorridos.
+- La exportación privada usada para dimensionar la auditoría ronda 1,9 MB. Es
+  contexto de solo lectura y no se copia al repositorio.
+- Las fuentes Android completas compilan directamente con Kotlin 2.2.21,
+  Compose y API 36. El sandbox no puede ejecutar el wrapper porque no puede
+  crear el lock bajo `~/.gradle`; el intento con la distribución exacta y caché
+  temporal tampoco puede iniciar el coordinador de locks por la restricción de
+  red local del sandbox. Por tanto aún no existe una APK verificada de este corte.
+
+Orden inicial de prueba:
+
+1. Exportar dos copias de seguridad y conservar una fuera del teléfono.
+2. Ejecutar tests/build con el wrapper, instalar el APK y comprobar arranque y
+   reapertura de la sesión.
+3. Probar primero un compás corto en **Guitar preview**, porque MediaPlayer
+   sustituye dos salidas AudioTrack que fallaron previamente.
+4. Probar afinador desde Home y desde una TAB alternativa, confirmando que el
+   preset global no cambia.
+5. En una sesión desechable, probar importación individual/múltiple de recursos,
+   exercise pack, rutina individual y paquete de rutinas inválido/válido.
+6. Completar después las fases 2 y 3 de este documento con uso diario real.
 
 ## Alcance y punto de partida
 
@@ -24,9 +52,11 @@ build Gradle y las pruebas en dispositivo de esta consolidación.
   de fuentes Android; el wrapper y las pruebas en dispositivo de ese corte
   seguían pendientes. No confundir compilación de fuentes con APK verificado.
 
-## Regla durante la consolidación
+## Regla de la consolidación inicial (histórica)
 
-No abrir todavía funcionalidades que cambien la estructura de la sesión. Se
+Esta regla gobernó el corte inicial y queda sustituida ahora por el feature
+freeze anterior. No abrir todavía funcionalidades que cambien la estructura de
+la sesión. Se
 pueden implementar mejoras aisladas de P1 sin mutaciones nuevas del documento.
 Los defectos reproducidos, pérdida de datos, fallos de importación/exportación,
 problemas de acceso a la práctica o regresiones claras de interfaz mantienen

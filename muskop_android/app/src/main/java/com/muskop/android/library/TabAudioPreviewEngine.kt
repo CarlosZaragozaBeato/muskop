@@ -57,12 +57,15 @@ internal class TabAudioPreviewEngine(
     private var truncated = false
     private var released = false
 
-    fun prepareAndPlay(plan: TabPlaybackPlan) {
+    fun prepareAndPlay(planProvider: () -> TabPlaybackPlan?) {
         val request = ++generation
         releasePlayer()
         emit(TabPreviewState.Preparing)
         Thread({
             try {
+                val plan = planProvider()
+                    ?: throw IllegalArgumentException("The selected tablature cannot be played.")
+                if (request != generation) return@Thread
                 val rendered = TabPreviewSynth.render(plan) { request != generation } ?: return@Thread
                 val file = File.createTempFile("muskop-tab-", ".wav", cacheDir)
                 try {

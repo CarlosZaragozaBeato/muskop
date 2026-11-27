@@ -217,8 +217,9 @@ fun MuskopApp(
     }
     if (tunerOpen) {
         val readySession = (state as? SessionUiState.Ready)?.session
-        val resourceTuning = readySession?.resources()?.firstOrNull { it.id == tunerResourceId }
-            ?.resourceTunerTuning()
+        val resourceTuning = remember(readySession, tunerResourceId) {
+            readySession?.resources()?.firstOrNull { it.id == tunerResourceId }?.resourceTunerTuning()
+        }
         TunerDialog(
             selectedTuningId = readySession?.tunerTuningId()
                 ?: DEFAULT_TUNER_TUNING_ID,
