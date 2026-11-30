@@ -1,5 +1,7 @@
 # Muskop — Dirección visual Android
 
+**Flujo actual.** El detalle de Library separa Score, Listen y Options & info. La práctica separa Session, Score/Read y Listen. El resumen guardado muestra Overview y, cuando hay tiempo atribuido, Resources. El texto visible se mantiene en inglés y el material en el idioma elegido por el usuario.
+
 Fecha: 2026-11-12. Primera actualización de diseño cerrada por el propietario.
 Alcance implementado: tema, Inicio, Rutinas/preparación, Práctica, Progreso,
 Library e interior de recursos en Compose / Material 3.
@@ -536,3 +538,9 @@ debe comprobar fluidez al buscar en Settings, abrir una TAB densa, hacer zoom,
 abrir pantalla completa y preparar audio. Cualquier pulido visual futuro debe
 medirse sobre esos recorridos y no reintroducir parsing o agregaciones dentro de
 tarjetas/recomposiciones.
+
+## Revisión visual de consolidación
+
+La navegación principal identifica el destino en la cabecera y reserva el indicador ámbar para la selección. Las pestañas de recurso, práctica y resumen emplean una línea inferior y admiten desplazamiento horizontal con texto grande. Los chips siguen representando filtros y opciones. El tiempo del control de práctica usa cifras de ancho estable, con el estado en una línea independiente.
+
+El tema actual toma como referencia la paleta del isotipo. En claro usa fondo gris frío, tarjetas blancas y texto azul marino. En oscuro usa fondo azul noche, superficies pizarra y ámbar. En claro el tono de las acciones se oscurece para conservar la legibilidad del texto blanco.

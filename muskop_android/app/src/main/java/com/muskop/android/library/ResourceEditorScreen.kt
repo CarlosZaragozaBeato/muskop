@@ -14,7 +14,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -46,10 +45,10 @@ fun ResourceEditorScreen(
     onSave: (ResourceEditorInput) -> Unit,
     onBack: () -> Unit,
 ) {
-    var type by remember(resource) { mutableStateOf(resource?.type ?: "THEORY") }
+    var type by remember(resource) { mutableStateOf(resource?.type ?: "TAB") }
     var title by remember(resource) { mutableStateOf(resource?.title.orEmpty()) }
     var category by remember(resource) { mutableStateOf(resource?.category.orEmpty()) }
-    var tags by remember(resource) { mutableStateOf(resource?.tags?.joinToString(", ").orEmpty()) }
+    var tags by remember(resource) { mutableStateOf(resource?.tags?.firstOrNull().orEmpty()) }
     var body by remember(resource) { mutableStateOf(theoryBody(resource)) }
     var tabContent by remember(resource) { mutableStateOf(ensureTabSectionIds(resource?.content ?: JsonObject(mapOf(
         "version" to JsonPrimitive(2),
@@ -75,7 +74,7 @@ fun ResourceEditorScreen(
             sections = importedSections
             title = imported.title
             category = input.category.orEmpty()
-            tags = input.tags.joinToString(", ")
+            tags = input.tags.firstOrNull().orEmpty()
             type = "TAB"
             importError = null
             showImport = false
@@ -125,16 +124,9 @@ fun ResourceEditorScreen(
     ) {
         item { TextButton(onClick = onBack) { Text("← Back to library") } }
         item { Text(if (resource == null) "New resource" else "Edit resource") }
-        if (resource == null) item {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(selected = type == "THEORY", onClick = { type = "THEORY" }, label = { Text("Theory") })
-                FilterChip(selected = type == "TAB", onClick = { type = "TAB" }, label = { Text("Tablature") })
-            }
-        }
         if (resource == null) item { TextButton(onClick = { showImport = true }) { Text("Import generated tablature") } }
         item { OutlinedTextField(title, { title = it }, Modifier.fillMaxWidth(), label = { Text("Title") }, singleLine = true) }
-        item { OutlinedTextField(category, { category = it }, Modifier.fillMaxWidth(), label = { Text("Category") }, singleLine = true) }
-        item { OutlinedTextField(tags, { tags = it }, Modifier.fillMaxWidth(), label = { Text("Comma-separated tags") }, singleLine = true) }
+        item { OutlinedTextField(tags, { tags = it }, Modifier.fillMaxWidth(), label = { Text("Block") }, singleLine = true) }
         if (theory) item {
             OutlinedTextField(body, { body = it }, Modifier.fillMaxWidth(), label = { Text("Content") }, minLines = 10)
         }
@@ -175,7 +167,7 @@ fun ResourceEditorScreen(
                             title = title,
                             type = type,
                             category = category,
-                            tags = tags.split(',').map(String::trim).filter(String::isNotEmpty),
+                            tags = listOfNotNull(tags.trim().takeIf(String::isNotEmpty)),
                             content = if (theory) theoryContent(body, resource?.content) else tabContent,
                         ),
                     )

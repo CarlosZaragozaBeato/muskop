@@ -1,5 +1,7 @@
 # Tablature reading — PIMA, spacing and contrast
 
+La lectura se abre en Score. Listen ofrece preescucha por sección, compás o desde un compás; en práctica se puede volver a Session para tocar de memoria con el recurso seleccionado.
+
 Primera entrega de la mejora de lectura aprobada por el propietario. La
 digitación solicitada es la de la **mano derecha** que toca la cuerda, PIMA.
 

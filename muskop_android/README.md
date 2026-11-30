@@ -1,5 +1,7 @@
 # Muskop Android
 
+Para generar recursos o interpretar una exportación usa [la guía de contenido v13](../CONTENT_AGENT_CONTEXT.md). El recorrido habitual es Library → recurso → Free practice → Practice summary.
+
 Aplicación activa de Muskop: Kotlin, Jetpack Compose y Material 3. Funciona sin
 backend, cuenta remota ni conexión. `../muskop_front/` conserva la referencia
 React/Capacitor anterior; las nuevas features se implementan aquí.
@@ -10,22 +12,23 @@ React/Capacitor anterior; las nuevas features se implementan aquí.
   inmutables, metadatos musicales, conexiones entre recursos y pruebas.
 - `app/`: navegación Compose, biblioteca/visores/editores, rutinas/práctica,
   metrónomo, progreso, selectores Android y persistencia privada.
-- Cinco destinos: Home, Routines, Library, Progress y Settings. La propuesta
-  de cuatro destinos sigue pendiente.
+- Cuatro destinos visibles: Home, Library, Progress y Settings. Practice se abre
+  desde Home o desde un recurso.
 
 La sesión es la fuente de verdad. Android mantiene un documento activo en
-`filesDir/sessions/active-session.muskop.json`. Exportar crea una copia portable;
-importar una sesión reemplaza el documento activo, sin fusionar bibliotecas.
+`filesDir/sessions/active-session.muskop.json`. El archivo privado usa JSON compacto para reducir los bytes escritos durante la práctica. Exportar escribe el mismo contenido con sangría. Importar una sesión reemplaza el documento activo.
 Sesiones v1 migran a v2; versiones futuras se rechazan antes de guardar. Las
 escrituras son atómicas cuando el sistema de archivos lo permite. No filtrar
 campos desconocidos ni regenerar contenido desde los modelos de lectura.
 
 ## Estado funcional
 
-Biblioteca con búsqueda/filtros, importación de tablaturas v2 por texto/archivo,
-lectura por bloques y completa, teoría y edición manual inicial de seis cuerdas
-4/4. Rutinas con editor, preparación, práctica guiada y libre, reanudación y
+Biblioteca con cajas para bloques organizativos, búsqueda/filtro en una fila,
+importación de tablaturas v2 por texto/archivo y lectura Score, Measure practice,
+Follow preview y pantalla completa. Rutinas con editor, práctica guiada y libre, reanudación y
 metrónomo independiente. Progreso muestra tiempo, actividad y objetivos.
+El menú contextual de un recurso permite moverlo a un bloque existente, crear
+uno por nombre o dejarlo sin bloque sin abrir el editor de tablatura.
 
 Al finalizar y guardar práctica libre/guiada/parcial se abre Practice summary:
 tiempo exacto, recursos practicados, acumulado del día y valoración manual
@@ -33,22 +36,12 @@ opcional de estado/maestría. Permite reintentar un guardado fallido con el mism
 id o volver a practicar pausada. Ver [PRACTICE_REVIEW.md](../PRACTICE_REVIEW.md).
 
 Los metadatos `content.musical` v1 permiten declarar conceptos, función y
-exigencia del arreglo. Library → recurso → Connections muestra preparación,
-aplicaciones y explicaciones, con dificultad y ubicaciones en secciones.
+exigencia del arreglo.
 El estado manual de aprendizaje por recurso se guarda en `resources[].learning`
 y se edita desde el detalle. El tiempo y última práctica se calculan desde
 atribución explícita en el log, con reanudación y selección del recurso en
 práctica libre incluso con la lectura oculta. Los registros antiguos no se
 reparten retrospectivamente; ver [RESOURCE_PRACTICE.md](../RESOURCE_PRACTICE.md).
-
-El propietario ha instalado la app y ha confirmado que las conexiones funcionan
-con nuevos recursos relacionados. El nuevo estado manual de aprendizaje todavía
-requiere prueba en dispositivo. No interpretar el feedback como cobertura exhaustiva.
-
-Library → recurso → Study path organiza explicaciones, preparación y aplicación
-para sus conceptos `uses`, señalando conceptos sin ejercicios disponibles.
-No modifica la sesión ni crea una rutina automáticamente; contrato en
-[RESOURCE_STUDY_PATH.md](../RESOURCE_STUDY_PATH.md).
 
 Learning status incluye un porcentaje manual opcional 0–100 % con slider.
 Se guarda en `resources[].learning.masteryPercent`, separado del estado, y puede
@@ -56,7 +49,7 @@ quitarse sin convertirlo a 0. El detalle y tarjetas muestran la valoración; ver
 [RESOURCE_LEARNING.md](../RESOURCE_LEARNING.md).
 
 
-Library → recurso → Organize permite marcar Active/Hidden/Completed y prioridad
+Library → recurso → Practice details permite marcar Active/Paused/Completed y prioridad
 High/Normal/Low. Library y los selectores de recurso abren en Active, con los
 prioritarios primero; los apartados siguen accesibles desde sus filtros. Rutinas
 e historial conservan vínculos y orden. Ver [RESOURCE_ORGANIZATION.md](../RESOURCE_ORGANIZATION.md).
@@ -74,8 +67,9 @@ se inventa. Alcance y límites: [TAB_READING.md](../TAB_READING.md).
   con ids nuevos; ver [RESOURCE_IMPORT.md](../RESOURCE_IMPORT.md).
 - Rutinas: editor nativo, `muskopRoutine: 1` revisable o incorporadas en una
   sesión completa; ver [ROUTINE_IMPORT.md](../ROUTINE_IMPORT.md).
-- Teoría: editor nativo, Import resources o contenido de una sesión completa.
-- Los tags organizativos y los conceptos musicales son campos distintos.
+- Teoría heredada: Import resources o contenido de una sesión completa.
+- Cada recurso nuevo o importado conserva un único tag organizativo, presentado
+  como Block. Los conceptos musicales son campos distintos.
 
 Para generar contenido dar al agente [CONTENT_AGENT_CONTEXT.md](../CONTENT_AGENT_CONTEXT.md)
 y la sesión exportada más reciente. Para desarrollar leer primero

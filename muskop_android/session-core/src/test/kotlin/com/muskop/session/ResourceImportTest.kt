@@ -12,6 +12,37 @@ import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonPrimitive
 
 class ResourceImportTest {
+    @Test fun `block purpose survives completion deletion export and reopening`() {
+        val context = """{"name":"warmup","description":"Keep the bass pulse while the melody changes."}"""
+        val resource = """{"title":"Explanation","type":"THEORY","content":{"kind":"theory","body":"Count the pulse."}}"""
+        val raw = """{"muskopResources":1,"blockContext":$context,"resources":[${tab()},$resource]}"""
+        val imported = existing().importResources(prepareResourceImport(raw))
+        val block = imported.resources().filter { it.tags == listOf("warmup") }
+        assertEquals(2, block.size)
+        val completed = block.fold(imported) { doc, item ->
+            doc.updateResourceOrganization(item.id, ResourceOrganizationUpdate(status = ResourceStatus.COMPLETED))
+        }
+        val reopened = SessionImporter.fromJson(completed.deleteCompletedResources(block.map { it.id }.toSet()).toJson())
+        assertEquals(listOf("existing"), reopened.resources().map { it.id })
+        val archived = reopened.toJsonObject()["trash"] as JsonArray
+        for (item in archived) {
+            val saved = (item as JsonObject)["resource"] as JsonObject
+            assertEquals(Json.parseToJsonElement(context), (saved["content"] as JsonObject)["blockContext"])
+            assertEquals("completed", (saved["organization"] as JsonObject)["status"]?.jsonPrimitive?.content)
+        }
+        assertEquals(2, archived.size)
+        assertEquals(imported.practiceEntries(), reopened.practiceEntries())
+        assertFailsWith<IllegalArgumentException> { prepareResourceImport(raw.replace("Keep the bass pulse while the melody changes.", " ")) }
+        assertFailsWith<IllegalArgumentException> { prepareResourceImport(raw.replace(context, context.replace("warmup", "Another block"))) }
+    }
+
+    @Test fun `resource import keeps only the first block tag`() {
+        val raw = """{"title":"Blocks","type":"TAB","tags":["Daily","Extra"],"content":${tab()}}"""
+        val imported = SessionFactory.create("Test").importResources(prepareResourceImport(raw))
+
+        assertEquals(listOf("Daily"), imported.resources().single().tags)
+    }
+
     @Test fun `exercise pack imports tab and theory metadata with safe fallbacks`() {
         val raw = """{"muskopExercisePack":1,"exercises":[
           {"title":"Pack tab","type":"TAB","skill":"arpegios","level":2,"description":"Warm up","future":"keep","content":${tab()}},
@@ -39,6 +70,7 @@ class ResourceImportTest {
         val batch = prepareResourceImport(raw)
         val imported = SessionFactory.create("Demo").importResources(batch)
         assertEquals(listOf("TAB", "THEORY"), imported.resources().map { it.type })
+        assertTrue(imported.resources().all { it.tags.firstOrNull() == "PIMA on Am" })
         assertEquals(ResourceConnectionKind.EXPLANATION, resourceConnections(imported.resources().first(), imported.resources()).single().kind)
         assertTrue(imported.resources().all { it.learning == null && it.organization == null })
     }

@@ -1,5 +1,7 @@
 # Muskop — Visión y hoja de ruta
 
+La prioridad vigente es la consolidación de tiempo, guardado local, temporizador, fluidez y legibilidad. El contrato para generar material está en [CONTENT_AGENT_CONTEXT.md](CONTENT_AGENT_CONTEXT.md). Las etapas fechadas abajo documentan el recorrido anterior.
+
 ## Estado vigente — 2026-11-13
 
 La aplicación activa es **Android nativo (Kotlin + Compose)** en

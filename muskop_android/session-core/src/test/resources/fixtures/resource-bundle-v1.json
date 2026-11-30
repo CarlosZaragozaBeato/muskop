@@ -1,10 +1,13 @@
 {
   "muskopResources": 1,
+  "blockContext": {
+    "name": "PIMA on Am",
+    "description": "Maintain an even pulse through the four-finger pattern over A minor and identify the picking finger for each note."
+  },
   "resources": [
     {
       "title": "PIMA warm-up on Am",
       "type": "TAB",
-      "tags": ["warmup"],
       "content": {
         "version": 2,
         "title": "PIMA warm-up on Am",
@@ -34,7 +37,6 @@
     {
       "title": "What PIMA means",
       "type": "THEORY",
-      "tags": ["theory"],
       "content": {
         "kind": "theory",
         "body": "PIMA names the right-hand fingers: p = thumb, i = index, m = middle, a = ring. The letter next to a note tells you which finger plucks its string.",

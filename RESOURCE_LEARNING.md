@@ -5,16 +5,13 @@ independiente de dificultad, conceptos musicales, XP y tiempo de práctica.
 
 ## Uso en Android
 
-Library → abrir recurso → **Learning status** → elegir → **Save**.
-El diálogo permite cancelar sin cambios. El control está disponible tanto en
-Read como en Connections. La biblioteca y las tarjetas de conexiones muestran
-la valoración cuando existe.
+Library → recurso → Options & info → Learning status → Save. También se puede valorar el recurso en Practice summary → Resources.
 
 El mismo diálogo incluye **Assess mastery percentage**. Activarlo permite
 ajustar un slider de 0 a 100 %, en pasos de 1 %. Save guarda el borrador completo
 en una sola operación; Cancel no modifica la sesión. Desactivar el porcentaje
 quita esa valoración. Sin valorar y 0 % son estados distintos. El porcentaje se
-muestra también en Library, Connections y la valoración del objetivo de Study path.
+muestra también en Library y el resumen de práctica.
 
 Estado y porcentaje son independientes: 100 % no cambia el estado a Playable o
 Maintaining, y quitar el estado no borra el porcentaje. Ambos reflejan una

@@ -13,11 +13,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
-import androidx.compose.material.icons.automirrored.rounded.QueueMusic
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.Restore
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -29,7 +27,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -40,7 +37,10 @@ import com.muskop.session.activePractice
 import com.muskop.session.practiceEntries
 import com.muskop.session.practiceGoals
 import com.muskop.session.routines
-import com.muskop.session.totalMinutes
+import com.muskop.session.resources
+import com.muskop.session.isDaily
+import com.muskop.session.organizationStatus
+import com.muskop.session.ResourceStatus
 import com.muskop.session.totalWholeMinutes
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -53,27 +53,21 @@ fun HomeScreen(
     session: SessionDocument,
     padding: PaddingValues,
     onStartPractice: (String) -> Unit,
+    onPracticeResource: (String) -> Unit,
     onOpenTuner: () -> Unit,
 ) {
     val entries = remember(session) { session.practiceEntries() }
     val routines = remember(session) { session.routines() }
     val goals = remember(session) { session.practiceGoals() }
     val summary = remember(entries) { HomeSummary.from(entries) }
-    val lastRoutine = remember(entries, routines) {
-        entries.asReversed().firstNotNullOfOrNull { entry ->
-            routines.firstOrNull { it.id == entry.routineId }
-        }
-    }
-
+    val dailyResources = remember(session) { session.resources().filter { it.isDaily() && it.organizationStatus() == ResourceStatus.ACTIVE } }
     val playableRoutines = routines.filter { it.blocks.isNotEmpty() }
-    val routine = lastRoutine?.takeIf { it.blocks.isNotEmpty() } ?: playableRoutines.firstOrNull()
     val active = remember(session) { session.activePractice() }?.takeIf { snapshot ->
         snapshot.kind == "free" ||
             (snapshot.kind == "routine" && playableRoutines.any { it.id == snapshot.routineId })
     }
     val primaryTarget = when {
         active != null -> if (active.kind == "free") FREE_PRACTICE else active.routineId
-        routine != null -> routine.id
         else -> FREE_PRACTICE
     }
 
@@ -83,40 +77,30 @@ fun HomeScreen(
         verticalArrangement = Arrangement.spacedBy(24.dp),
     ) {
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(
-                    "Hello, ${session.username}",
-                    style = MaterialTheme.typography.headlineMedium,
-                    modifier = Modifier.semantics { heading() },
-                )
-                Text(todayLabel(), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
-        item {
             PracticeActionCard(
-                eyebrow = when {
-                    active != null -> "Continue where you left off"
-                    routine != null && routine.id == lastRoutine?.id -> "Your last routine"
-                    routine != null -> "Ready to practice"
-                    else -> "Make time for your guitar"
-                },
-                title = active?.routineName ?: routine?.name ?: "Free practice",
+                title = active?.routineName ?: "Free practice",
                 subtitle = when {
                     active?.kind == "routine" -> "Block ${active.blockIndex + 1} · Practice saved"
                     active != null -> "${active.elapsedBySkillSeconds.values.sum() / 60} min practiced · Practice saved"
-                    routine != null -> "${routine.blocks.size} blocks · ${routine.totalMinutes()} min"
-                    else -> "Play at your own pace and track your time"
-                },
-                icon = when {
-                    active != null -> Icons.Rounded.Restore
-                    routine != null -> Icons.AutoMirrored.Rounded.QueueMusic
-                    else -> Icons.Rounded.Bolt
+                    else -> "Choose a resource or start with an empty session."
                 },
                 button = if (active != null) "Continue practice" else "Practice",
                 onClick = { onStartPractice(primaryTarget) },
             )
         }
-        if (primaryTarget != FREE_PRACTICE) {
+        if (dailyResources.isNotEmpty()) {
+            item { Text("Daily", style = MaterialTheme.typography.titleLarge) }
+            items(dailyResources.size) { index ->
+                val resource = dailyResources[index]
+                Card(onClick = { onPracticeResource(resource.id) }, modifier = Modifier.fillMaxWidth()) {
+                    Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(resource.title, modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                        Icon(Icons.Rounded.PlayArrow, contentDescription = "Practice ${resource.title}")
+                    }
+                }
+            }
+        }
+        if (primaryTarget != FREE_PRACTICE && active == null) {
             item {
                 Card(
                     onClick = { onStartPractice(FREE_PRACTICE) },
@@ -230,10 +214,8 @@ private fun SummaryMetric(label: String, minutes: Int, modifier: Modifier = Modi
 
 @Composable
 private fun PracticeActionCard(
-    eyebrow: String,
     title: String,
     subtitle: String,
-    icon: ImageVector,
     button: String,
     onClick: () -> Unit,
 ) {
@@ -243,19 +225,10 @@ private fun PracticeActionCard(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
     ) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface)
-                Text(
-                    eyebrow,
-                    style = MaterialTheme.typography.labelLarge,
-                    modifier = Modifier.weight(1f),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
                     title,
-                    style = MaterialTheme.typography.titleLarge,
+                    style = MaterialTheme.typography.headlineMedium,
                     modifier = Modifier.semantics { heading() },
                 )
                 Text(

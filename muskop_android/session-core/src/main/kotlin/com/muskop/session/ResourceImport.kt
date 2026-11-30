@@ -8,6 +8,7 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.intOrNull
 
 const val MAX_RESOURCE_IMPORT_ITEMS = 100
@@ -21,6 +22,8 @@ class ResourceImportBatch internal constructor(
     internal val documents: List<JsonObject>,
     val warnings: List<String> = emptyList(),
 ) {
+    val size: Int get() = documents.size
+
     val resources: List<SessionResource> get() = documents.mapIndexed { index, resource ->
         SessionResource(
             "import-preview-$index", resource.requiredText("title"), resource.requiredText("type"),
@@ -66,14 +69,23 @@ fun prepareResourceImports(sources: List<ResourceImportSource>): ResourceImportB
                 }
                 else -> throw IllegalArgumentException("Expected a resource, an array or a resource package.")
             }
+            val block = if (root is JsonObject && ("muskopResources" in root || exercisePack) && "blockContext" in root) {
+                val context = root["blockContext"] as? JsonObject ?: throw IllegalArgumentException("blockContext must be an object.")
+                for (key in listOf("name", "description")) {
+                    val text = context[key] as? JsonPrimitive
+                    require(text?.isString == true && text.content.isNotBlank()) { "blockContext needs a non-empty $key." }
+                }
+                context
+            } else null
             require(entries.isNotEmpty()) { "The resource selection is empty." }
             require(documents.size + entries.size <= MAX_RESOURCE_IMPORT_ITEMS) { "Import at most $MAX_RESOURCE_IMPORT_ITEMS resources at once." }
             entries.forEachIndexed { index, item ->
                 try {
                     val resource = item as? JsonObject ?: throw IllegalArgumentException("A resource must be an object.")
-                    documents += normalizeImportedResource(
+                    val normalized = normalizeImportedResource(
                         if (exercisePack) normalizeExercisePackResource(resource, warnings) else resource,
                     )
+                    documents += if (block == null) normalized else attachBlockContext(normalized, block)
                 } catch (error: IllegalArgumentException) {
                     throw IllegalArgumentException("Resource ${index + 1}: ${error.message}", error)
                 }
@@ -101,16 +113,30 @@ fun SessionDocument.importResources(batch: ResourceImportBatch): SessionDocument
     return withRootValue("resources", JsonArray(existing + additions))
 }
 
+private fun attachBlockContext(resource: JsonObject, block: JsonObject): JsonObject {
+    val name = block.getValue("name").jsonPrimitive.content.trim()
+    val tag = resource.importedResourceTags().firstOrNull()
+    require(tag == null || tag.equals(name, ignoreCase = true)) { "Resource block '$tag' conflicts with '$name'." }
+    val content = resource.getValue("content") as JsonObject
+    require("blockContext" !in content || content["blockContext"] == block) {
+        "Resource blockContext differs from the package."
+    }
+    return JsonObject(resource + mapOf(
+        "tags" to JsonArray(listOf(JsonPrimitive(name))),
+        "content" to JsonObject(content + ("blockContext" to block)),
+    ))
+}
+
 private fun normalizeImportedResource(resource: JsonObject): JsonObject {
     require(listOf("muskopSession", "muskopRoutine", "muskopExercisePack", "muskopResources").none { it in resource }) {
         "Expected a TAB or THEORY resource, not a session, routine or nested package."
     }
     if ("version" in resource && "sections" in resource) {
-        val input = importTabResource(resource.toString())
+        val input = importTabResource(resource)
         return JsonObject(mapOf(
             "title" to JsonPrimitive(input.title), "type" to JsonPrimitive("TAB"),
             "category" to (input.category?.let(::JsonPrimitive) ?: JsonNull),
-            "tags" to JsonArray(input.tags.map(::JsonPrimitive)), "content" to input.content,
+            "tags" to JsonArray(input.tags.take(1).map(::JsonPrimitive)), "content" to input.content,
         ))
     }
     val title = resource.requiredText("title")
@@ -118,7 +144,7 @@ private fun normalizeImportedResource(resource: JsonObject): JsonObject {
     require(type in setOf("TAB", "THEORY")) { "Only TAB and THEORY resources are supported in this import." }
     val content = resource["content"] as? JsonObject ?: throw IllegalArgumentException("The resource needs object content.")
     val preparedContent = if (type == "TAB") {
-        importTabResource(content.toString()).content
+        importTabResource(content).content
     } else {
         require((content["kind"] as? JsonPrimitive)?.content == "theory") { "Theory content needs kind theory." }
         require((content["body"] as? JsonPrimitive)?.isString == true) { "Theory content needs a text body." }
@@ -130,7 +156,7 @@ private fun normalizeImportedResource(resource: JsonObject): JsonObject {
     val tags = if ("tags" in resource) resource.importedResourceTags() else content.importedResourceTags()
     return JsonObject((resource - "id") + mapOf(
         "title" to JsonPrimitive(title), "type" to JsonPrimitive(type), "content" to preparedContent,
-        "tags" to JsonArray(tags.map(::JsonPrimitive)),
+        "tags" to JsonArray(tags.take(1).map(::JsonPrimitive)),
     ))
 }
 

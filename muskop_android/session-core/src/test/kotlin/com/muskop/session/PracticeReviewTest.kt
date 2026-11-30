@@ -5,6 +5,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertNotNull
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
 class PracticeReviewTest {
@@ -81,6 +82,20 @@ class PracticeReviewTest {
         val reopened = SessionImporter.fromJson(duplicate.recordPractice(entry()).toJson())
         assertEquals(PracticeDaySummary("2026-11-13", 45L, 1, 2, 0), reopened.practiceReview("one")?.day)
         assertEquals(1, reopened.practiceReview("one")?.resources?.first()?.history?.practiceCount)
+    }
+
+    @Test fun `all screens read unique saved ids and preserve separate legacy entries across months`() {
+        val saved = session().recordPractice(entry("a", "2026-11-30", 35))
+            .recordPractice(entry("b", "2026-12-01", 35))
+        val log = saved.toJsonObject()["practiceLog"] as JsonArray
+        val legacy = JsonObject((log[1] as JsonObject) - "id")
+        val imported = saved.withRootValue("practiceLog", JsonArray(log + listOf(log[0], legacy, legacy)))
+        val entries = imported.practiceEntries()
+        assertEquals(listOf("a", "b", null, null), entries.map { it.id })
+        assertEquals(2, entries.totalWholeMinutes())
+        assertEquals(1, entries.filter { it.date.startsWith("2026-12") }.totalWholeMinutes())
+        assertEquals(105L, imported.practiceReview("b")?.day?.seconds)
+        assertEquals(5, (imported.toJsonObject()["practiceLog"] as JsonArray).size)
     }
 
     @Test fun `review draft and return checkpoint survive saved state serialization with the same identity and exact times`() {

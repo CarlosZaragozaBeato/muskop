@@ -84,6 +84,16 @@ private fun StudyBlockList(
     onCreate: () -> Unit,
 ) {
     BackHandler(onBack = onShowResources)
+    var category by rememberSaveable { mutableStateOf("all") }
+    val grouped = remember(blocks) { blocks.groupBy { it.kind?.value ?: "other" } }
+    val categories = listOf(
+        Triple("levels", "Levels", Icons.Rounded.Stairs),
+        Triple("song", "Songs", Icons.Rounded.MusicNote),
+        Triple("custom", "Custom", Icons.Rounded.Folder),
+    ) + if (grouped.containsKey("other")) listOf(Triple("other", "Other", Icons.Rounded.FolderOpen)) else emptyList()
+    val visibleBlocks = remember(blocks, category) {
+        if (category == "all") blocks else blocks.filter { (it.kind?.value ?: "other") == category }
+    }
     LazyColumn(
         Modifier.fillMaxSize().padding(padding),
         contentPadding = PaddingValues(20.dp),
@@ -114,7 +124,42 @@ private fun StudyBlockList(
                 }
             }
         }
-        items(blocks, key = StudyBlock::id) { block ->
+        if (blocks.isNotEmpty()) {
+            item {
+                Text("Explore by category", style = MaterialTheme.typography.titleMedium)
+            }
+            item {
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    items(categories, key = { it.first }) { (value, label, icon) ->
+                        val count = grouped[value]?.size ?: 0
+                        Surface(
+                            onClick = { category = if (category == value) "all" else value },
+                            shape = MaterialTheme.shapes.medium,
+                            color = if (category == value) MaterialTheme.colorScheme.primaryContainer
+                                else MaterialTheme.colorScheme.surfaceContainerLow,
+                        ) {
+                            Column(Modifier.width(112.dp).padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Icon(icon, contentDescription = null)
+                                Text(label, style = MaterialTheme.typography.titleSmall)
+                                Text("$count ${if (count == 1) "block" else "blocks"}", style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }
+                    }
+                }
+            }
+            item {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(if (category == "all") "All study blocks" else categories.firstOrNull { it.first == category }?.second ?: "Study blocks",
+                        style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                    if (category != "all") TextButton(onClick = { category = "all" }) { Text("Show all") }
+                }
+            }
+            if (visibleBlocks.isEmpty()) item {
+                Text("No study blocks in this category yet.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        items(visibleBlocks, key = StudyBlock::id) { block ->
             val allItems = block.stages.flatMap(StudyStage::items)
             val completed = allItems.count { it.status == StudyItemStatus.COMPLETED }
             Card(onClick = { onSelect(block) }, modifier = Modifier.fillMaxWidth()) {

@@ -8,29 +8,32 @@ un contador duplicado. La sesión sigue siendo `muskopSession: 2`.
 
 - Práctica libre: elegir un recurso con el selector existente. Cambiarlo o
   quitarlo afecta solo a los segundos siguientes, nunca al tiempo anterior.
-- **Hide resource · practice from memory** oculta la lectura y mantiene el
-  recurso seleccionado para atribuirle tiempo; Show resource vuelve a mostrarlo.
+- En Session se puede practicar de memoria conservando el recurso elegido. Score/Read abre su contenido y Listen la preescucha de TAB.
+
 - Rutinas: cada segundo corresponde al recurso del bloque actual si existe.
   Saltar o volver a un bloque no cuenta su duración prevista como practicada.
 - Sin recurso o con referencia ausente: el tiempo total/por habilidad se conserva
   y ese tramo queda sin atribuir a un recurso.
-- Se cuentan ticks de un segundo mientras la práctica está en marcha. Pausar,
+- El reloj monotónico mide los intervalos activos. La pantalla actualiza en segundos
+  enteros; si un refresco se retrasa, recupera los segundos transcurridos. Al
+  cambiar habilidad o recurso se liquidan los segundos completos anteriores. La
+  fracción continúa en el reloj y el segundo se atribuye donde se completa. En
+  una rutina un intervalo que cruce un bloque se reparte entre los bloques que
+  realmente transcurren, hasta el final de la rutina. Pausar,
   completar o mandar la app al fondo detiene el contador. Volver a primer plano
   no lo arranca; hay que pulsar Continue.
 - La práctica pendiente guarda selección, modo de lectura y tiempos. Se hacen
-  checkpoints cada 15 segundos y al pausar, salir, pasar al fondo, cambiar la
+  checkpoints al cruzar intervalos de 15 segundos y al pausar, salir, pasar al fondo, cambiar la
   selección/modo/habilidad o cambiar de bloque. Una terminación abrupta puede
   perder los segundos posteriores al último checkpoint; no se inventa tiempo
-  durante el intervalo sin app.
+  durante el intervalo sin app. El archivo guarda segundos enteros. Una pausa y
+  continuación en la misma pantalla conservan la fracción pendiente.
 - **Recorded practice** en el detalle de Library muestra tiempo acumulado,
   número de prácticas guardadas y fecha local de la última práctica del recurso,
-  tanto en Read como en Connections. Una práctica pendiente aún no se incluye.
+  en Options & info. Una práctica pendiente aún no se incluye.
 - Guardar práctica parcial cuenta solo lo transcurrido; descartar una pendiente
   no añade tiempo al historial. El estado manual de aprendizaje no cambia.
-- Cada recurso puede declarar `learning.practiceTargetMinutes` como entero
-  positivo. Library muestra acumulado/objetivo y permite editarlo o quitarlo;
-  Free practice y las rutinas añaden visualmente el tiempo pendiente actual.
-  Alcanzar la meta solo muestra `Reached`: no cambia status ni mastery.
+- Se conserva el campo histórico `learning.practiceTargetMinutes` en las exportaciones. Los objetivos por recurso se retiraron de las pantallas.
 
 Al finalizar y guardar, Practice summary presenta el registro, los recursos y el
 acumulado del día, con actualización manual opcional de aprendizaje/maestría.

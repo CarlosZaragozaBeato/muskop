@@ -12,7 +12,6 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Slider
@@ -21,9 +20,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
@@ -56,6 +55,7 @@ internal fun ResourceLearningControl(
     onSave: (ResourceLearningUpdate) -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    compact: Boolean = false,
 ) {
     val current = resource.learningStatus()
     val currentMastery = resource.masteryPercent()
@@ -71,16 +71,20 @@ internal fun ResourceLearningControl(
     val hasUnsupportedMastery = currentMastery == null && rawMastery != null && rawMastery !is JsonNull
     val updateStatus = draft != current || (hasUnsupportedStatus && statusEdited)
     val updateMastery = draftMastery != currentMastery || (hasUnsupportedMastery && masteryEdited)
-    TextButton(
-        enabled = enabled,
-        onClick = {
-            draft = current; draftMastery = currentMastery
-            statusEdited = false; masteryEdited = false; showDialog = true
-        },
-        modifier = modifier,
-        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
-    ) {
-        Text("Learning status · ${resource.learningSummaryLabel() ?: if (hasUnsupportedStatus) "Unavailable" else "Not assessed"}")
+    val edit = {
+        draft = current
+        draftMastery = currentMastery
+        statusEdited = false
+        masteryEdited = false
+        showDialog = true
+    }
+    if (compact) {
+        TextButton(enabled = enabled, onClick = edit, modifier = modifier) {
+            Text(currentMastery?.let { "Mastery $it%" } ?: "Mastery —")
+        }
+    } else {
+        ResourceOptionRow("Learning status", resource.learningSummaryLabel()
+            ?: if (hasUnsupportedStatus) "Unavailable" else "Not assessed", modifier, onClick = edit, enabled = enabled)
     }
     if (showDialog) {
         AlertDialog(

@@ -47,7 +47,13 @@ fun SessionDocument.practiceEntries(): List<PracticeLogEntry> = (root["practiceL
             resourceSeconds = entry.intMap("resourceSeconds"),
             resourceLastPracticedAt = entry.textMap("resourceLastPracticedAt"),
         )
-    }
+    }.distinctPractices()
+
+/** Keep the first saved entry per ID. Legacy entries without an ID are independent. */
+fun List<PracticeLogEntry>.distinctPractices(): List<PracticeLogEntry> {
+    val seen = mutableSetOf<String>()
+    return filter { entry -> entry.id?.let(seen::add) ?: true }
+}
 
 fun Iterable<PracticeLogEntry>.totalWholeMinutes(): Int = sumOf(PracticeLogEntry::seconds) / 60
 

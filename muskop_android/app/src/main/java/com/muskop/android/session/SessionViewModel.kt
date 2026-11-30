@@ -31,6 +31,7 @@ import com.muskop.session.saveMusicalAssessment
 import com.muskop.session.deleteRoutine
 import com.muskop.session.saveResource
 import com.muskop.session.deleteResource
+import com.muskop.session.deleteCompletedResources
 import com.muskop.session.StudyBlockInput
 import com.muskop.session.saveStudyBlock
 import com.muskop.session.deleteStudyBlock
@@ -60,54 +61,44 @@ class SessionViewModel(application: Application) : AndroidViewModel(application)
         refresh()
     }
 
-    fun refresh() {
-        viewModelScope.launch {
-            mutableState.value = SessionUiState.Loading
-            mutableState.value = runCatching { repository.loadActive() }
-                .fold(
-                    onSuccess = { session -> session?.let(SessionUiState::Ready) ?: SessionUiState.Empty },
-                    onFailure = { error -> SessionUiState.Error(error.message ?: "The session could not be opened") },
-                )
-        }
+    fun refresh() = replaceSession("The session could not be opened") { repository.loadActive() }
+
+    fun create(username: String) = replaceSession("The session could not be created") {
+        repository.create(username)
     }
 
-    fun create(username: String) {
-        viewModelScope.launch {
-            mutableState.value = SessionUiState.Loading
-            mutableState.value = runCatching { repository.create(username) }
-                .fold(
-                    onSuccess = SessionUiState::Ready,
-                    onFailure = { error -> SessionUiState.Error(error.message ?: "The session could not be created") },
-                )
-        }
+    fun importSession(uri: Uri) = replaceSession("The session could not be imported") {
+        repository.importFrom(uri)
     }
 
-    fun importSession(uri: Uri) {
+    private fun replaceSession(message: String, load: suspend () -> SessionDocument?) {
         viewModelScope.launch {
-            val retained = (mutableState.value as? SessionUiState.Ready)?.session
-            mutableState.value = SessionUiState.Loading
-            mutableState.value = runCatching { repository.importFrom(uri) }
-                .fold(
-                    onSuccess = SessionUiState::Ready,
-                    onFailure = { error ->
-                        SessionUiState.Error(error.message ?: "The session could not be imported", retained)
-                    },
-                )
+            mutationMutex.withLock {
+                val previous = when (val current = mutableState.value) {
+                    is SessionUiState.Ready -> current.session
+                    is SessionUiState.Error -> current.session
+                    else -> null
+                }
+                mutableState.value = SessionUiState.Loading
+                mutableState.value = try {
+                    load()?.let(SessionUiState::Ready) ?: SessionUiState.Empty
+                } catch (cancelled: CancellationException) { throw cancelled }
+                catch (error: Exception) { SessionUiState.Error(error.message ?: message, previous) }
+            }
         }
     }
 
     fun exportSession(uri: Uri) {
-        val session = (mutableState.value as? SessionUiState.Ready)?.session ?: return
         viewModelScope.launch {
-            mutableState.value = runCatching {
-                repository.exportTo(uri, session)
-                session
-            }.fold(
-                onSuccess = SessionUiState::Ready,
-                onFailure = { error ->
-                    SessionUiState.Error(error.message ?: "The session could not be exported", session)
-                },
-            )
+            mutationMutex.withLock {
+                val session = (mutableState.value as? SessionUiState.Ready)?.session ?: return@withLock
+                try {
+                    repository.exportTo(uri, session)
+                } catch (cancelled: CancellationException) { throw cancelled }
+                catch (error: Exception) {
+                    mutableState.value = SessionUiState.Error(error.message ?: "The session could not be exported", session)
+                }
+            }
         }
     }
 
@@ -176,7 +167,7 @@ class SessionViewModel(application: Application) : AndroidViewModel(application)
                     val updated = withContext(Dispatchers.Default) { session.importResources(batch) }
                     repository.save(updated)
                     mutableState.value = SessionUiState.Ready(updated)
-                    Result.success(batch.resources.size)
+                    Result.success(batch.size)
                 } catch (cancelled: CancellationException) { throw cancelled }
                 catch (error: Exception) { Result.failure(error) }
                 onResult(result)
@@ -202,6 +193,10 @@ class SessionViewModel(application: Application) : AndroidViewModel(application)
                 onResult(result)
             }
         }
+    }
+
+    fun deleteCompletedResources(ids: Set<String>, onResult: (Result<Unit>) -> Unit) {
+        mutateWithResult(onResult) { it.deleteCompletedResources(ids) }
     }
 
     fun deleteResource(resourceId: String) {
@@ -236,7 +231,8 @@ class SessionViewModel(application: Application) : AndroidViewModel(application)
                     val updated = update(session)
                     repository.save(updated)
                     mutableState.value = SessionUiState.Ready(updated)
-                } catch (error: Exception) {
+                } catch (cancelled: CancellationException) { throw cancelled }
+                catch (error: Exception) {
                     mutableState.value = SessionUiState.Error(error.message ?: errorMessage, session)
                 }
             }

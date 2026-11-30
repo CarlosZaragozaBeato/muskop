@@ -6,6 +6,11 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
+
+fun SessionResource.isDaily(): Boolean = (organization as? JsonObject)?.get("daily")
+    ?.let { (it as? JsonPrimitive)?.booleanOrNull }
+    ?: tags.firstOrNull()?.equals("Daily", ignoreCase = true) == true
 
 enum class ResourceStatus(val value: String) { ACTIVE("active"), HIDDEN("hidden"), COMPLETED("completed") }
 enum class ResourcePriority(val value: String, val rank: Int) { HIGH("high", 2), NORMAL("normal", 1), LOW("low", 0) }
@@ -39,7 +44,7 @@ fun List<SessionResource>.organizedResources(view: ResourceView = ResourceView.A
     } }.sortedByDescending { it.resourcePriority()?.rank ?: ResourcePriority.NORMAL.rank }
 
 /** Null means leave that field untouched, including unsupported imported values. */
-data class ResourceOrganizationUpdate(val status: ResourceStatus? = null, val priority: ResourcePriority? = null)
+data class ResourceOrganizationUpdate(val status: ResourceStatus? = null, val priority: ResourcePriority? = null, val daily: Boolean? = null)
 
 fun SessionDocument.updateResourceOrganization(resourceId: String, input: ResourceOrganizationUpdate): SessionDocument {
     require(resourceId.isNotBlank()) { "A resource id is required" }
@@ -53,6 +58,7 @@ fun SessionDocument.updateResourceOrganization(resourceId: String, input: Resour
     val changes = buildMap<String, JsonElement> {
         input.status?.let { put("status", JsonPrimitive(it.value)) }
         input.priority?.let { put("priority", JsonPrimitive(it.value)) }
+        input.daily?.let { put("daily", JsonPrimitive(it)) }
     }
     if (changes.isEmpty()) return this
     val fields = resource["organization"] as? JsonObject

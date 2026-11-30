@@ -52,11 +52,14 @@ internal fun PracticeResourceChooser(
     var view by rememberSaveable { mutableStateOf(ResourceView.ACTIVE) }
     var query by rememberSaveable { mutableStateOf("") }
     var type by rememberSaveable { mutableStateOf<String?>(null) }
+    var category by rememberSaveable { mutableStateOf<String?>(null) }
     val types = remember(resources) { resources.map { it.type }.distinct().sorted() }
-    val results = remember(resources, query, type, view) {
+    val categories = remember(resources) { resources.mapNotNull { it.category?.trim()?.takeIf(String::isNotEmpty) }.distinct().sorted() }
+    val results = remember(resources, query, type, category, view) {
         val term = query.trim()
         resources.organizedResources(view).filter { resource ->
             (type == null || resource.type == type) &&
+                (category == null || resource.category?.trim() == category) &&
                 (term.isEmpty() || (listOf(resource.title, resource.category.orEmpty(), resource.type, practiceResourceTypeLabel(resource.type)) + resource.tags)
                     .any { it.contains(term, ignoreCase = true) })
         }
@@ -126,6 +129,15 @@ internal fun PracticeResourceChooser(
                                 label = { Text(practiceResourceTypeLabel(value)) })
                         }
                     }
+                    if (categories.isNotEmpty()) {
+                        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            item { FilterChip(selected = category == null, onClick = { category = null }, label = { Text("All categories") }) }
+                            items(categories, key = { it }) { value ->
+                                FilterChip(selected = category == value, onClick = { category = if (category == value) null else value },
+                                    label = { Text(value) })
+                            }
+                        }
+                    }
                     Text("${results.size} ${if (results.size == 1) "resource" else "resources"}",
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -133,7 +145,7 @@ internal fun PracticeResourceChooser(
                             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Text("No matching resources. Try another search or choose All resources.",
                                     color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                TextButton(onClick = { query = ""; type = null; view = ResourceView.ALL },
+                                TextButton(onClick = { query = ""; type = null; category = null; view = ResourceView.ALL },
                                     colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface)) {
                                     Text("Show all resources")
                                 }

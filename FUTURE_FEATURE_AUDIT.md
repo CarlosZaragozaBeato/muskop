@@ -1,5 +1,7 @@
 # Auditoría de funcionalidades futuras
 
+**Archivo de planificación anterior.** Para las prioridades actuales de estabilidad consulta [CONSOLIDATION_PLAN.md](CONSOLIDATION_PLAN.md). Para generar material consulta [CONTENT_AGENT_CONTEXT.md](CONTENT_AGENT_CONTEXT.md).
+
 Estado: **funcionalidades planificadas implementadas; validación en curso**.
 Revisión original realizada el 2026-11-21
 sobre la rama `feat/android-native-migration`, con `f78d9e0` como último commit

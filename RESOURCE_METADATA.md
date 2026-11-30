@@ -1,8 +1,7 @@
 # Musical resource metadata — version 1
 
 Contrato de recursos relacionados. Android importa estos datos al pegar o
-seleccionar una tablatura v2 y muestra sus relaciones desde **Connections** en
-Library. El estado personal de aprendizaje está definido en
+seleccionar una tablatura v2 y los conserva para la exportación y el análisis de contenido. El estado personal de aprendizaje está definido en
 [RESOURCE_LEARNING.md](RESOURCE_LEARNING.md). El tiempo y última práctica
 por recurso están definidos en [RESOURCE_PRACTICE.md](RESOURCE_PRACTICE.md).
 
@@ -148,44 +147,9 @@ Contexto para el agente que analiza sesiones y genera contenido relacionado:
 [CONTENT_AGENT_CONTEXT.md](CONTENT_AGENT_CONTEXT.md). Se entrega junto a la sesión
 exportada más reciente; incluye los contratos necesarios sin depender del repo.
 
-El detalle del recurso mantiene **Read** como vista inicial. **Connections**
-muestra función, dificultad, motivos y conceptos agrupados por su relación,
-junto a los recursos relacionados de la biblioteca actual:
+Para preparar una pieza, un agente puede buscar coincidencias exactas entre un concepto que la pieza `uses`, ejercicios que lo `trains` y teoría que lo `explains`. Los títulos, tags organizativos y similitudes de nombre no establecen esa relación. Las secciones se enlazan por sus ids explícitos. Android conserva estos metadatos al leer la sesión. Connections y Study path son vistas históricas; el detalle actual ofrece Score, Listen y Options & info.
 
-| Vista desde el recurso actual | Coincidencia por el mismo id de concepto |
-| --- | --- |
-| Prepare this piece / resource | El actual `uses`, el relacionado `trains` |
-| Useful for | El actual `trains`, el relacionado `uses` |
-| Useful for (explicación) | El actual `explains`, el relacionado `uses` o `trains` |
-| Understand the concepts | El actual `uses` o `trains`, el relacionado `explains` |
-
-No se deriva preparación de `uses` → `uses` ni de tags, títulos, categorías o
-similitud de etiquetas. La función `role` no restringe las relaciones: un
-ejercicio también puede usar conceptos y requerir preparación.
-
-Cada tarjeta agrupa los conceptos compartidos con ese recurso y muestra sus
-secciones en ambos lados. Sin referencias explícitas indica el recurso completo;
-si una sección desapareció o su id quedó ambiguo, avisa de que la referencia ya
-no está disponible. La relación musical se conserva sin inventar una ubicación.
-
-Las conexiones se calculan al leer la biblioteca; no se guardan aristas ni
-porcentajes de dominio en la sesión. Por grupo se muestran primero los recursos
-con más conceptos compartidos, después por título e id. Este orden no constituye
-una evaluación pedagógica ni una garantía de preparación suficiente.
-
-Abrir una tarjeta permite leer el recurso relacionado. Volver regresa al
-anterior con su vista y posición; volver de nuevo conduce a Library. Los ciclos
-del recorrido se reducen al recurso ya visitado. La lectura compartida con
-práctica libre/guiada no incorpora controles de conexiones.
-
-### Recorrido hacia un objetivo
-
-Library también muestra **Study path**, un recorrido directo de explicaciones,
-ejercicios y aplicación hacia el recurso abierto. Reutiliza este contrato sin
-nuevos campos. Ver [RESOURCE_STUDY_PATH.md](RESOURCE_STUDY_PATH.md) para reglas y
-conceptos que todavía no tienen preparación en la biblioteca.
-
-### Estado de comprobación
+### Validación histórica de Connections
 
 El propietario ha instalado la app y comunica funcionamiento general favorable.
 Posteriormente confirmó que las conexiones funcionan con nuevos recursos que

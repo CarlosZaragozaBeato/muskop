@@ -1,5 +1,10 @@
 package com.muskop.android.practice
 
+import com.muskop.android.ui.SectionTab
+import com.muskop.android.ui.SectionTabs
+import android.os.SystemClock
+import com.muskop.session.addSeconds
+import com.muskop.session.PracticeClock
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -42,6 +47,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -50,11 +56,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.muskop.android.library.TabDocumentDetails
 import com.muskop.android.library.ResourcePreview
-import com.muskop.android.library.ResourcePracticeTargetPanel
 import com.muskop.session.ActivePracticeSnapshot
 import com.muskop.session.ResourceLearningUpdate
-import com.muskop.session.ResourcePracticeSummary
 import com.muskop.session.PracticeTime
 import com.muskop.session.PracticeEntryInput
 import com.muskop.session.PracticeRoutine
@@ -64,7 +69,6 @@ import com.muskop.session.SessionDocument
 import com.muskop.session.SessionResource
 import com.muskop.session.activePractice
 import com.muskop.session.resources
-import com.muskop.session.resourcePracticeSummaries
 import com.muskop.session.routines
 import com.muskop.session.totalMinutes
 import java.text.SimpleDateFormat
@@ -99,7 +103,6 @@ fun RoutinesScreen(
 ) {
     val routines = remember(session) { session.routines() }
     val resources = remember(session) { session.resources() }
-    val resourceSummaries = remember(session) { session.resourcePracticeSummaries() }
     var returnedSnapshot by rememberSaveable { mutableStateOf<ActivePracticeSnapshot?>(null) }
     val persistedSnapshot = remember(session) { session.activePractice() }
     val stored = returnedSnapshot ?: persistedSnapshot
@@ -205,7 +208,6 @@ fun RoutinesScreen(
         FREE_PRACTICE -> FreePracticeScreen(
             padding = padding,
             resources = resources,
-            resourceSummaries = resourceSummaries,
             resume = stored?.takeIf { it.kind == "free" },
             initialResourceId = requestedFreePracticeResourceId,
             onInitialResourceConsumed = { requestedFreePracticeResourceId = null },
@@ -245,7 +247,6 @@ fun RoutinesScreen(
                 RoutinePracticeScreen(
                     routine = routine,
                     resources = resources.associateBy(SessionResource::id),
-                    resourceSummaries = resourceSummaries,
                     resume = stored?.takeIf { it.kind == "routine" && it.routineId == routine.id },
                     padding = padding,
                     onSave = ::review,
@@ -278,29 +279,6 @@ private fun RoutineList(
         contentPadding = PaddingValues(20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        item {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Column(
-                    modifier = Modifier.weight(1f).padding(end = 12.dp),
-                ) {
-                    Text("Routines", style = MaterialTheme.typography.headlineMedium,
-                        modifier = Modifier.semantics { heading() })
-                    Text("Choose how you want to practice today", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilledIconButton(onClick = onImportRoutine) {
-                        Icon(Icons.Rounded.FileUpload, contentDescription = "Import routine")
-                    }
-                    FilledIconButton(onClick = onCreateRoutine) {
-                        Icon(Icons.Rounded.Add, contentDescription = "Create routine")
-                    }
-                }
-            }
-        }
         importNotice?.let { notice ->
             item {
                 Text(
@@ -326,6 +304,7 @@ private fun RoutineList(
         item {
             Card(
                 onClick = onStartFree,
+                enabled = active == null || active.kind == "free",
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
             ) {
                 Row(
@@ -336,7 +315,7 @@ private fun RoutineList(
                     Icon(Icons.Rounded.Bolt, contentDescription = null)
                     Column(Modifier.weight(1f)) {
                         Text("Free practice", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                        Text("Play at your own pace", style = MaterialTheme.typography.bodyMedium,
+                        Text(if (active?.kind == "routine") "Finish or discard the pending routine first" else "Play at your own pace", style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = null)
@@ -344,8 +323,17 @@ private fun RoutineList(
             }
         }
         item {
-            Text("Your routines", style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.semantics { heading() })
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("Your routines", style = MaterialTheme.typography.titleLarge,
+                    modifier = Modifier.weight(1f).semantics { heading() })
+                FilledIconButton(onClick = onImportRoutine) {
+                    Icon(Icons.Rounded.FileUpload, contentDescription = "Import routine")
+                }
+                Spacer(Modifier.width(8.dp))
+                FilledIconButton(onClick = onCreateRoutine) {
+                    Icon(Icons.Rounded.Add, contentDescription = "Create routine")
+                }
+            }
         }
         if (routines.isEmpty()) {
             item {
@@ -435,7 +423,6 @@ private fun PendingPracticeCard(
 private fun FreePracticeScreen(
     padding: PaddingValues,
     resources: List<SessionResource>,
-    resourceSummaries: Map<String, ResourcePracticeSummary>,
     resume: ActivePracticeSnapshot?,
     initialResourceId: String?,
     onInitialResourceConsumed: () -> Unit,
@@ -451,18 +438,29 @@ private fun FreePracticeScreen(
     val practiceId = rememberSaveable { resume?.practiceId ?: UUID.randomUUID().toString() }
     val elapsed = time.skillSeconds.values.sum()
     var selectedResourceId by rememberSaveable(practiceId) { mutableStateOf(resume?.selectedResourceId) }
-    var showResource by rememberSaveable { mutableStateOf(resume?.showResource ?: true) }
+    var section by rememberSaveable(practiceId) {
+        mutableStateOf(if (selectedResourceId != null && resume?.showResource != false) PracticeSection.Score else PracticeSection.Session)
+    }
     val selectedResource = resources.firstOrNull { it.id == selectedResourceId }
     fun snapshot() = ActivePracticeSnapshot("free", FREE_PRACTICE, "Free practice", skill, 0, null, time.skillSeconds,
-        practiceId, time.resourceSeconds, time.resourceLastPracticedAt, selectedResourceId, showResource)
-    val latestSnapshot by rememberUpdatedState(snapshot())
+        practiceId, time.resourceSeconds, time.resourceLastPracticedAt, selectedResourceId, section != PracticeSection.Session)
+    val clock = remember(practiceId) { PracticeClock(SystemClock::elapsedRealtime).apply { if (running) start() } }
+    fun syncTime(pause: Boolean = false) {
+        val seconds = clock.takeSeconds(pause)
+        if (seconds > 0) time = time.addSeconds(skill, selectedResource?.id, seconds = seconds)
+    }
     val persistOnDispose = remember { mutableStateOf(true) }
+    val checkpoint by rememberUpdatedState {
+        syncTime(pause = true)
+        if (time.totalSeconds > 0) onPersist(snapshot())
+    }
 
     LaunchedEffect(initialResourceId, resources) {
         if (initialResourceId != null) {
             if (resources.any { it.id == initialResourceId }) {
+                syncTime()
                 selectedResourceId = initialResourceId
-                showResource = true
+                section = PracticeSection.Score
             }
             onInitialResourceConsumed()
         }
@@ -470,34 +468,35 @@ private fun FreePracticeScreen(
 
     DisposableEffect(Unit) {
         onDispose {
-            if (persistOnDispose.value && latestSnapshot.elapsedBySkillSeconds.values.sum() > 0) {
-                onPersist(latestSnapshot)
-            }
+            if (persistOnDispose.value) checkpoint()
         }
     }
-    LaunchedEffect(running, skill, selectedResource?.id) {
+    val refreshClock by rememberUpdatedState { syncTime() }
+    LaunchedEffect(running) {
         while (running) {
             delay(1_000)
-            if (!running) break
-            time = time.tick(skill, selectedResource?.id)
+            refreshClock()
         }
     }
-    LaunchedEffect(skill, selectedResourceId, showResource) {
+    LaunchedEffect(skill, selectedResourceId, section != PracticeSection.Session) {
         if (elapsed > 0 && persistOnDispose.value) onPersist(snapshot())
     }
-    LaunchedEffect(elapsed) {
-        if (elapsed > 0 && elapsed % 15 == 0) onPersist(snapshot())
+    LaunchedEffect(elapsed / 15) {
+        if (elapsed >= 15 && persistOnDispose.value) onPersist(snapshot())
     }
 
     fun leavePending() {
+        syncTime(pause = true)
         running = false
         persistOnDispose.value = false
-        if (elapsed > 0) onPersist(snapshot()) else if (resume != null) onClear()
+        if (time.totalSeconds > 0) onPersist(snapshot()) else if (resume != null) onClear()
         onBack()
     }
     fun finishPractice() {
+        syncTime(pause = true)
         running = false
         persistOnDispose.value = false
+        val elapsed = time.totalSeconds
         if (elapsed > 0) {
             val minutes = max(1, elapsed / 60)
             onSave(
@@ -516,6 +515,7 @@ private fun FreePracticeScreen(
     }
 
     PausePracticeOnBackground {
+        syncTime(pause = true)
         running = false
         if (persistOnDispose.value && time.totalSeconds > 0) onPersist(snapshot())
     }
@@ -526,7 +526,12 @@ private fun FreePracticeScreen(
             status = "Practice time",
             running = running,
             primaryLabel = if (running) "Pause" else if (elapsed > 0) "Continue" else "Start",
-            onToggle = { running = !running; onPersist(snapshot()) },
+            onToggle = {
+                val wasRunning = running
+                if (wasRunning) syncTime(pause = true) else clock.start()
+                running = !wasRunning
+                onPersist(snapshot())
+            },
             onFinish = ::finishPractice,
             finishEnabled = elapsed > 0,
         )
@@ -542,58 +547,22 @@ private fun FreePracticeScreen(
             timerControls()
         },
     ) { contentModifier ->
-        LazyColumn(
-            modifier = contentModifier,
-            contentPadding = PaddingValues(20.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            if (selectedResource == null) {
-                item {
-                    PracticeFocusPanel(
-                        time = formatDuration(elapsed),
-                        label = "Practice time",
-                        status = when {
-                            running -> "Practicing · ${practiceSkillLabel(skill)}"
-                            elapsed > 0 -> "Paused · ${practiceSkillLabel(skill)}"
-                            else -> "Ready · ${practiceSkillLabel(skill)}"
-                        },
-                    )
-                }
+        PracticeSections(contentModifier, selectedResource, section, { section = it }, timerControls) {
+            PracticeResourceChooser(
+                resources = resources,
+                selected = selectedResource,
+                onSelect = {
+                    syncTime()
+                    selectedResourceId = it?.id
+                    section = if (it == null) PracticeSection.Session else PracticeSection.Score
+                },
+            )
+            if (selectedResource == null && selectedResourceId != null) {
+                Text("Previously selected resource unavailable. Choose another to record its practice time.",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            item {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("What are you practicing?", style = MaterialTheme.typography.titleMedium)
-                    SkillPicker(skill) { skill = it }
-                }
-            }
-            item {
-                PracticeResourceChooser(
-                    resources = resources,
-                    selected = selectedResource,
-                    onSelect = { selectedResourceId = it?.id },
-                )
-            }
-            selectedResource?.let { resource ->
-                item {
-                    ResourcePracticeTargetPanel(
-                        resource = resource,
-                        summary = resourceSummaries[resource.id] ?: ResourcePracticeSummary(0, null, 0),
-                        currentSessionSeconds = time.resourceSeconds[resource.id] ?: 0,
-                    )
-                }
-                item {
-                    TextButton(onClick = { showResource = !showResource }) {
-                        Text(if (showResource) "Hide resource · practice from memory" else "Show resource")
-                    }
-                }
-                if (showResource) item(key = resource.id) {
-                    ResourcePreview(resource, fullScreenPracticeControls = timerControls)
-                }
-                else item { Text("Time is still recorded for ${resource.title}.", color = MaterialTheme.colorScheme.onSurfaceVariant) }
-            }
-            if (selectedResource == null && selectedResourceId != null) item {
-                Text("Previously selected resource unavailable. Time will remain unassigned until you choose a resource.", color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
+            Text("Practice focus", style = MaterialTheme.typography.titleMedium)
+            SkillPicker(skill) { syncTime(); skill = it }
         }
     }
 }
@@ -602,7 +571,6 @@ private fun FreePracticeScreen(
 private fun RoutinePracticeScreen(
     routine: PracticeRoutine,
     resources: Map<String, SessionResource>,
-    resourceSummaries: Map<String, ResourcePracticeSummary>,
     resume: ActivePracticeSnapshot?,
     padding: PaddingValues,
     initiallyPaused: Boolean = false,
@@ -634,56 +602,66 @@ private fun RoutinePracticeScreen(
         )
     }
     var showFinishDialog by rememberSaveable { mutableStateOf(false) }
-    val block = routine.blocks[blockIndex]
+    val displayedBlockIndex = blockIndex
+    val block = routine.blocks[displayedBlockIndex]
     fun snapshot() = ActivePracticeSnapshot(
         "routine", routine.id, routine.name, null, blockIndex, secondsLeft, time.skillSeconds,
         practiceId, time.resourceSeconds, time.resourceLastPracticedAt,
     )
-    val latestSnapshot by rememberUpdatedState(snapshot())
-    val persistOnDispose = remember { mutableStateOf(true) }
-
-    DisposableEffect(Unit) {
-        onDispose {
-            if (persistOnDispose.value && latestSnapshot.elapsedBySkillSeconds.values.sum() > 0) {
-                onPersist(latestSnapshot)
+    val clock = remember(practiceId) { PracticeClock(SystemClock::elapsedRealtime).apply { if (running) start() } }
+    fun syncTime(pause: Boolean = false) {
+        var due = clock.takeSeconds(pause)
+        while (due > 0 && !finished) {
+            val current = routine.blocks[blockIndex]
+            val consumed = minOf(due, secondsLeft.coerceAtLeast(0))
+            if (consumed > 0) {
+                time = time.addSeconds(current.skill ?: "general", current.resourceId?.takeIf(resources::containsKey), seconds = consumed)
+                secondsLeft -= consumed
+                due -= consumed
             }
-        }
-    }
-    LaunchedEffect(running, blockIndex, finished) {
-        while (running && !finished) {
-            delay(1_000)
-            if (!running || finished) break
-            val skill = routine.blocks[blockIndex].skill ?: "general"
-            time = time.tick(skill, routine.blocks[blockIndex].resourceId?.takeIf { resources.containsKey(it) })
-            if (secondsLeft <= 1) {
+            if (secondsLeft <= 0) {
                 if (blockIndex == routine.blocks.lastIndex) {
-                    secondsLeft = 0
-                    running = false
                     finished = true
+                    running = false
+                    clock.takeSeconds(pause = true)
                 } else {
-                    blockIndex += 1
+                    blockIndex++
                     secondsLeft = routine.blocks[blockIndex].minutes * 60
                 }
-            } else {
-                secondsLeft -= 1
             }
         }
     }
-    LaunchedEffect(time.skillSeconds, blockIndex, secondsLeft) {
-        val elapsed = time.skillSeconds.values.sum()
-        if (elapsed > 0 && elapsed % 15 == 0) onPersist(snapshot())
+    val persistOnDispose = remember { mutableStateOf(true) }
+    val checkpoint by rememberUpdatedState {
+        syncTime(pause = true)
+        if (time.totalSeconds > 0) onPersist(snapshot())
+    }
+    DisposableEffect(Unit) {
+        onDispose { if (persistOnDispose.value) checkpoint() }
+    }
+    val refreshClock by rememberUpdatedState { syncTime() }
+    LaunchedEffect(running) {
+        while (running) {
+            delay(1_000)
+            refreshClock()
+        }
+    }
+    LaunchedEffect(time.totalSeconds / 15) {
+        if (time.totalSeconds >= 15 && persistOnDispose.value) onPersist(snapshot())
     }
     LaunchedEffect(blockIndex) {
         if (time.totalSeconds > 0 && persistOnDispose.value) onPersist(snapshot())
     }
 
     fun leavePending() {
+        syncTime(pause = true)
         running = false
         persistOnDispose.value = false
         if (time.skillSeconds.isNotEmpty()) onPersist(snapshot()) else onClear()
         onBack()
     }
     fun finishPractice(completed: Boolean) {
+        syncTime(pause = true)
         running = false
         persistOnDispose.value = false
         val totalSeconds = time.skillSeconds.values.sum()
@@ -705,6 +683,7 @@ private fun RoutinePracticeScreen(
     }
 
     PausePracticeOnBackground {
+        syncTime(pause = true)
         running = false
         if (persistOnDispose.value && time.totalSeconds > 0) onPersist(snapshot())
     }
@@ -732,8 +711,14 @@ private fun RoutinePracticeScreen(
             },
             running = running,
             primaryLabel = if (finished) "Save practice" else if (running) "Pause" else "Continue",
-            onToggle = { running = !running; onPersist(snapshot()) },
+            onToggle = {
+                val wasRunning = running
+                if (wasRunning) syncTime(pause = true) else clock.start()
+                running = !wasRunning
+                onPersist(snapshot())
+            },
             onFinish = {
+                syncTime(pause = true)
                 if (finished) finishPractice(true) else {
                     running = false
                     onPersist(snapshot())
@@ -743,14 +728,18 @@ private fun RoutinePracticeScreen(
             finishEnabled = time.skillSeconds.values.sum() > 0,
             finished = finished,
             onPrevious = {
-                if (blockIndex > 0) {
+                syncTime()
+                if (!finished && blockIndex == displayedBlockIndex && blockIndex > 0) {
                     blockIndex -= 1
                     secondsLeft = routine.blocks[blockIndex].minutes * 60
                 }
             },
             previousEnabled = blockIndex > 0,
-            onNext = {
+            onNext = next@{
+                syncTime()
+                if (finished || blockIndex != displayedBlockIndex) return@next
                 if (blockIndex == routine.blocks.lastIndex) {
+                    clock.takeSeconds(pause = true)
                     running = false
                     secondsLeft = 0
                     finished = true
@@ -773,53 +762,74 @@ private fun RoutinePracticeScreen(
             timerControls()
         },
     ) { contentModifier ->
-        // Reset scroll and resource-local UI when the practice block changes.
         key(blockIndex) {
-            LazyColumn(
-                modifier = contentModifier,
-                contentPadding = PaddingValues(20.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                item {
-                    Text(block.name, style = MaterialTheme.typography.titleLarge,
-                        modifier = Modifier.semantics { heading() })
-                }
-                val resource = block.resourceId?.let(resources::get)
+            val resource = block.resourceId?.let(resources::get)
+            var section by rememberSaveable {
+                mutableStateOf(if (resource == null) PracticeSection.Session else PracticeSection.Score)
+            }
+            PracticeSections(contentModifier, resource, section, { section = it }, timerControls) {
+                Text(block.name, style = MaterialTheme.typography.titleLarge,
+                    modifier = Modifier.semantics { heading() })
+                block.notes?.takeIf { it.isNotBlank() }?.let { Text(it) }
                 if (resource == null) {
-                    item {
-                        PracticeFocusPanel(
-                            time = formatDuration(secondsLeft),
-                            label = "Time remaining",
-                            status = if (finished) "Complete" else if (running) "Practicing" else "Paused",
-                            progress = if (block.minutes > 0) 1f - secondsLeft.toFloat() / (block.minutes * 60) else null,
-                        )
-                    }
+                    PracticeFocusPanel(
+                        time = formatDuration(secondsLeft),
+                        label = "Time remaining",
+                        status = if (finished) "Complete" else if (running) "Practicing" else "Paused",
+                        progress = if (block.minutes > 0) 1f - secondsLeft.toFloat() / (block.minutes * 60) else null,
+                    )
+                    if (block.resourceId != null) Text("Linked resource unavailable.",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                } else {
+                    Text(resource.title, style = MaterialTheme.typography.titleMedium)
                 }
-                if (resource != null) {
-                    item {
-                        ResourcePracticeTargetPanel(
-                            resource = resource,
-                            summary = resourceSummaries[resource.id] ?: ResourcePracticeSummary(0, null, 0),
-                            currentSessionSeconds = time.resourceSeconds[resource.id] ?: 0,
-                        )
-                    }
-                    item { ResourcePreview(resource, fullScreenPracticeControls = timerControls) }
-                } else if (block.resourceId != null) {
-                    item {
-                        Text("Linked resource unavailable. You can continue with the block instructions.",
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                } else if (block.notes.isNullOrBlank()) {
-                    item {
-                        Text("Practice this block at your own pace.",
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
+            }
+        }
+    }
+}
+
+private enum class PracticeSection { Session, Score, Listen }
+
+@Composable
+private fun PracticeSections(
+    modifier: Modifier,
+    resource: SessionResource?,
+    selected: PracticeSection,
+    onSelect: (PracticeSection) -> Unit,
+    timerControls: @Composable () -> Unit,
+    sessionContent: @Composable () -> Unit,
+) {
+    val canListen = resource?.type.equals("TAB", ignoreCase = true)
+    val current = when {
+        resource == null -> PracticeSection.Session
+        selected == PracticeSection.Listen && !canListen -> PracticeSection.Score
+        else -> selected
+    }
+    Column(modifier) {
+        SectionTabs {
+            PracticeSection.entries.forEach { section ->
+                val enabled = when (section) {
+                    PracticeSection.Session -> true
+                    PracticeSection.Score -> resource != null
+                    PracticeSection.Listen -> canListen
                 }
-                block.notes?.takeIf(String::isNotBlank)?.let { notes ->
-                    item {
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text("Instructions", style = MaterialTheme.typography.titleMedium)
-                            Text(notes, style = MaterialTheme.typography.bodyMedium)
+                val label = if (section == PracticeSection.Score && resource != null && !canListen) "Read" else section.name
+                SectionTab(label, selected = current == section, enabled = enabled) { onSelect(section) }
+            }
+        }
+        key(resource?.id) {
+            val views = rememberSaveableStateHolder()
+            views.SaveableStateProvider(current.name) {
+                LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    if (current == PracticeSection.Session) {
+                        item { Column(verticalArrangement = Arrangement.spacedBy(12.dp)) { sessionContent() } }
+                        if (canListen && resource != null) item { TabDocumentDetails(resource.content) }
+                    } else if (resource != null) {
+                        item { Text(resource.title, style = MaterialTheme.typography.titleMedium) }
+                        item {
+                            ResourcePreview(resource, fullScreenPracticeControls = timerControls,
+                                displayMode = if (current == PracticeSection.Listen) "listen" else "read")
                         }
                     }
                 }
@@ -843,8 +853,6 @@ private val practiceSkills = listOf(
     "patrones" to "Patterns", "velocidad" to "Speed", "tecnica" to "Technique",
     "repertorio" to "Repertoire",
 )
-
-private fun practiceSkillLabel(skill: String): String = practiceSkills.firstOrNull { it.first == skill }?.second ?: skill
 
 private fun formatDuration(seconds: Int): String {
     val normalized = seconds.coerceAtLeast(0)

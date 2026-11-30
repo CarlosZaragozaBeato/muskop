@@ -10,9 +10,13 @@ React/Capacitor app in `muskop_front/` is a historical reference.
 ## What works today
 
 - Create, reopen, import and export a local `*.muskop.json` session.
-- Library search and filters, tablature reading, chord diagrams and theory notes.
-- Active/Hidden/Completed resource views and High/Normal/Low priority. Library
+- Library blocks, compact search/filter row, tablature reading and chord diagrams.
+- Active/Paused/Completed resource views and High/Normal/Low priority. Library
   and free/routine resource pickers default to active resources, ordered by priority.
+- One organizational block per newly saved or imported resource. Existing
+  sessions with several tags remain readable and Library uses the first one.
+- Move a resource to an existing or new block from its contextual menu without
+  opening the tablature editor; an empty value removes the assignment.
 - Settings resource management with counts, search, type/status filters, quick
   status changes and safe deletion to session trash with routine-link warnings.
 - Import multiple TAB/THEORY resources from selected JSON files, a pasted array
@@ -29,52 +33,33 @@ React/Capacitor app in `muskop_front/` is a historical reference.
   rests, connected hammer-on/pull-off/slide and dedicated bend, vibrato, palm
   mute and harmonic marks.
 - Offline TAB guitar preview with plucked-string synthesis, section/measure
-  selection, BPM-aware chords, rests and play/pause/stop controls.
+  selection, BPM-aware chords, rests, play/pause/stop controls and optional
+  visual follow mode for the active measure.
 - Routine editor, preparation screen, timed blocks, free practice, pause/resume
   and an independent metronome. Practice controls use a compact icon row and
   routine preparation does not start the timer.
 - Import one `muskopRoutine: 1` JSON file or pasted draft, resolve existing
   resources by id or unique title, and review it in the normal editor before saving.
 - Progress with practice time, recent activity, streak, goals and skill breakdown.
-- A versioned 0–100 musical profile with manual assessments, confidence and
-  history. Practice evidence is shown separately and never raises the score.
+- Historical musical profile data is preserved on export. Learning status and mastery are reviewed per resource.
 - A saved-practice summary for free, completed and partial routine practice:
   exact time, day totals, practiced resources and optional mastery assessment.
-- Imported musical concepts and difficulty. Resource **Connections** show
-  preparation, applications and theory through shared musical identities.
-- Manual personal learning status per resource, editable from its detail and
-  visible in Library and connection cards.
+- Resource options open with learning status, organization and recorded practice.
 - Optional manual mastery percentage (0–100%) in the same assessment dialog,
   independent of learning status, difficulty and recorded time.
 - Recorded time and last practice per resource in guided/free practice, including
   resource selection while playing from memory and resumable attribution.
-- Optional total practice target per resource, shown against recorded time in
-  Library and live during free or routine practice without changing mastery.
 - Open Free practice directly from a resource with that resource selected. The
   timer remains stopped until Start or Continue is pressed.
 - Keep the current timer and practice controls available while a tablature is
   open full screen in free or routine practice. Score zoom ranges from 50% to 200%.
-- Study path toward the opened resource: explanations, preparation, application
-  and explicit gaps in the library, derived from its applied musical concepts.
-- Prepare an editable routine draft from Study path by explicitly selecting
-  explanations and exercises; nothing is saved until the normal editor confirms it.
-- Study blocks in Library for ordered level, song or custom plans, with editable
-  stages, resource references, explicit progress and unavailable-item warnings.
-- Start a study-block item in Free practice and return to the same highlighted
-  stage after saving, using the existing timer and resource attribution.
-- Offline guitar tuner from Home, TAB resources and active practice, with six
-  saved presets, resource-derived tuning, chromatic note, frequency, cents, tuning direction and
+- Offline guitar tuner from Home and active practice, with six
+  saved presets, chromatic note, frequency, cents, tuning direction and
   microphone-permission recovery.
 - Light and dark themes; English interface, user content kept in its own language.
 
 A resource that **trains** `transition:a-minor_to_c-major` can prepare another
-that **uses** it. Organizational tags are separate from those musical concepts.
-Connections explain their shared concepts and sections; they do not measure
-mastery. Existing resources without musical metadata remain usable.
-
-The owner has installed the app and confirmed that connections work with new
-resources containing musical metadata. This is favorable manual feedback on
-that flow, not complete device coverage.
+that **uses** it. The single organizational block tag is separate from those musical concepts.
 
 ## Your session is your data
 
@@ -108,9 +93,7 @@ Individual routines use `muskopRoutine: 1`, routine packages use
 `muskopRoutines: 1`, and resource and exercise packages
 version 1 support TAB/THEORY through Import resources. Resource time is
 recorded explicitly from this version; older logs stay
-unattributed. Study path provides a direct visual sequence and an editable
-routine draft from selected material. Manual
-learning status is independent of difficulty and practice time.
+unattributed. Manual learning status is independent of difficulty and practice time.
 
 ## Documentation
 
@@ -126,7 +109,7 @@ learning status is independent of difficulty and practice time.
 | [RESOURCE_ORGANIZATION.md](RESOURCE_ORGANIZATION.md) | Hide/complete resources, recover them and prioritize selection |
 | [RESOURCE_PRACTICE.md](RESOURCE_PRACTICE.md) | Resource time, last practice, checkpoints and idempotent recording |
 | [PRACTICE_REVIEW.md](PRACTICE_REVIEW.md) | End-of-practice summary, day totals, save retry and manual assessment |
-| [RESOURCE_STUDY_PATH.md](RESOURCE_STUDY_PATH.md) | Direct study sequence toward a target resource and missing preparation |
+| [RESOURCE_STUDY_PATH.md](RESOURCE_STUDY_PATH.md) | Historical study-path contract and preparation rules for content agents |
 | [STUDY_BLOCKS.md](STUDY_BLOCKS.md) | Persistent ordered study-plan contract, states and ownership rules |
 | [MUSICAL_PROFILE.md](MUSICAL_PROFILE.md) | Manual 0–100 area assessments, history and separate practice evidence |
 | [TUNER.md](TUNER.md) | Offline microphone tuner, lifecycle, privacy, algorithm and validation limits |

@@ -13,7 +13,10 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.foundation.clickable
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material3.Icon
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
@@ -37,7 +40,7 @@ import com.muskop.session.organizationStatus
 import com.muskop.session.resourcePriority
 
 internal fun ResourceStatus.organizationLabel(): String = when (this) {
-    ResourceStatus.ACTIVE -> "Active"; ResourceStatus.HIDDEN -> "Hidden"; ResourceStatus.COMPLETED -> "Completed"
+    ResourceStatus.ACTIVE -> "Active"; ResourceStatus.HIDDEN -> "Paused"; ResourceStatus.COMPLETED -> "Completed"
 }
 internal fun ResourcePriority.priorityLabel(): String = when (this) {
     ResourcePriority.HIGH -> "High priority"; ResourcePriority.NORMAL -> "Normal priority"; ResourcePriority.LOW -> "Low priority"
@@ -52,28 +55,31 @@ internal fun ResourceViewPicker(view: ResourceView, onChange: (ResourceView) -> 
     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         items(ResourceView.entries, key = { it.name }) { option ->
             FilterChip(selected = view == option, onClick = { onChange(option) }, label = { Text(when (option) {
-                ResourceView.ACTIVE -> "Active"; ResourceView.HIDDEN -> "Hidden"; ResourceView.COMPLETED -> "Completed"; ResourceView.ALL -> "All resources"
+                ResourceView.ACTIVE -> "Active"; ResourceView.HIDDEN -> "Paused"; ResourceView.COMPLETED -> "Completed"; ResourceView.ALL -> "All resources"
             }) })
         }
     }
 }
 
 @Composable
-internal fun ResourceOrganizationControl(resource: SessionResource, onSave: (ResourceOrganizationUpdate) -> Unit) {
+internal fun ResourceOrganizationControl(
+    resource: SessionResource,
+    onSave: (ResourceOrganizationUpdate) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val currentStatus = resource.organizationStatus()
     val currentPriority = resource.resourcePriority()
     var open by rememberSaveable(resource.id) { mutableStateOf(false) }
     var status by rememberSaveable(resource.id) { mutableStateOf<ResourceStatus?>(null) }
     var priority by rememberSaveable(resource.id) { mutableStateOf<ResourcePriority?>(null) }
-    TextButton(onClick = { status = currentStatus; priority = currentPriority; open = true },
-        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface)) {
-        Text("Organize · ${currentStatus?.organizationLabel() ?: "Status unavailable"} · ${currentPriority?.priorityLabel() ?: "Priority unavailable"}")
-    }
+    ResourceOptionRow("Organize resource",
+        "${currentStatus?.organizationLabel() ?: "Status unavailable"} · ${currentPriority?.priorityLabel() ?: "Priority unavailable"}",
+        modifier, onClick = { status = currentStatus; priority = currentPriority; open = true })
     if (open) AlertDialog(
         onDismissRequest = { open = false }, title = { Text("Organize resource") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Hidden and completed resources stay in your session. Only active resources appear by default when choosing what to practice.")
+                Text("Paused and completed resources stay in your session. Only active resources appear by default when choosing what to practice.")
                 Text("Visibility", style = MaterialTheme.typography.titleSmall)
                 Column(Modifier.selectableGroup()) {
                     ResourceStatus.entries.forEach { option ->
@@ -103,5 +109,17 @@ private fun OrganizationChoice(label: String, selected: Boolean, onSelect: () ->
         .padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         RadioButton(selected, onClick = null)
         Text(label, Modifier.weight(1f))
+    }
+}
+
+@Composable
+internal fun ResourceOptionRow(title: String, value: String, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) {
+    Row(modifier.fillMaxWidth().clickable(enabled = enabled, role = Role.Button, onClick = onClick).padding(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleSmall)
+            Text(value, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
     }
 }

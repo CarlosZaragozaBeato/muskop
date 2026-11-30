@@ -8,7 +8,7 @@ free or routine practice.
 ## MVP behavior
 
 - Play, pause, replay and stop.
-- Select a complete section or one measure.
+- In Listen, select a complete section, a single measure, or playback from a measure to the end of its section.
 - Section BPM overrides document `baseBpm`; missing tempo uses 80 BPM.
 - Whole, half, quarter, eighth and sixteenth durations determine note length.
 - Empty events remain silent and keep their place in the timeline.

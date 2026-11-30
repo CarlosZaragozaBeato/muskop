@@ -1,6 +1,8 @@
 package com.muskop.android.practice
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -15,7 +17,7 @@ import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material.icons.rounded.GraphicEq
-import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -83,38 +85,45 @@ internal fun PracticeControls(
     previousEnabled: Boolean = false,
     nextDescription: String = "Next block",
 ) {
-    Row(
-        Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        Text(
-            "$timer · $status",
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.weight(1f),
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-        )
-        if (onPrevious != null && !finished) {
-            IconButton(onClick = onPrevious, enabled = previousEnabled) {
-                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Previous block")
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val actionCount = 1 + (if (finished) 0 else 1) +
+            (if (onPrevious != null && !finished) 1 else 0) + (if (onNext != null && !finished) 1 else 0)
+        val split = maxWidth < (52 * actionCount).dp + 128.dp * LocalDensity.current.fontScale
+        Column(Modifier.fillMaxWidth()) {
+            if (split) PracticeClock(timer, status)
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.End)) {
+                if (!split) PracticeClock(timer, status, Modifier.weight(1f))
+                if (onPrevious != null && !finished) {
+                    IconButton(onClick = onPrevious, enabled = previousEnabled) {
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Previous block")
+                    }
+                }
+                FilledIconButton(onClick = if (finished) onFinish else onToggle) {
+                    Icon(
+                        if (finished) Icons.Rounded.Check else if (running) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                        contentDescription = primaryLabel,
+                    )
+                }
+                if (onNext != null && !finished) {
+                    IconButton(onClick = onNext) {
+                        Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = nextDescription)
+                    }
+                }
+                if (!finished) {
+                    IconButton(onClick = onFinish, enabled = finishEnabled) {
+                        Icon(Icons.Rounded.Stop, contentDescription = "Finish practice")
+                    }
+                }
             }
         }
-        FilledTonalIconButton(onClick = if (finished) onFinish else onToggle) {
-            Icon(
-                if (finished) Icons.Rounded.Check else if (running) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                contentDescription = primaryLabel,
-            )
-        }
-        if (onNext != null && !finished) {
-            IconButton(onClick = onNext) {
-                Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = nextDescription)
-            }
-        }
-        if (!finished) {
-            IconButton(onClick = onFinish, enabled = finishEnabled) {
-                Icon(Icons.Rounded.Stop, contentDescription = "Finish practice")
-            }
-        }
+    }
+}
+
+@Composable
+private fun PracticeClock(timer: String, status: String, modifier: Modifier = Modifier) {
+    Column(modifier.semantics(mergeDescendants = true) {}) {
+        Text(timer, style = MaterialTheme.typography.titleLarge.copy(fontFeatureSettings = "tnum"))
+        Text(status, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

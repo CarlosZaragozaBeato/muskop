@@ -13,7 +13,12 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.FilterChip
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -36,6 +41,8 @@ internal data class PracticeTrends(
     val activeDaysThisMonth: Int,
     val monthWeeks: List<TrendPoint>,
     val yearMonths: List<TrendPoint>,
+    val recentDays: List<TrendPoint>,
+    val recentMinutes: Int,
 ) {
     companion object {
         fun from(entries: List<PracticeLogEntry>, now: Calendar = Calendar.getInstance()): PracticeTrends {
@@ -68,6 +75,13 @@ internal data class PracticeTrends(
                     minutes(current.filter { it.date.startsWith(prefix) }),
                 )
             }
+            val dailySeconds = current.groupBy(PracticeLogEntry::date)
+                .mapValues { (_, dayEntries) -> dayEntries.sumOf(PracticeLogEntry::seconds) }
+            val recentDays = (13 downTo 0).map { offset ->
+                val date = (now.clone() as Calendar).apply { add(Calendar.DAY_OF_YEAR, -offset) }
+                TrendPoint(SimpleDateFormat("d", Locale.US).format(date.time), (dailySeconds[key(date)] ?: 0) / 60)
+            }
+            val recentStart = (now.clone() as Calendar).apply { add(Calendar.DAY_OF_YEAR, -13) }
             return PracticeTrends(
                 monthMinutes = minutes(thisMonth),
                 priorMonthMinutes = minutes(current.filter { it.date.startsWith(previousMonth) }),
@@ -76,6 +90,8 @@ internal data class PracticeTrends(
                 activeDaysThisMonth = thisMonth.filter { it.seconds > 0 }.map { it.date }.distinct().size,
                 monthWeeks = weeks,
                 yearMonths = months,
+                recentDays = recentDays,
+                recentMinutes = minutes(current.filter { it.date >= key(recentStart) }),
             )
         }
 
@@ -85,8 +101,23 @@ internal data class PracticeTrends(
 
 @Composable
 internal fun PracticeTrendsSection(trends: PracticeTrends) {
+    var period by rememberSaveable { mutableStateOf("month") }
     Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
-        TrendCard(
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf("days" to "14 days", "month" to "Month", "year" to "Year").forEach { (value, label) ->
+                FilterChip(selected = period == value, onClick = { period = value }, label = { Text(label) })
+            }
+        }
+        when (period) {
+        "days" -> TrendCard(
+            title = "Last 14 days",
+            total = trends.recentMinutes,
+            comparison = "Daily practice",
+            detail = null,
+            axis = "Days · minutes practiced",
+            points = trends.recentDays,
+        )
+        "month" -> TrendCard(
             title = "This month",
             total = trends.monthMinutes,
             comparison = "Last month (full): ${timeLabel(trends.priorMonthMinutes)}",
@@ -94,7 +125,7 @@ internal fun PracticeTrendsSection(trends: PracticeTrends) {
             axis = "Week of month · minutes practiced",
             points = trends.monthWeeks,
         )
-        TrendCard(
+        else -> TrendCard(
             title = "This year",
             total = trends.yearMinutes,
             comparison = "Last year (full): ${timeLabel(trends.priorYearMinutes)}",
@@ -102,6 +133,7 @@ internal fun PracticeTrendsSection(trends: PracticeTrends) {
             axis = "Month · minutes practiced",
             points = trends.yearMonths,
         )
+        }
     }
 }
 

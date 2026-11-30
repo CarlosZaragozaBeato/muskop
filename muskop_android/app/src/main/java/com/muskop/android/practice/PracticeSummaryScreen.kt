@@ -1,27 +1,34 @@
 package com.muskop.android.practice
 
+import com.muskop.android.ui.SectionTab
+import com.muskop.android.ui.SectionTabs
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -47,6 +54,7 @@ internal fun PracticeSummaryScreen(
     var attempt by rememberSaveable(input.id) { mutableStateOf(0) }
     var saveError by remember { mutableStateOf<String?>(null) }
     var savingResource by remember { mutableStateOf<String?>(null) }
+    var assessedResourceId by remember { mutableStateOf<String?>(null) }
     var assessmentMessage by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(input.id, attempt) {
@@ -62,98 +70,109 @@ internal fun PracticeSummaryScreen(
         if (review != null && savingResource == null) onDone()
         else if (review == null && saveError != null) onReturnToPractice()
     }
-    LazyColumn(
-        Modifier.fillMaxSize().padding(padding),
-        contentPadding = PaddingValues(20.dp),
-        verticalArrangement = Arrangement.spacedBy(20.dp),
-    ) {
-        item {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Practice summary", style = MaterialTheme.typography.headlineMedium,
-                    modifier = Modifier.semantics { heading() })
-                Text(input.routineName ?: if (input.routineId == "free") "Free practice" else "Routine practice",
-                    style = MaterialTheme.typography.titleLarge)
+    var showResources by rememberSaveable(input.id) { mutableStateOf(false) }
+    val overviewScroll = rememberLazyListState()
+    val resourcesScroll = rememberLazyListState()
+    Column(Modifier.fillMaxSize().padding(padding)) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("Practice summary", style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.weight(1f).semantics { heading() })
+            if (review != null) TextButton(onClick = onDone, enabled = savingResource == null) { Text("Done") }
+        }
+        if (review != null && review.resources.isNotEmpty()) {
+            SectionTabs {
+                SectionTab("Overview", selected = !showResources) { showResources = false }
+                SectionTab("Resources · ${review.resources.size}", selected = showResources) { showResources = true }
             }
         }
-        if (review == null) {
-            item {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    if (saveError == null) {
-                        CircularProgressIndicator()
-                        Text("Saving your practice…")
-                    } else {
-                        Text("Practice has not been saved.", style = MaterialTheme.typography.titleMedium)
-                        Text(saveError.orEmpty(), color = MaterialTheme.colorScheme.error)
-                        Text("Your review is kept here. Retry to save it once.")
-                        Button(onClick = { saveError = null; attempt += 1 }) { Text("Retry save") }
-                        androidx.compose.material3.TextButton(onClick = onReturnToPractice) { Text("Return to practice") }
+        LazyColumn(
+            Modifier.fillMaxWidth().weight(1f),
+            state = if (showResources) resourcesScroll else overviewScroll,
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            if (review == null) {
+                item {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        if (saveError == null) {
+                            CircularProgressIndicator()
+                            Text("Saving your practice…")
+                        } else {
+                            Text("Practice has not been saved.", style = MaterialTheme.typography.titleMedium)
+                            Text(saveError.orEmpty(), color = MaterialTheme.colorScheme.error)
+                            Text("Your review is kept here. Retry to save it once.")
+                            Button(onClick = { saveError = null; attempt += 1 }) { Text("Retry save") }
+                            TextButton(onClick = onReturnToPractice) { Text("Return to practice") }
+                        }
                     }
                 }
-            }
-        } else {
-            item {
-                SummaryCard {
-                    Text("Practice saved", style = MaterialTheme.typography.titleMedium)
-                    Text(summaryDuration(review.entry.seconds.toLong()), style = MaterialTheme.typography.displaySmall)
-                    Text(when {
-                        review.entry.routineId == "free" -> "Free practice finished"
-                        review.entry.completed -> "Routine completed"
-                        else -> "Partial routine saved"
-                    })
-                    Text("${review.resources.size} resources practiced")
-                    if (review.unassignedSeconds > 0) Text("${summaryDuration(review.unassignedSeconds)} without a linked resource",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+            } else if (!showResources || review.resources.isEmpty()) {
+                item {
+                    SummaryCard {
+                        Text(when {
+                            review.entry.routineId == "free" -> "Free practice saved"
+                            review.entry.completed -> "Routine completed"
+                            else -> "Partial routine saved"
+                        }, style = MaterialTheme.typography.labelLarge)
+                        if (review.entry.routineId != "free") input.routineName?.let {
+                            Text(it, style = MaterialTheme.typography.titleMedium)
+                        }
+                        Text(summaryDuration(review.entry.seconds.toLong()), style = MaterialTheme.typography.displaySmall)
+                        if (review.resources.isEmpty()) {
+                            Text("Practiced without a linked resource", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        } else {
+                            Text(countLabel(review.resources.size, "resource") + " practiced")
+                            if (review.unassignedSeconds > 0) Text(
+                                "${summaryDuration(review.unassignedSeconds)} without a linked resource",
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
                 }
-            }
-            item {
-                SummaryCard {
-                    Text("Day overview · ${review.day.date}", style = MaterialTheme.typography.titleLarge,
-                        modifier = Modifier.semantics { heading() })
-                    Text(summaryDuration(review.day.seconds), style = MaterialTheme.typography.headlineMedium)
-                    Text("${review.day.practiceCount} practices saved · ${review.day.resourceCount} resources practiced")
-                    Text("${review.day.completedRoutineCount} routines completed")
-                    Text("Includes this practice. Time is grouped by the day each practice was saved.",
-                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                item {
+                    SummaryCard {
+                        Text("Day total · ${review.day.date}", style = MaterialTheme.typography.titleMedium,
+                            modifier = Modifier.semantics { heading() })
+                        Text(summaryDuration(review.day.seconds), style = MaterialTheme.typography.headlineMedium)
+                        LinearProgressIndicator(
+                            progress = { (review.entry.seconds.toFloat() / review.day.seconds.coerceAtLeast(1)).coerceIn(0f, 1f) },
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        val previous = (review.day.seconds - review.entry.seconds).coerceAtLeast(0)
+                        Text(if (previous > 0) "${summaryDuration(previous)} earlier · ${summaryDuration(review.entry.seconds.toLong())} this practice"
+                            else "First saved practice of the day", style = MaterialTheme.typography.bodySmall)
+                        Text(listOf(countLabel(review.day.practiceCount, "practice"), countLabel(review.day.resourceCount, "resource"),
+                            countLabel(review.day.completedRoutineCount, "completed routine")).joinToString(" · "),
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                 }
-            }
-            item {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Practiced resources", style = MaterialTheme.typography.titleLarge,
-                        modifier = Modifier.semantics { heading() })
-                    Text("Review your current learning status and mastery. Practice time does not change either automatically.",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    assessmentMessage?.let { Text(it) }
-                    if (review.resources.isEmpty()) Text("No resource was linked while the timer was running. Your full practice time is saved.")
-                }
-            }
-            items(review.resources, key = { it.id }) { practiced ->
-                SummaryCard {
-                    val resource = practiced.resource
-                    Text(resource?.title ?: "Resource unavailable", style = MaterialTheme.typography.titleLarge)
-                    Text("This practice · ${summaryDuration(practiced.seconds.toLong())}")
-                    Text("All saved practice · ${summaryDuration(practiced.history.totalSeconds)} · ${practiced.history.practiceCount} practices",
-                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    if (resource != null) {
-                        resource.organizationLabel()?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-                        ResourceLearningControl(resource, onSave = { update ->
-                            savingResource = resource.id
-                            assessmentMessage = null
-                            onSaveLearning(resource.id, update) { result ->
-                                savingResource = null
-                                assessmentMessage = result.fold(
-                                    onSuccess = { "Assessment saved · ${resource.title}" },
-                                    onFailure = { "Assessment not saved · ${resource.title}: ${it.message ?: "Please try again."}" },
-                                )
-                            }
-                        }, modifier = Modifier.fillMaxWidth(), enabled = savingResource == null)
-                        if (savingResource == resource.id) Text("Saving assessment…")
-                    } else Text("Its recorded time is kept. An assessment needs a resource with a unique id in Library.",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
-            item {
-                Button(onClick = onDone, enabled = savingResource == null, modifier = Modifier.fillMaxWidth()) {
-                    Text("Done")
+            } else {
+                items(review.resources, key = { it.id }) { practiced ->
+                    SummaryCard {
+                        val resource = practiced.resource
+                        Text(resource?.title ?: "Resource unavailable", style = MaterialTheme.typography.titleLarge)
+                        Text("This practice · ${summaryDuration(practiced.seconds.toLong())}")
+                        Text("All saved practice · ${summaryDuration(practiced.history.totalSeconds)} · ${countLabel(practiced.history.practiceCount, "practice")}",
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        if (resource != null) {
+                            resource.organizationLabel()?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+                            ResourceLearningControl(resource, onSave = { update ->
+                                assessedResourceId = resource.id
+                                savingResource = resource.id
+                                assessmentMessage = null
+                                onSaveLearning(resource.id, update) { result ->
+                                    savingResource = null
+                                    assessmentMessage = result.fold(
+                                        onSuccess = { "Assessment saved · ${resource.title}" },
+                                        onFailure = { "Assessment not saved · ${resource.title}: ${it.message ?: "Please try again."}" },
+                                    )
+                                }
+                            }, modifier = Modifier.fillMaxWidth(), enabled = savingResource == null)
+                            if (savingResource == resource.id) Text("Saving assessment…")
+                            if (assessedResourceId == resource.id) assessmentMessage?.let { Text(it) }
+                        } else Text("Its recorded time is kept. An assessment needs a resource with a unique id in Library.",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                 }
             }
         }
@@ -173,3 +192,5 @@ private fun summaryDuration(seconds: Long): String {
     val remaining = seconds % 60
     return if (hours > 0) "${hours}h ${minutes}m ${remaining}s" else "${minutes}m ${remaining}s"
 }
+
+private fun countLabel(count: Int, singular: String): String = "$count $singular" + if (count == 1) "" else "s"

@@ -24,9 +24,7 @@ data class PracticeReview(
 
 /** A projection of saved history and current assessments; never predicts learning from time. */
 fun SessionDocument.practiceReview(practiceId: String): PracticeReview? {
-    val entries = practiceEntries().withIndex().distinctBy { (index, entry) ->
-        (entry.id != null) to (entry.id ?: index.toString())
-    }.map { it.value }
+    val entries = practiceEntries()
     val entry = entries.firstOrNull { it.id == practiceId } ?: return null
     // Ambiguous or removed identities keep their history, but cannot offer an assessment editor.
     val library = resources().groupBy { it.id }.mapValues { it.value.singleOrNull() }

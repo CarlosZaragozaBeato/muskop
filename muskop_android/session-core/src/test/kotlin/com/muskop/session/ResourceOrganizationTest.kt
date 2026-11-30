@@ -11,9 +11,28 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
 class ResourceOrganizationTest {
+    @Test fun `daily survives moving a legacy daily resource to a block`() {
+        val original = SessionFactory.create("Test").saveResource(
+            ResourceEditorInput("one", "One", "THEORY", null, listOf("Daily"), theoryContent("Notes")),
+        )
+        val resource = original.resources().single()
+        val moved = original.saveResource(ResourceEditorInput(resource.id, resource.title, resource.type, null, listOf("Fingerstyle"), resource.content))
+        assertEquals(true, moved.resources().single().isDaily())
+        assertEquals(listOf("Fingerstyle"), moved.resources().single().tags)
+        val removed = moved.updateResourceOrganization("one", ResourceOrganizationUpdate(daily = false))
+        assertEquals(false, SessionImporter.fromJson(removed.toJson()).resources().single().isDaily())
+    }
     private fun session(): SessionDocument = listOf("a", "b", "c", "d").fold(SessionFactory.create("Test")) { doc, id ->
         doc.saveResource(ResourceEditorInput(id, id.uppercase(), "THEORY", null, listOf("keep"), theoryContent("Notes")))
     }.withRootValue("custom", JsonPrimitive("keep"))
+
+    @Test fun `saving a resource keeps a single block tag`() {
+        val saved = SessionFactory.create("Test").saveResource(
+            ResourceEditorInput("one", "One", "THEORY", null, listOf("Daily", "Extra"), theoryContent("Notes")),
+        )
+
+        assertEquals(listOf("Daily"), saved.resources().single().tags)
+    }
 
     @Test fun `legacy resources are active with normal priority and retain their order`() {
         val session = session()

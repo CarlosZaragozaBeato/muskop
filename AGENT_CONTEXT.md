@@ -41,6 +41,8 @@ y añade con ids nuevos sin reemplazar la sesión. No se pega el paquete en el
 editor individual. Contrato y ejemplo: [RESOURCE_IMPORT.md](RESOURCE_IMPORT.md).
 La guía autosuficiente CONTENT_AGENT_CONTEXT.md incluye un paquete completo.
 
+Para un bloque generado utiliza `blockContext` con nombre y descripción en el paquete. En una TAB individual añade `blockContext` en la raíz del documento y su nombre en `tags[0]`. Al revisar la sesión, el recurso archivado conserva ese contexto y el estado que tenía al eliminarlo.
+
 ## Estructura del documento
 
 ```json
@@ -74,9 +76,7 @@ Si referencias secciones, asígnales ids explícitos y únicos.
 
 Ejemplo: un ejercicio declara `transition:a-minor_to_c-major` como `trains`;
 una canción declara el mismo id como `uses`. No basta con compartir categoría.
-Estos datos se importan y conservan; Library muestra las conexiones en la vista
-**Connections** del recurso. Los `tags` opcionales de texto libre se importan como
-etiquetas de organización de Library, independientes de los conceptos.
+Estos datos se conservan para interpretar la sesión. Usa un solo tag organizativo por recurso, con el nombre de su bloque. El usuario busca por título o bloque, lee en Score y escucha en Listen (sección, compás o desde un compás). Usa `notes: []` para silencios con duración. Daily se guarda como `organization.daily` en el recurso, fuera de la TAB. El dominio es una autoevaluación.
 
 El estado personal de aprendizaje vive en `resources[].learning`, fuera de la
 tablatura y de `musical`; ver [RESOURCE_LEARNING.md](RESOURCE_LEARNING.md).

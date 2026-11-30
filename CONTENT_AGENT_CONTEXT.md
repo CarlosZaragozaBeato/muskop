@@ -1,12 +1,14 @@
 # Muskop — Contexto para el agente de práctica y contenido
 
-Versión de esta guía: 11. Fecha: 2026-11-24.
+Versión 13 · 30 de noviembre de 2026.
 
 **Cómo usarla:** entrega este archivo completo a tu agente junto con la última
 sesión exportada `*.muskop.json`. Añade tu objetivo, tiempo disponible y cómo
 te han ido los últimos ejercicios. Esta guía es autosuficiente: no requiere
 acceso al repositorio ni a otros documentos para producir contenido básico
 compatible. No es un formato JSON que se importe en Muskop.
+
+Puedes entregar al agente la [plantilla JSON de un bloque con tablatura y teoría](muskop_android/session-core/src/test/resources/fixtures/resource-bundle-v1.json). Sustituye el nombre, el objetivo del bloque y los ejercicios antes de importarla. Library muestra el destino en la vista previa.
 
 ## 1. Tu función como agente
 
@@ -26,6 +28,26 @@ conexión automática del agente con la app ni sincronización de la sesión.
 Habla en el idioma que prefiera el usuario. La interfaz está en inglés, pero
 los títulos, instrucciones y etiquetas del contenido pueden estar en español.
 Nunca traduzcas ni renombres el contenido existente sin una petición para ello.
+
+### Cómo se usa hoy el material
+
+El recorrido habitual es **Library → recurso → Free practice → Practice summary**. Genera primero material que se pueda practicar por sí solo. Propón rutinas cuando se pidan. Con pantalla estrecha o texto ampliado, Add resource e Import resources están en el menú ⋮ junto al filtro. Para encontrar un recurso nuevo, el usuario busca su título o selecciona su bloque o estado. Usa títulos distinguibles y, si procede, un único bloque en `tags`, por ejemplo `["Fingerstyle nivel 2"]`. Reutiliza el nombre del bloque existente. En lotes, Android toma el primer tag normalizado y da preferencia a los tags del objeto recurso sobre los del contenido.
+
+El recurso abre en **Score**. En **Listen** una TAB se puede escuchar por sección, por compás o desde un compás hasta el final de la sección. Escribe compases, silencios, afinación y BPM explícitos para que también sirvan al oído. Un silencio se representa con un evento de duración definida y `notes: []`. La preescucha sintetizada es una referencia de ritmo y altura. Las técnicas y la digitación siguen siendo indicaciones para quien toca. THEORY se lee como texto.
+
+**Options & info** reúne aprendizaje, organización, tiempo registrado, bloque y Daily. La marca `organization.daily` es independiente del bloque; en datos antiguos, a falta de valor explícito, un primer tag Daily puede activar esa marca. Respeta las preferencias guardadas. La interfaz usa **Paused** para el valor JSON `hidden`. Los conceptos compartidos, planes históricos y etiquetas organizativas tienen funciones distintas.
+
+Durante la práctica, **Session** permite elegir material y tocar de memoria manteniendo la atribución al recurso. **Score/Read** y **Listen** cambian lo que se muestra. Tras guardar, **Overview** informa de la práctica y del total del día; **Resources** permite revisar el tiempo y valorar los recursos que recibieron segundos. Prepara material para este flujo con instrucciones cortas, una intención por sección y criterios observables de ejecución.
+
+### Cómo generar y revisar un bloque completo
+
+El usuario practica los recursos de un bloque y marca **Completed** al considerar que los domina. Después los elimina individualmente o desde Settings. Para un bloque nuevo, entrega un paquete con `blockContext.name` (nombre exacto para Library) y `blockContext.description` (concepto trabajado y qué debería poder tocar al terminar). Define el contexto una sola vez en la raíz de `muskopResources: 1` o `muskopExercisePack: 1`. Omite los tags individuales o usa ese mismo bloque. Para varios bloques distintos, entrega archivos separados. En un archivo TAB individual puedes incluir el mismo objeto en la raíz del documento TAB y su nombre en el primer tag. Para un objeto recurso individual, el texto va en `content.blockContext` y el bloque en `tags[0]`.
+
+**Al recibir una exportación posterior**, lee tanto `resources[]` como `trash[]` con `kind: "resource"`. En la papelera, el documento original está en `trash[].resource`. Usa su `id` para enlazar `practiceLog[].resourceSeconds` y evitar repetir un recurso al resumir. El campo `content.blockContext` conserva la intención del bloque original aunque después se cambie la etiqueta. Lee las valoraciones de `learning` cuando existan.
+
+- Agrupa los recursos por nombre y objetivo del bloque de origen, incluidos los archivados. Si un nombre se reutilizó para trabajar objetivos distintos, conserva la distinción al explicar lo practicado. Si todos los recursos conocidos tienen `organization.status: "completed"`, describe el concepto como **dominado según la valoración del usuario**. Cita el objetivo del bloque y las piezas o ejercicios que respaldan esa lectura.
+- Si quedan recursos activos, pausados o eliminados sin marcar Completed, informa del avance parcial. La eliminación sola y el número de minutos no acreditan dominio. Excluye de la biblioteca disponible los recursos archivados cuando propongas qué abrir en la aplicación.
+- En bloques antiguos sin descripción, usa el primer tag para agrupar y los metadatos musicales o notas como evidencia. Si el objetivo original no está documentado, indícalo. No inventes un objetivo, un porcentaje, un BPM alcanzado ni una fecha de finalización.
 
 ## 2. Entradas y diagnóstico inicial
 
@@ -72,7 +94,7 @@ no la reduzcas ni la reconstruyas como v2.
 | `routines` | Planes actuales con bloques, minutos previstos, BPM, habilidad y recurso por id |
 | `practiceLog` | Actividad guardada por fecha/rutina, duración y reparto por habilidad; los registros nuevos pueden atribuir segundos y última práctica por recurso |
 | `activePractice` | Práctica pendiente, bloque, selección y segundos por habilidad/recurso; no es actividad ya finalizada |
-| `musicalProfile` | Valoraciones técnicas manuales 0–100 por área, confianza e historial; no es un cálculo de tiempo o dificultad |
+| `musicalProfile` | Campo histórico conservado, sin pantalla actual en Progreso. Valoraciones manuales 0–100 por área, confianza e historial; no es un cálculo de tiempo o dificultad |
 | `goals`, `skillGoals` | Objetivos de tiempo generales o por habilidad; no certifican progreso técnico |
 | `experience`, `bonusXp`, logros y otros campos | Datos heredados o de otras funciones que se deben conservar |
 | `settings` y claves desconocidas | Configuración y datos ajenos a la tarea; conservar íntegros |
@@ -91,7 +113,7 @@ no la reduzcas ni la reconstruyas como v2.
 - Los registros nuevos pueden incluir `id`, `resourceSeconds` (id de recurso →
   segundos) y `resourceLastPracticedAt` (id → instante ISO UTC del último tick).
   Úsalos como atribución explícita; su suma es parte del total, no tiempo extra.
-  Deduplica entradas con el mismo `id`. Si faltan esos campos, el recurso no
+  Cuenta la primera entrada válida por `id` en orden de archivo. Conserva cada entrada sin ID por separado. Suma los segundos antes de convertir el total a minutos. Si faltan esos campos, el recurso no
   tiene atribución conocida: no reconstruyas el tiempo desde la rutina actual
   ni lo repartas entre todos sus recursos. La última fecha usa el máximo
   instante válido del recurso, no la hora de exportación/guardado.
@@ -145,7 +167,7 @@ No presentes una invención como transcripción fiel de una canción existente.
 `resources[].organization` puede tener `status` (active/hidden/completed),
 `priority` (high/normal/low) y `updatedAt`. Si faltan, la app trata el recurso
 como Active y Normal. Library y los selectores de práctica/rutina abren en Active;
-se puede recuperar el material con Hidden, Completed o All resources. La prioridad
+se puede recuperar el material con Paused, Completed o All resources. La prioridad
 ordena las listas de elección, no el orden de los bloques existentes.
 
 Al planificar, prioriza material activo de prioridad alta dentro del objetivo
@@ -164,8 +186,8 @@ conservarse sin convertirlos por tu cuenta.
 | Un ejercicio/recurso individual | Un JSON de tablatura v2, sin envoltorio de sesión; Library → Add resource → Import generated tablature → Save |
 | Varios recursos | Un paquete muskopResources v1 TAB/THEORY, un array o varios archivos; Library → Import resources → revisar → Import |
 | Un pack de ejercicios | Un `muskopExercisePack: 1`; Library → Import resources → revisar → Import |
-| Una propuesta de rutina | Un `muskopRoutine: 1`; Routines → Import routine → revisar en el editor → Save routine |
-| Varias rutinas | Un paquete `muskopRoutines: 1`; Routines → Import routine → revisar → Import routines |
+| Una propuesta de rutina | Un `muskopRoutine: 1`; Practice → Your routines → Import routine → revisar en el editor → Save routine |
+| Varias rutinas | Un paquete `muskopRoutines: 1`; Practice → Your routines → Import routine → revisar → Import routines |
 | Una sesión actualizada con recursos/rutinas | Copia íntegra de la sesión recibida con las adiciones solicitadas, en un archivo nuevo `*.muskop.json`; se importa desde Settings |
 | Una explicación teórica | Texto para el editor de teoría, un recurso THEORY en Import resources o dentro de una sesión completa |
 
@@ -174,7 +196,7 @@ devuelta debe partir de la exportación más reciente y conservar su informació
 Si el usuario ha practicado después de exportar, debe usar una exportación nueva
 para evitar perder esos registros al importar una copia anterior.
 
-La UI Android importa rutinas individuales `muskopRoutine: 1` desde Routines y
+La UI Android importa rutinas individuales `muskopRoutine: 1` desde Your routines en Practice y
 las abre en el editor antes de guardar. Para varias rutinas admite un paquete
 `muskopRoutines: 1`, revisado y guardado de forma atómica. También admite paquetes
 `muskopResources: 1` y `muskopExercisePack: 1` de TAB/THEORY desde
@@ -239,8 +261,7 @@ de este paquete, porque no se conservarán. Los ids de sección y conceptos sí 
 conservan, permitiendo las conexiones. Los títulos repetidos generan copias con
 aviso. Nuevos lotes deben omitir learning/organization salvo petición expresa:
 si se incluyen a nivel de recurso, se conservan y pueden quedar fuera de Active.
-Campos adicionales de recurso/contenido se preservan; los del contenedor del
-paquete no se incorporan. No requiere copiar el historial ni importar la sesión.
+Campos adicionales de recurso/contenido se preservan; el importador copia `blockContext` del paquete a cada contenido. Los demás campos adicionales del contenedor no se incorporan. No requiere copiar el historial ni importar la sesión.
 
 Un pack de ejercicios usa `muskopExercisePack: 1` y un array `exercises`. Cada
 elemento requiere `title` y `content`; `type` es TAB por defecto o THEORY.
@@ -255,11 +276,14 @@ Ejemplo completo de un ejercicio PIMA y su explicación, importables juntos:
 ```json
 {
   "muskopResources": 1,
+  "blockContext": {
+    "name": "PIMA sobre Am",
+    "description": "Mantener el pulso al alternar pulgar, índice, medio y anular sobre La menor durante cuatro compases."
+  },
   "resources": [
     {
       "title": "PIMA warm-up on Am",
       "type": "TAB",
-      "tags": ["warmup"],
       "content": {
         "version": 2,
         "title": "PIMA warm-up on Am",
@@ -289,7 +313,6 @@ Ejemplo completo de un ejercicio PIMA y su explicación, importables juntos:
     {
       "title": "What PIMA means",
       "type": "THEORY",
-      "tags": ["theory"],
       "content": {
         "kind": "theory",
         "body": "PIMA names the right-hand fingers: p = thumb, i = index, m = middle, a = ring. The letter next to a note tells you which finger plucks its string.",
@@ -339,7 +362,7 @@ Un recurso tiene `id`, `title`, `type`, `category` opcional, `tags` opcional y
 contenido son diagramas de acordes. Para teoría usa `type: "THEORY"` y
 `content: {"kind":"theory","body":"Texto"}`; puede incluir `musical`.
 No asumas que Android tiene un editor completo para todos los tipos heredados.
-`learning.practiceTargetMinutes` es una meta opcional positiva elegida por el
+`learning.practiceTargetMinutes` es una meta histórica, retirada de la interfaz, que pudo definir el
 usuario. Consérvala, pero no la interpretes como dominio ni la cambies salvo
 petición explícita. El progreso real se deriva de `practiceLog.resourceSeconds`.
 
@@ -351,7 +374,7 @@ para tempo libre. Habilidades admitidas por la UI:
 `general`, `arpegios`, `cambios-acordes`, `patrones`, `velocidad`, `tecnica`,
 `repertorio`. Mantén estas claves aunque el contenido esté en otro idioma.
 
-### Study blocks
+### Study blocks (contrato histórico, fuera de la navegación actual)
 
 `studyBlocks` contiene planes ordenados de tipo `levels`, `song` o `custom`.
 Cada bloque tiene id estable, title, description opcional, status
@@ -472,14 +495,7 @@ de dedos no equivale a una escala. No añadas `alternating-bass` si el ejercicio
 solo pulsa siempre el mismo bajo. Posiciones/inversiones específicas requieren
 conceptos específicos cuando esa ejecución sea lo que se relaciona.
 
-**Cómo aparecen las conexiones en Library:**
-
-- Una pieza que `uses` un concepto muestra como preparación recursos que lo `trains`.
-- Un ejercicio que `trains` muestra como aplicaciones recursos que lo `uses`.
-- Un recurso que usa/entrena muestra explicaciones que lo `explains`; la teoría
-  también muestra los recursos que aplican/entrenan el concepto que explica.
-- `uses`/`uses` y compartir tags no crean preparación. Las etiquetas libres
-  como `warmup` solo organizan y filtran la biblioteca.
+**Cómo interpretar relaciones al preparar contenido.** Para trabajar una pieza que `uses` un concepto, busca ejercicios que lo `trains` y teoría que lo `explains`. Reutiliza exactamente el ID cuando el concepto sea el mismo. Si recomiendas una secuencia, explícala en las notas o al entregar el material. Connections y Study path pertenecen a una interfaz anterior.
 
 El estado personal se guarda fuera de `content`, en `resources[].learning`.
 `status` puede ser `not-started`, `learning`, `playable`, `maintaining` o `null`.
@@ -503,16 +519,7 @@ sus campos adicionales al actualizar la sesión; no asignes estados a recursos
 nuevos salvo valoración expresa del usuario. Si encuentras un estado desconocido,
 consérvalo y no lo traduzcas a otro por tu cuenta.
 
-En Library, **Study path** organiza un recorrido directo hacia el recurso
-actual: explicaciones de sus conceptos `uses`, ejercicios que los `trains` y
-aplicación final en el objetivo. Los conceptos sin ejercicios aparecen como
-preparación que falta en la biblioteca. No hay un formato de ruta nuevo que
-generar. El usuario puede seleccionar material y abrir un borrador en el editor
-de rutinas, pero nada se guarda automáticamente. Si te piden
-completar la preparación, reutiliza exactamente los ids de los conceptos usados
-por el objetivo y genera solo los ejercicios que falten o aporten una alternativa
-útil. No inventes relaciones `uses` para forzar un recorrido. Los estados manuales
-y tiempos registrados no completan pasos automáticamente.
+Si faltan preparaciones para el objetivo solicitado, genera solo las que tengan una aplicación concreta. Mantén los bloques de estudio históricos al devolver una sesión completa.
 
 Compartir un concepto no demuestra preparación completa ni transfiere tiempo
 practicado entre recursos. Declara solo conexiones musicalmente justificadas.

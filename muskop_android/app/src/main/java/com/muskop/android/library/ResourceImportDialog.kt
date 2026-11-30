@@ -69,8 +69,9 @@ internal fun ResourceImportDialog(
     val previews = remember(batch) { batch?.resources.orEmpty() }
     val warnings = remember(batch) { batch?.warnings.orEmpty() }
     val titles = remember(existingResources) { existingResources.map { it.title.lowercase(Locale.ROOT) }.toSet() }
-    val duplicates = previews.count { it.title.lowercase(Locale.ROOT) in titles }
-    val inactive = previews.count { it.organizationStatus() != ResourceStatus.ACTIVE }
+    val duplicates = remember(previews, titles) { previews.count { it.title.lowercase(Locale.ROOT) in titles } }
+    val inactive = remember(previews) { previews.count { it.organizationStatus() != ResourceStatus.ACTIVE } }
+    val commonBlock = remember(previews) { previews.map { it.tags.firstOrNull() }.distinct().singleOrNull() }
 
     fun prepare(load: suspend () -> ResourceImportBatch) {
         batch = null; error = null; loading = true
@@ -136,7 +137,7 @@ internal fun ResourceImportDialog(
                     if (batch != null) item {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text("${previews.size} resources ready to import", style = MaterialTheme.typography.titleMedium)
-                            Text("Existing resources and practice history are kept.")
+                            commonBlock?.let { Text("Block · $it") }
                             if (duplicates > 0) Text("$duplicates titles already exist. They will be added as separate resources.")
                             if (inactive > 0) Text("$inactive resources are outside Active. Use All resources after importing to find them.")
                             warnings.forEach { warning -> Text(warning, color = MaterialTheme.colorScheme.error) }
@@ -145,7 +146,9 @@ internal fun ResourceImportDialog(
                     items(previews, key = { it.id }) { resource ->
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(resource.title, style = MaterialTheme.typography.titleMedium)
-                            Text(resource.type, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            val block = resource.tags.firstOrNull()
+                            val subtitle = if (commonBlock == null) "${resource.type} · ${block ?: "Unassigned"}" else resource.type
+                            Text(subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             resource.organizationLabel()?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
                         }
                     }

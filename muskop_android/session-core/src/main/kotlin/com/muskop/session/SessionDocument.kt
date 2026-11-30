@@ -1,5 +1,7 @@
 package com.muskop.session
 
+import java.io.OutputStream
+import kotlinx.serialization.json.encodeToStream
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
@@ -38,6 +40,12 @@ class SessionDocument internal constructor(
     )
 
     fun toJson(): String = exportJson.encodeToString(JsonObject.serializer(), root)
+
+    @OptIn(ExperimentalSerializationApi::class)
+    fun writeJson(output: OutputStream, prettyPrint: Boolean = true) {
+        val format = if (prettyPrint) exportJson else Json
+        format.encodeToStream(JsonObject.serializer(), root, output)
+    }
 
     internal fun toJsonObject(): JsonObject = root
 }

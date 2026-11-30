@@ -48,7 +48,28 @@ class SessionMigrationTest {
 
         SessionFileStore.writeAtomically(destination.toFile(), session)
 
-        assertEquals(session.toJsonObject(), SessionFileStore.read(destination.toFile()).toJsonObject())
+        val reopened = SessionFileStore.read(destination.toFile())
+        assertEquals(session.toJsonObject(), reopened.toJsonObject())
+        val backup = java.io.ByteArrayOutputStream()
+        reopened.writeJson(backup)
+        assertEquals(session.toJson(), backup.toString("UTF-8"))
+        assertTrue(destination.toFile().length() < backup.size())
+    }
+
+    @Test
+    fun `failed replacement leaves destination intact and cleans temporary file`() {
+        val parent = createTempDirectory("muskop-store").toFile()
+        try {
+            // An empty directory cannot be replaced by renaming a regular file on Android.
+            val destination = parent.resolve("active.json").apply { mkdir() }
+            assertFailsWith<java.io.IOException> {
+                SessionFileStore.writeAtomically(destination, SessionFactory.create("Test"))
+            }
+            assertTrue(destination.isDirectory)
+            assertEquals(listOf(destination), parent.listFiles()?.toList())
+        } finally {
+            parent.deleteRecursively()
+        }
     }
 
     @Test
@@ -243,6 +264,26 @@ class SessionMigrationTest {
 
         assertEquals(originalContent, updated.content)
         assertEquals(listOf("repaso"), updated.tags)
+    }
+
+    @Test
+    fun `bulk deletion archives only confirmed completed resources and preserves practice history`() {
+        val session = SessionImporter.fromJson(fixture("session-v1-current.json"))
+            .saveResource(ResourceEditorInput("two", "Two", "THEORY", null, emptyList(), theoryContent("Notes")))
+            .saveResource(ResourceEditorInput("keep", "Keep", "THEORY", null, emptyList(), theoryContent("Notes")))
+            .updateResourceOrganization("resource-1", ResourceOrganizationUpdate(status = ResourceStatus.COMPLETED))
+            .updateResourceOrganization("two", ResourceOrganizationUpdate(status = ResourceStatus.COMPLETED))
+        assertFailsWith<IllegalArgumentException> { session.deleteCompletedResources(setOf("two")) }
+        val updated = session.deleteCompletedResources(setOf("two", "resource-1"))
+        assertEquals(listOf("keep"), updated.resources().map { it.id })
+        val before = session.toJsonObject()
+        val after = updated.toJsonObject()
+        val trash = after.getValue("trash").jsonArray
+        assertEquals(before.getValue("trash").jsonArray, trash.dropLast(2))
+        assertEquals(before.getValue("resources").jsonArray.take(2), trash.takeLast(2).map { it.jsonObject["resource"] })
+        assertEquals(before["practiceLog"], after["practiceLog"])
+        assertEquals(null, updated.routines().single().blocks.single().resourceId)
+        assertEquals(updated, updated.deleteCompletedResources(emptySet()))
     }
 
     @Test

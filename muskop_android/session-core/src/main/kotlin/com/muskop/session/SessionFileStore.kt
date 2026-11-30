@@ -5,7 +5,7 @@ import java.io.FileOutputStream
 
 object SessionFileStore {
     fun read(file: File): SessionDocument = SessionImporter.fromJson(
-        file.readBytes().toString(Charsets.UTF_8),
+        file.readText(Charsets.UTF_8),
     )
 
     fun writeAtomically(file: File, session: SessionDocument) {
@@ -18,11 +18,11 @@ object SessionFileStore {
 
         try {
             FileOutputStream(temporary).use { output ->
-                output.write(session.toJson().toByteArray(Charsets.UTF_8))
+                session.writeJson(output, prettyPrint = false)
                 output.fd.sync()
             }
             if (!temporary.renameTo(file)) {
-                temporary.copyTo(file, overwrite = true)
+                throw java.io.IOException("The active session could not be replaced")
             }
         } finally {
             temporary.delete()

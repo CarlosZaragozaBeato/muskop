@@ -1,6 +1,6 @@
 # Resource visibility, completion and priority
 
-Library → abrir recurso → **Organize**. Guardar cambia su clasificación personal
+Library → abrir recurso → **Options & info → Organize resource**. Guardar cambia su clasificación personal
 sin borrarlo ni modificar su contenido musical. Cancel no cambia la sesión.
 
 ## Estados y listas
@@ -8,11 +8,11 @@ sin borrarlo ni modificar su contenido musical. Cancel no cambia la sesión.
 | Estado | Uso |
 | --- | --- |
 | Active | Material que se quiere tener a mano para practicar |
-| Hidden | Apartado de las listas iniciales sin eliminarlo |
+| Paused (`hidden`) | Apartado de las listas iniciales sin eliminarlo |
 | Completed | Marcado como completado y apartado de las listas iniciales |
 
 Library y los selectores de recursos muestran **Active** por defecto. Los filtros
-Hidden, Completed y All resources permiten recuperar el material y devolverlo a
+Paused, Completed y All resources permiten recuperar el material y devolverlo a
 Active desde Organize. Library conserva el filtro al volver de un recurso; el
 selector de práctica/rutinas abre de nuevo en Active.
 
@@ -36,6 +36,12 @@ de Library y elección, no elimina recursos del grafo ni de la biblioteca guarda
 Completed no significa automáticamente 100 % de dominio y el porcentaje 100 %
 no completa/oculta un recurso. Estado de aprendizaje, dominio, tiempo y esta
 organización son datos personales independientes.
+
+El primer tag representa el bloque. **Include in Daily** cambia el booleano opcional `organization.daily`; un valor explícito prevalece sobre el primer tag Daily de sesiones antiguas.
+
+## Limpieza de completados
+
+En Settings → Manage resources, **Delete all completed** usa el estado de organización Completed de toda la biblioteca, incluso si hay un filtro de tipo o una búsqueda activa. Al confirmar se archivan los documentos completos en la papelera de la sesión y se quitan sus enlaces de los bloques de rutina. El historial de práctica se conserva. La acción se desactiva cuando el recuento es cero.
 
 ## Contrato
 

@@ -29,7 +29,13 @@ fun SessionDocument.saveResource(input: ResourceEditorInput): SessionDocument {
             this["title"] = JsonPrimitive(input.title.trim())
             this["type"] = JsonPrimitive(input.type.trim())
             this["category"] = input.category.trimOrNull().asJson()
-            this["tags"] = JsonArray(input.tags.map(String::trim).filter(String::isNotEmpty).distinct().map(::JsonPrimitive))
+            val oldTags = existing?.get("tags") as? JsonArray
+            val wasDaily = (oldTags?.firstOrNull() as? JsonPrimitive)?.content?.equals("Daily", ignoreCase = true) == true
+            val organization = existing?.get("organization") as? JsonObject
+            if (wasDaily && organization?.containsKey("daily") != true) {
+                this["organization"] = JsonObject(organization.orEmpty() + ("daily" to JsonPrimitive(true)))
+            }
+            this["tags"] = JsonArray(input.tags.map(String::trim).filter(String::isNotEmpty).distinct().take(1).map(::JsonPrimitive))
             this["content"] = input.content
         },
     )
@@ -42,16 +48,30 @@ fun SessionDocument.saveResource(input: ResourceEditorInput): SessionDocument {
 
 fun SessionDocument.deleteResource(resourceId: String): SessionDocument {
     require(resourceId.isNotBlank()) { "Resource id is required" }
+    return moveResourcesToTrash(setOf(resourceId))
+}
+
+fun SessionDocument.deleteCompletedResources(confirmedIds: Set<String>): SessionDocument {
+    val completedIds = resources().filter { it.organizationStatus() == ResourceStatus.COMPLETED }.map { it.id }.toSet()
+    require(completedIds == confirmedIds) { "Completed resources have changed. Review the count and try again." }
+    return if (completedIds.isEmpty()) this else moveResourcesToTrash(completedIds)
+}
+
+private fun SessionDocument.moveResourcesToTrash(ids: Set<String>): SessionDocument {
     val resources = root["resources"] as? JsonArray
         ?: throw SessionFormatException("The resources field must be a JSON array")
-    val original = resources.filterIsInstance<JsonObject>().firstOrNull { it.stringValue("id") == resourceId }
-        ?: throw IllegalArgumentException("Resource not found")
+    val (removed, kept) = resources.partition { (it as? JsonObject)?.stringValue("id") in ids }
+    require(removed.size == ids.size && removed.map { (it as JsonObject).stringValue("id") }.toSet() == ids) {
+        "A resource is missing or has an ambiguous ID."
+    }
     val trash = root["trash"] as? JsonArray ?: JsonArray(emptyList())
-    val archived = JsonObject(mapOf(
-        "id" to JsonPrimitive(UUID.randomUUID().toString()),
-        "kind" to JsonPrimitive("resource"),
-        "resource" to original,
-    ))
+    val archived = removed.map { original ->
+        JsonObject(mapOf(
+            "id" to JsonPrimitive(UUID.randomUUID().toString()),
+            "kind" to JsonPrimitive("resource"),
+            "resource" to original,
+        ))
+    }
     val routines = root["routines"] as? JsonArray
         ?: throw SessionFormatException("The routines field must be a JSON array")
     val updatedRoutines = JsonArray(routines.map routineLoop@{ item ->
@@ -59,13 +79,13 @@ fun SessionDocument.deleteResource(resourceId: String): SessionDocument {
         val blocks = routine["blocks"] as? JsonArray ?: return@routineLoop item
         val updatedBlocks = JsonArray(blocks.map blockLoop@{ entry ->
             val block = entry as? JsonObject ?: return@blockLoop entry
-            if (block.stringValue("resourceId") != resourceId) entry
+            if (block.stringValue("resourceId") !in ids) entry
             else JsonObject(block.toMutableMap().apply { this["resourceId"] = JsonNull })
         })
         JsonObject(routine.toMutableMap().apply { this["blocks"] = updatedBlocks })
     })
     return withRootValues(mapOf(
-        "resources" to JsonArray(resources.filterNot { (it as? JsonObject)?.stringValue("id") == resourceId }),
+        "resources" to JsonArray(kept),
         "trash" to JsonArray(trash + archived),
         "routines" to updatedRoutines,
     ))

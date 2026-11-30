@@ -24,6 +24,7 @@ fun SettingsScreen(
     onImportSession: () -> Unit,
     onExportSession: () -> Unit,
     onDeleteResource: (String) -> Unit,
+    onDeleteCompletedResources: (Set<String>, (Result<Unit>) -> Unit) -> Unit,
     onUpdateResourceOrganization: (String, ResourceOrganizationUpdate) -> Unit,
 ) {
     val inventory = remember(session) { session.inventory() }
@@ -38,6 +39,11 @@ fun SettingsScreen(
     var view by rememberSaveable { mutableStateOf(ResourceView.ALL) }
     var type by rememberSaveable { mutableStateOf<String?>(null) }
     var deleteCandidate by rememberSaveable { mutableStateOf<String?>(null) }
+    var confirmCompleted by rememberSaveable { mutableStateOf(false) }
+    var deletingCompleted by remember { mutableStateOf(false) }
+    var bulkMessage by remember { mutableStateOf<String?>(null) }
+    val completedCount = statusCounts.getValue(ResourceStatus.COMPLETED)
+    var managingResources by rememberSaveable { mutableStateOf(false) }
     val filtered = remember(resources, query, type, view) {
         val term = query.trim()
         resources.filter { resource ->
@@ -57,15 +63,14 @@ fun SettingsScreen(
         contentPadding = PaddingValues(20.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        item { Text("Settings", style = MaterialTheme.typography.headlineMedium) }
         item {
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Icon(Icons.Rounded.Person, null, tint = MaterialTheme.colorScheme.primary)
                         Column {
-                            Text(session.username, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                            Text("Muskop session v${session.version}", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(session.username, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                            Text("Session v${session.version}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -75,7 +80,20 @@ fun SettingsScreen(
                 }
             }
         }
-        item { Text("Resources", style = MaterialTheme.typography.titleLarge) }
+        item {
+            Card(onClick = { managingResources = !managingResources }, modifier = Modifier.fillMaxWidth()) {
+                Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Rounded.Folder, contentDescription = null)
+                    Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+                        Text("Manage resources", style = MaterialTheme.typography.titleMedium)
+                        Text("${resources.size} resources", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Icon(if (managingResources) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                        contentDescription = if (managingResources) "Hide resource management" else "Show resource management")
+                }
+            }
+        }
+        if (managingResources) {
         item {
             Text(
                 "${statusCounts[ResourceStatus.ACTIVE]} active · " +
@@ -83,6 +101,16 @@ fun SettingsScreen(
                     "${statusCounts[ResourceStatus.COMPLETED]} completed",
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+        }
+        item {
+            Column {
+                TextButton(onClick = { confirmCompleted = true; bulkMessage = null },
+                    enabled = completedCount > 0 && !deletingCompleted) {
+                    Icon(Icons.Rounded.DeleteOutline, contentDescription = null)
+                    Text("Delete all completed ($completedCount)", Modifier.padding(start = 8.dp))
+                }
+                bulkMessage?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+            }
         }
         item {
             OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), label = { Text("Search resources") }, singleLine = true)
@@ -116,6 +144,7 @@ fun SettingsScreen(
                 onDelete = { deleteCandidate = resource.id },
             )
         }
+        }
         item { Text("Session file", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 6.dp)) }
         item {
             FilledTonalButton(onExportSession, Modifier.fillMaxWidth()) {
@@ -129,6 +158,28 @@ fun SettingsScreen(
         }
     }
 
+    if (confirmCompleted) {
+        AlertDialog(
+            onDismissRequest = { confirmCompleted = false },
+            title = { Text("Delete all completed resources?") },
+            text = { Text("Move $completedCount completed resources from the entire library to session trash? Linked routine blocks will lose their resource links. Practice history stays saved.") },
+            confirmButton = {
+                TextButton(enabled = completedCount > 0 && !deletingCompleted, onClick = {
+                    val ids = resources.filter { it.organizationStatus() == ResourceStatus.COMPLETED }.map { it.id }.toSet()
+                    deletingCompleted = true
+                    confirmCompleted = false
+                    onDeleteCompletedResources(ids) { result ->
+                        deletingCompleted = false
+                        bulkMessage = result.fold(
+                            onSuccess = { "Moved $completedCount to session trash." },
+                            onFailure = { it.message ?: "Completed resources could not be deleted." },
+                        )
+                    }
+                }) { Text("Move to trash", color = MaterialTheme.colorScheme.error) }
+            },
+            dismissButton = { TextButton(onClick = { confirmCompleted = false }) { Text("Cancel") } },
+        )
+    }
     deleteCandidate?.let { resourceId ->
         val resource = resources.firstOrNull { it.id == resourceId }
         if (resource == null) deleteCandidate = null else AlertDialog(

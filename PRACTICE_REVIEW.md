@@ -11,10 +11,10 @@ no abre un resumen ni registra una práctica completada.
   recursos con tiempo registrado. Los bloques saltados no suman tiempo previsto.
 - Tiempo sin recurso vinculado, si lo hubo. Elegir un recurso sin tocar el
   temporizador no lo convierte en practicado.
-- Day overview: fecha de guardado, tiempo acumulado, número de prácticas,
+- **Overview → Day total**: fecha de guardado, tiempo acumulado, número de prácticas,
   recursos distintos y rutinas completadas del día. Incluye esta práctica una vez.
   No existe un objetivo diario; no se inventa una puntuación de cumplimiento.
-- Practiced resources: segundos de esta práctica, tiempo acumulado y número de
+- **Resources** (cuando hay tiempo atribuido): segundos de esta práctica, tiempo acumulado y número de
   prácticas guardadas; organización actual y control Learning status con el
   porcentaje de mastery. Incluye recursos ocultos/completados si se practicaron.
 - Un recurso ausente o con identidad ambigua mantiene su tiempo histórico, pero

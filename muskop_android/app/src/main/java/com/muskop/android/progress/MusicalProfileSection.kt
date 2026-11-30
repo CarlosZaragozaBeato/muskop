@@ -33,16 +33,18 @@ import com.muskop.session.musicalProfileAreas
 import com.muskop.session.practiceEntries
 import com.muskop.session.resources
 import kotlin.math.roundToInt
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Locale
 
 @Composable
 internal fun MusicalProfileSection(
     session: SessionDocument,
     onSaveAssessment: (MusicalAssessmentInput) -> Unit,
 ) {
-    val areas = remember(session) { buildAreaViews(session) }
-    val assessed = areas.filter { it.profile?.currentAssessment != null }
-    val manualAverage = assessed.mapNotNull { it.profile?.currentAssessment?.score }.average()
-        .takeUnless(Double::isNaN)?.roundToInt()
+    val today = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Calendar.getInstance().time)
+    val areas = remember(session, today) { buildAreaViews(session) }
+    val activeAreas = areas.filter { it.evidence.seconds > 0 }
     var editing by remember { mutableStateOf<AreaView?>(null) }
 
     editing?.let { area ->
@@ -60,22 +62,23 @@ internal fun MusicalProfileSection(
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             SectionTitle("Musical profile")
             Text(
-                "Self-assessment and practice evidence are kept separate.",
+                "Your practice activity is updated automatically from your history.",
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            if (manualAverage != null) {
+            if (activeAreas.isNotEmpty()) {
                 Text(
-                    "Self-assessed overview · $manualAverage / 100 across ${assessed.size} areas",
+                    "${activeAreas.size} areas practiced",
                     style = MaterialTheme.typography.titleMedium,
                 )
             } else {
                 Text(
-                    "Assess an area to create your first technical baseline.",
+                    "Practice a tagged resource or select a skill to build your profile.",
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
+            Text("Activity: up to 50 points for 10 active days and 50 for 300 minutes in the last 30 days. It does not measure mastery.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        areas.forEach { area ->
+        areas.sortedWith(compareByDescending<AreaView> { it.evidence.activityScore }.thenByDescending { it.evidence.seconds }).forEach { area ->
             MusicalAreaCard(area = area, onAssess = { editing = area })
         }
     }
@@ -97,20 +100,24 @@ private fun MusicalAreaCard(area: AreaView, onAssess: () -> Unit) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(area.label, style = MaterialTheme.typography.titleMedium)
                     Text(
-                        assessment?.let { "Self-assessed · ${it.score} / 100 · ${it.confidence.label}" }
-                            ?: "Not assessed",
+                        if (area.evidence.seconds > 0) "Activity ${area.evidence.activityScore} / 100 · ${area.evidence.recentDays} of last 30 days" else "No attributed practice yet",
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 TextButton(onClick = onAssess) { Text(if (assessment == null) "Assess" else "Update") }
             }
-            assessment?.let {
+            if (area.evidence.seconds > 0) {
                 LinearProgressIndicator(
-                    progress = { it.score / 100f },
+                    progress = { area.evidence.activityScore / 100f },
                     modifier = Modifier.fillMaxWidth(),
                     color = MaterialTheme.colorScheme.primary,
                     trackColor = MaterialTheme.colorScheme.outlineVariant,
                 )
+                Text("Last 30 days · ${area.evidence.recentSeconds / 60} min · ${area.evidence.recentDays} active days", style = MaterialTheme.typography.bodySmall)
+                Text("Current streak · ${area.evidence.currentStreak} days", style = MaterialTheme.typography.bodySmall)
+            }
+            assessment?.let {
+                Text("Optional self-assessment · ${it.score} / 100 · ${it.confidence.label}", style = MaterialTheme.typography.bodySmall)
                 val previous = area.profile?.assessments?.dropLast(1)?.lastOrNull()
                 if (previous != null) {
                     val delta = it.score - previous.score
@@ -212,13 +219,33 @@ private data class AreaEvidence(
     val practicedResources: Int,
     val averageDifficulty: Int?,
     val lastDate: String?,
+    val recentSeconds: Int,
+    val recentDays: Int,
+    val currentStreak: Int,
 ) {
+    // Equal weight to 10 active days and 300 minutes within the rolling window.
+    val activityScore: Int get() = practiceActivityScore(recentDays, recentSeconds)
     val description: String get() = if (seconds <= 0) {
         "No attributed practice evidence yet."
     } else {
         val time = if (seconds < 3600) "${seconds / 60} min" else "${seconds / 3600} h ${(seconds % 3600) / 60} min"
         "$time · $activeDays active days · $practicedResources resources${lastDate?.let { " · Last $it" }.orEmpty()}"
     }
+}
+
+internal fun practiceActivityScore(days: Int, seconds: Int): Int =
+    days.coerceIn(0, 10) * 5 + seconds.coerceIn(0, 18_000) * 50 / 18_000
+
+internal fun areaCurrentStreak(days: Set<String>, now: Calendar = Calendar.getInstance()): Int {
+    val date = now.clone() as Calendar
+    val formatter = SimpleDateFormat("yyyy-MM-dd", Locale.US)
+    if (formatter.format(date.time) !in days) date.add(Calendar.DAY_OF_YEAR, -1)
+    var streak = 0
+    while (formatter.format(date.time) in days) {
+        streak++
+        date.add(Calendar.DAY_OF_YEAR, -1)
+    }
+    return streak
 }
 
 private data class AreaView(
@@ -253,6 +280,13 @@ private fun buildAreaViews(session: SessionDocument): List<AreaView> {
     val days = definitions.associate { it.id to mutableSetOf<String>() }
     val practicedResources = definitions.associate { it.id to mutableSetOf<String>() }
     val lastDates = mutableMapOf<String, String>()
+    val recentSeconds = definitions.associate { it.id to 0 }.toMutableMap()
+    val recentDays = definitions.associate { it.id to mutableSetOf<String>() }
+    val formatter = SimpleDateFormat("yyyy-MM-dd", Locale.US)
+    val calendar = Calendar.getInstance()
+    val today = formatter.format(calendar.time)
+    calendar.add(Calendar.DAY_OF_YEAR, -29)
+    val recentStart = formatter.format(calendar.time)
 
     session.practiceEntries().forEach { entry ->
         val resourceSeconds = mutableMapOf<String, Int>()
@@ -269,6 +303,10 @@ private fun buildAreaViews(session: SessionDocument): List<AreaView> {
                 seconds[definition.id] = seconds.getValue(definition.id) + attributed
                 days.getValue(definition.id) += entry.date
                 if (entry.date > (lastDates[definition.id] ?: "")) lastDates[definition.id] = entry.date
+                if (entry.date in recentStart..today) {
+                    recentSeconds[definition.id] = recentSeconds.getValue(definition.id) + attributed
+                    recentDays.getValue(definition.id) += entry.date
+                }
             }
         }
     }
@@ -287,6 +325,9 @@ private fun buildAreaViews(session: SessionDocument): List<AreaView> {
                 practicedResources = practicedResources.getValue(definition.id).size,
                 averageDifficulty = relevantDifficulties.takeIf { it.isNotEmpty() }?.average()?.roundToInt(),
                 lastDate = lastDates[definition.id],
+                recentSeconds = recentSeconds.getValue(definition.id),
+                recentDays = recentDays.getValue(definition.id).size,
+                currentStreak = areaCurrentStreak(days.getValue(definition.id)),
             ),
         )
     }

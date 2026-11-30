@@ -20,6 +20,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.FilterChip
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -45,6 +46,7 @@ import com.muskop.session.practiceGoals
 import com.muskop.session.routines
 import com.muskop.session.skillGoals
 import com.muskop.session.totalWholeMinutes
+import com.muskop.session.resources
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
@@ -62,6 +64,16 @@ fun ProgressScreen(
         ProgressSnapshot.from(entries, routines, session.practiceGoals(), session.skillGoals())
     }
     val trends = remember(entries) { PracticeTrends.from(entries) }
+    val resources = remember(session) { session.resources().associateBy { it.id } }
+    var resourcePeriod by rememberSaveable { mutableStateOf("month") }
+    var showAllResources by rememberSaveable { mutableStateOf(false) }
+    val resourceTime = remember(entries, resourcePeriod) { ResourceTimeBreakdown.from(entries, resourcePeriod) }
+    var skillPeriod by rememberSaveable { mutableStateOf("month") }
+    var showAllSkills by rememberSaveable { mutableStateOf(false) }
+    val periodSkillMinutes = remember(entries, routines, skillPeriod) {
+        resolvedSkills(entriesInPeriod(entries, skillPeriod), routines)
+            .toList().sortedByDescending { it.second }
+    }
     val largeText = LocalDensity.current.fontScale >= 1.5f
 
     LazyColumn(
@@ -70,16 +82,11 @@ fun ProgressScreen(
         verticalArrangement = Arrangement.spacedBy(24.dp),
     ) {
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                SectionTitle("Progress", screenTitle = true)
-                Text("Your time and practice habits", color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
-        item {
             Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
                 modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     Metric("Total practice", practiceTime(snapshot.totalMinutes), prominent = true)
+                    androidx.compose.material3.HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     if (largeText) {
                         Metric("This week", practiceTime(snapshot.weekMinutes))
                         Metric("Current streak", "${snapshot.streak} days")
@@ -109,12 +116,54 @@ fun ProgressScreen(
         }
         item { PracticeTrendsSection(trends) }
         item { GoalsCard(snapshot.goals, snapshot.weekMinutes, snapshot.monthMinutes, snapshot.yearMinutes, onSavePracticeGoals) }
-        item { MusicalProfileSection(session, onSaveMusicalAssessment) }
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                SectionTitle("Practice by skill")
-                Text("Time logged across all your practice", style = MaterialTheme.typography.bodyMedium,
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                SectionTitle("Time by resource")
+                Text("Only explicitly recorded resource time is included.", style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
+                androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items(periodFilters) { (value, label) ->
+                        FilterChip(selected = resourcePeriod == value, onClick = { resourcePeriod = value; showAllResources = false }, label = { Text(label) })
+                    }
+                }
+                if (resourceTime.unattributedSeconds > 0) {
+                    Text("${resourceTime.unattributedSeconds / 60} min without resource attribution", style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
+        val rankedResources = resourceTime.secondsByResource.entries.filter { it.key in resources }
+            .sortedWith(compareByDescending<Map.Entry<String, Long>> { it.value }.thenBy { resources[it.key]?.title.orEmpty() })
+        val visibleResources = if (showAllResources) rankedResources else rankedResources.take(5)
+        if (rankedResources.isEmpty()) {
+            item { Text("No resource-attributed time in this period.", color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        } else {
+            val maximum = rankedResources.first().value.coerceAtLeast(1L)
+            items(visibleResources, key = { it.key }) { (id, seconds) ->
+                Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(resources[id]?.title ?: "Unavailable resource", style = MaterialTheme.typography.titleMedium)
+                        Text("${seconds / 3600} h ${(seconds % 3600) / 60} min", style = MaterialTheme.typography.bodyMedium)
+                        LinearProgressIndicator(progress = { (seconds.toDouble() / maximum).toFloat() }, modifier = Modifier.fillMaxWidth())
+                    }
+                }
+            }
+            if (rankedResources.size > 5) item {
+                TextButton(onClick = { showAllResources = !showAllResources }, modifier = Modifier.fillMaxWidth()) {
+                    Text(if (showAllResources) "Show top 5" else "View all ${rankedResources.size} resources")
+                }
+            }
+        }
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                SectionTitle("Practice by skill")
+                Text("Your most practiced skills in the selected period", style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items(periodFilters) { (value, label) ->
+                        FilterChip(selected = skillPeriod == value, onClick = { skillPeriod = value; showAllSkills = false }, label = { Text(label) })
+                    }
+                }
                 if (entries.any { it.skillMinutes.isEmpty() }) {
                     Text("Older entries without skill details use the current routine blocks.",
                         style = MaterialTheme.typography.bodySmall,
@@ -122,37 +171,26 @@ fun ProgressScreen(
                 }
             }
         }
-        snapshot.focusSkill?.let { (skill, minutes) ->
-            item {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    val hasGoalGap = (snapshot.skillGoals[skill] ?: 0) > minutes
-                    Text(if (hasGoalGap) "Largest gap to a skill goal" else "Least logged of your practiced skills",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text("${skillLabel(skill)} · ${practiceTime(minutes)}", style = MaterialTheme.typography.titleMedium)
-                }
-            }
-        }
-        if (snapshot.skillMinutes.isEmpty()) {
+        if (periodSkillMinutes.isEmpty()) {
             item { Text("No practice time by skill yet.", color = MaterialTheme.colorScheme.onSurfaceVariant) }
         }
-        items(snapshot.skillMinutes.toList(), key = { it.first }) { (skill, minutes) ->
+        val visibleSkills = if (showAllSkills) periodSkillMinutes else periodSkillMinutes.take(3)
+        val totalSkillMinutes = periodSkillMinutes.sumOf { it.second }.coerceAtLeast(1)
+        items(visibleSkills, key = { it.first }) { (skill, minutes) ->
             Card(modifier = Modifier.fillMaxWidth(),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(skillLabel(skill), style = MaterialTheme.typography.titleMedium)
                     Text(practiceTime(minutes), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    val target = snapshot.skillGoals[skill]?.takeIf { it > 0 }
-                    if (target != null) {
-                        Text("Goal: $minutes / $target min", style = MaterialTheme.typography.bodySmall)
-                    }
-                    val denominator = target ?: snapshot.skillMinutes.values.sum().coerceAtLeast(1)
-                    if (target == null) {
-                        Text("${(minutes.toFloat() / denominator * 100).toInt()}% of logged skill time",
-                            style = MaterialTheme.typography.bodySmall)
-                    }
-                    TimeProgress(minutes, denominator)
+                    Text("${(minutes.toFloat() / totalSkillMinutes * 100).toInt()}% of logged skill time",
+                        style = MaterialTheme.typography.bodySmall)
+                    TimeProgress(minutes, totalSkillMinutes)
                 }
+            }
+        }
+        if (periodSkillMinutes.size > 3) item {
+            TextButton(onClick = { showAllSkills = !showAllSkills }, modifier = Modifier.fillMaxWidth()) {
+                Text(if (showAllSkills) "Show top 3" else "View all ${periodSkillMinutes.size} skills")
             }
         }
     }
@@ -168,7 +206,7 @@ internal fun SectionTitle(text: String, screenTitle: Boolean = false) {
 private fun Metric(label: String, value: String, modifier: Modifier = Modifier, prominent: Boolean = false) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(value, style = if (prominent) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.titleLarge)
+        Text(value, style = if (prominent) MaterialTheme.typography.displaySmall else MaterialTheme.typography.titleLarge)
     }
 }
 
@@ -284,6 +322,29 @@ private fun dayLabel(date: String, pattern: String): String = runCatching {
     val parsed = SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(date) ?: return@runCatching date
     SimpleDateFormat(pattern, Locale.US).format(parsed)
 }.getOrDefault(date)
+
+private val periodFilters = listOf(
+    "day" to "Day",
+    "week" to "Week",
+    "month" to "Month",
+    "year" to "Year",
+)
+
+internal fun entriesInPeriod(
+    entries: List<PracticeLogEntry>,
+    period: String,
+    now: Calendar = Calendar.getInstance(),
+): List<PracticeLogEntry> {
+    val today = dateKey(now)
+    val start = when (period) {
+        "day" -> today
+        "week" -> weekStart(now)
+        "month" -> today.take(7) + "-01"
+        "year" -> today.take(4) + "-01-01"
+        else -> "0000-00-00"
+    }
+    return entries.filter { it.date in start..today }
+}
 
 private data class DayMinutes(val date: String, val minutes: Int)
 

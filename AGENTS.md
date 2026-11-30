@@ -1,5 +1,7 @@
 # Muskop — Contexto de ingeniería para agentes
 
+Para crear material compatible consultar la [guía de contenido v13](CONTENT_AGENT_CONTEXT.md). El bloque de Library usa el primer tag, Daily es independiente y el registro de tiempo se proyecta con una sola entrada válida por ID.
+
 Este documento es la referencia operativa para cualquier agente que modifique
 Muskop. Léelo completo antes de implementar una feature. `AGENT_CONTEXT.md`
 tiene otro propósito: documenta formatos JSON para agentes que generan
@@ -106,11 +108,7 @@ Responsabilidades:
   favorable del usuario. El detalle de alcance y validación está en
   `DESIGN_DIRECTION.md`; no equivale a una revisión exhaustiva de todos los flujos.
 - Settings con información de sesión e importar/exportar.
-- Recursos relacionados: `content.musical` v1, dificultad y Connections con
-  preparación, aplicaciones y explicaciones. El propietario comunica que ha
-  instalado la app y ha confirmado después que las conexiones funcionan
-  correctamente con nuevos recursos que incluyen estos metadatos. Es feedback
-  manual favorable del flujo, no una matriz completa de pruebas.
+- Se conservan los metadatos musicales importados aunque el detalle ya no ofrece conexiones.
 - Estado personal de aprendizaje manual por recurso: Not started, Learning,
   Playable y Maintaining, con Not assessed para ausencia de valoración.
   Contrato en `RESOURCE_LEARNING.md`; esta nueva entrega aún requiere prueba
@@ -139,11 +137,7 @@ entrada ni deducir aprendizaje. Los fallos permiten reintentar con el mismo id
 o volver a la práctica pausada con su checkpoint de UI. El resumen/valoración
 usa resultados de persistencia explícitos, sin presentar éxito antes de guardar.
 El tiempo se deriva de atribución explícita en `practiceLog`, sin reconstruir
-registros antiguos. Ver `RESOURCE_PRACTICE.md`. Las ayudas
-Study path muestra explicaciones, preparación, aplicación y conceptos sin
-ejercicios disponibles. Su borrador de rutina usa selección explícita y abre el
-editor normal; no guardar al abrirlo ni inventar bloques para conceptos ausentes.
-Ver `RESOURCE_STUDY_PATH.md`. Los registros pueden incluir
+registros antiguos. Ver `RESOURCE_PRACTICE.md`. El contrato histórico de Study path está en `RESOURCE_STUDY_PATH.md`. Los registros pueden incluir
 `seconds` además de `minutes`; priorizar segundos positivos para duración total
 y conservar la compatibilidad con registros antiguos.
 
@@ -163,8 +157,9 @@ Ver `RESOURCE_ORGANIZATION.md`. Pendiente prueba en dispositivo.
 - Idioma visible por defecto: **inglés**. No añadir nuevos textos de interfaz
   en español. Los nombres, descripciones y notas escritos por el usuario nunca
   se traducen automáticamente.
-- Colores de marca: blanco, negro y naranja `#F2A33C`. Se permiten grises
-  neutros únicamente para superficies, separación y contraste.
+- Paleta vigente: fondo claro `#F8F9FA`, texto `#0F172A`, acento `#D97706`;
+  fondo oscuro `#0B0F17`, superficies `#1E293B`, texto `#F8FAFC` y acento
+  `#F59E0B`. Ver la guía local `../paleta_de_colores_muskop.md`.
 - Mantener modo claro y oscuro coherentes.
 - Reutilizar los logos, splash e iconos existentes en `app/src/main/res/` y
   `files_images/`; no reemplazar la identidad visual por placeholders.
@@ -208,7 +203,9 @@ acordada, con decisiones implementadas y propuestas todavía pendientes.
   práctica activa y se restauran al salir. El metrónomo es independiente del
   temporizador y sus tempos se eligen desde un diálogo. Los controles son una
   fila compacta de iconos; mantener descripciones accesibles al modificarlos.
-- Sin recurso, `PracticeFocusPanel.kt` da protagonismo al tiempo y estado.
+- Práctica activa comparte las secciones Session, Score (Read para otros recursos) y Listen.
+  Session reúne la selección o las instrucciones del bloque y permite practicar de memoria.
+  El temporizador y el metrónomo viven fuera del contenido de las secciones.
   Free practice permite buscar y filtrar recursos por tipo desde
   `PracticeResourceChooser.kt`, cambiarlos o quitarlos. La selección también
   atribuye los ticks nuevos al recurso y
@@ -216,48 +213,49 @@ acordada, con decisiones implementadas y propuestas todavía pendientes.
 - Progreso: tiempo total, gráfica de siete días, objetivos y reparto por
   habilidad. El tiempo registrado no mide dominio musical. El usuario considera
   satisfactorio el resultado actual; futuras iteraciones parten de esta base.
-- El perfil musical vive en `musicalProfile` v1 y guarda valoraciones manuales
-  0–100 con confianza e historial por área. Progress deriva minutos, días,
-  recursos y dificultad una vez por sesión y los muestra como evidencia separada.
-  Nunca actualizar la puntuación por tiempo, dificultad, racha o Study blocks.
+- El perfil musical `musicalProfile` v1 y sus valoraciones históricas siguen
+  preservados en el documento, pero el propietario retiró su visualización de
+  Progress. No deducir dominio técnico a partir de minutos o rachas.
 - Settings incluye gestión de recursos con búsqueda, filtros de tipo/estado,
   cambio rápido Active/Hidden/Completed y borrado confirmado. Debe reutilizar
   `updateResourceOrganization` y `deleteResource`: el borrado mueve a papelera,
   desvincula bloques de rutina y conserva el historial de práctica.
-- Library conserva búsqueda, filtros y posición al volver de un recurso. El
-  acceso `Add resource` abre el editor existente para teoría/tablaturas/importación.
-- Library abre Study blocks como subsección, no como sexto destino global. Lista,
-  detalle y editor usan `studyBlocks()` una vez por sesión; etapas/items conservan
-  ids y estados propios. El selector referencia recursos existentes y una
-  referencia ausente debe seguir visible hasta sustitución o retirada explícita.
-  Un item disponible abre Free practice mediante el enrutado de `MuskopApp` y
-  vuelve a bloque/etapa al cerrar un resumen guardado. No crear otro cronómetro
-  ni completar items a partir del tiempo; abandonar práctica limpia el retorno.
-- Dentro del recurso: cabecera fija, zoom desplegable, afinación/notas/detalles
-  plegables y contenido musical prioritario. Los detalles se abren si el dibujo
+- Library abre con cajas para Daily y los bloques definidos por el primer tag
+  de cada recurso. No muestra recursos hasta buscar o elegir un bloque/estado.
+  Búsqueda, estado y acciones compactas de importación/creación comparten fila;
+  el menú de filtros solo contiene estados.
+  Recursos nuevos, editados o importados admiten un único tag organizativo;
+  sesiones antiguas con varios tags siguen leyéndose sin migración destructiva.
+  Study blocks y Study path se preservan en el contrato por compatibilidad, pero
+  no se exponen en la interfaz actual.
+- Dentro del recurso: cabecera con título y acceso a práctica, y tres vistas
+  Score, Listen y Options & info. Listen reúne el reproductor con lectura
+  sincronizada; permite reproducir una sección, un compás o desde un compás
+  hasta el final de la sección. Options & info prioriza aprendizaje, organización y tiempo
+  registrado, seguidos de bloque, Daily y edición. Los detalles se abren si el dibujo
   no puede representar las notas. `ResourcePreview` es compartido con Práctica:
   cualquier cambio debe comprobarse también allí. Su zoom admite 50–200 %.
 - El editor TAB nativo usa una selección global de traste, PIMA, duración y
   técnica. La fila `R` del compás crea/elimina silencios y cambia la duración
   de ataques existentes. Las mutaciones viven en `session-core` y deben
   conservar campos desconocidos de eventos y notas.
-- Lectura continua: Full resource es la vista inicial y distribuye los compases
-  en filas. Un compás denso puede continuar en partes numeradas sin modificar
+- Lectura: Score es la vista inicial por sección; Measure practice permite
+  navegación manual y Follow preview acompaña al audio por compás. Un compás denso puede continuar en partes numeradas sin modificar
   sus datos. El icono de pantalla completa abre `TabReadingSheet.kt`, con zoom,
   pantalla encendida y desplazamiento manual. No reintroducir Reading scroll sin
   una necesidad validada: se retiró para priorizar superficie de partitura.
   Durante una práctica, la vista conserva el mismo temporizador y controles; no
   crea un segundo estado de práctica. La vista por compás sigue disponible en
   Practice.
-- La navegación inferior sigue teniendo **cinco** destinos. Los cuatro destinos
-  con Settings en cabecera son una propuesta pendiente, no una feature terminada.
+- La navegación inferior muestra Home, Library, Progress y Settings. Practice
+  se abre desde Home o un recurso; el código de rutinas se conserva para
+  compatibilidad con prácticas pendientes y documentos existentes.
 
 - El afinador vive en `tuner/` y se presenta como diálogo para mantener la
   práctica compuesta debajo. `AudioRecord` solo existe mientras el diálogo está
   abierto y con permiso; no persistir audio ni convertir afinación en práctica.
   Usa A4=440, análisis monofónico y seis presets; la selección se guarda en
-  `settings.tunerTuningId` conservando el resto de Settings. Una TAB válida de
-  seis cuerdas puede abrirlo con su afinación sin cambiar ese preset. Ver `TUNER.md`
+  `settings.tunerTuningId` conservando el resto de Settings. Los accesos vigentes son Home y la práctica activa. Ver `TUNER.md`
   antes de ampliar presets, frecuencia de referencia o acceso desde recursos.
 
 - Lectura PIMA: `TabReadingLayout.kt` proyecta notas y distribuye ataques completos
@@ -334,16 +332,13 @@ El contrato persistente de planes ordenados está en `STUDY_BLOCKS.md`; sus
 estados son locales al bloque y no deben cambiar organización o aprendizaje.
 `importTabResource` conecta la validación de tablaturas con el editor; no
 duplicar ese mapeo en Compose. `resourceConnections` deriva relaciones musicales
-sin mutar la sesión; Library las muestra desde Connections con dificultad,
-conceptos y ubicación en secciones. No inferir preparación de tags o de dos
+sin mutar la sesión. Estas relaciones ya no se muestran en Library. No inferir preparación de tags o de dos
 recursos que simplemente usan el mismo concepto. El aprendizaje personal se
 guarda en `resources[].learning`, separado de
 `content.musical`; usar `setResourceLearningStatus` para cambiarlo. El tiempo
 por recurso vive en `practiceLog[].resourceSeconds` y `resourceLastPracticedAt`,
-con identidad idempotente por práctica y checkpoints en `activePractice`. La meta
-opcional vive en `resources[].learning.practiceTargetMinutes`; es un objetivo
-total de inversión, no una medida de dominio. Práctica puede sumar visualmente la
-sesión activa, pero no debe duplicarla en el historial. No duplicar estos
+con identidad idempotente por práctica y checkpoints en `activePractice`. El campo histórico
+`resources[].learning.practiceTargetMinutes` se conserva al exportar. No duplicar estos
 acumulados dentro de los recursos ni inferir actividad antigua. Las pantallas
 con listas deben usar `resourcePracticeSummaries()`; la consulta individual
 reconstruye el mapa completo y no debe ejecutarse una vez por recurso.

@@ -39,11 +39,11 @@ class AndroidSessionRepository(context: Context) {
 
     suspend fun exportTo(uri: Uri, session: SessionDocument) = withContext(Dispatchers.IO) {
         appContext.contentResolver.openOutputStream(uri, "wt")
-            ?.use { stream -> stream.write(session.toJson().toByteArray(Charsets.UTF_8)) }
+            ?.use { stream -> session.writeJson(stream) }
             ?: throw IllegalStateException("The export destination could not be opened")
     }
 
     private fun ContentResolver.readText(uri: Uri): String = openInputStream(uri)
-        ?.use { stream -> stream.readBytes().toString(Charsets.UTF_8) }
+        ?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
         ?: throw IllegalArgumentException("The selected file could not be opened")
 }

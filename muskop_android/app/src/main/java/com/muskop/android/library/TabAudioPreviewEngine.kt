@@ -122,6 +122,11 @@ internal class TabAudioPreviewEngine(
         }.getOrDefault(0f)
     }
 
+    fun positionSeconds(): Double {
+        val current = player ?: return 0.0
+        return runCatching { current.currentPosition / 1000.0 }.getOrDefault(0.0)
+    }
+
     fun release() {
         released = true
         generation += 1

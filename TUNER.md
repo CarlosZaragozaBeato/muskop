@@ -9,10 +9,7 @@ practice composition and timer are not recreated.
 - Six selectable tunings: Standard, Drop D, Half step down, D standard, Open G
   and Open D. The selected preset is saved in the exportable session under
   `settings.tunerTuningId` and remains active when the tuner is reopened.
-- A compatible six-string TAB resource shows **Tune to this resource** in its
-  header. The tuner starts with the resource's declared low-to-high tuning,
-  infers conventional guitar octaves when omitted and does not overwrite the
-  saved global preset.
+- Open the tuner from Home or active practice. A TAB's low-to-high tuning remains part of its notation and playback data.
 - Monophonic microphone analysis from 70 to 1200 Hz.
 - Detected chromatic note, octave, frequency and deviation in cents.
 - Clear Tune up, Tune down and In tune guidance (±5 cents).

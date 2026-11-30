@@ -1,6 +1,6 @@
 # Importación de rutinas
 
-Routines → **Import routine** permite elegir un archivo JSON o pegar una rutina
+Practice → Your routines → **Import routine** permite elegir un archivo JSON o pegar una rutina
 `muskopRoutine: 1` o un paquete `muskopRoutines: 1`. Una rutina individual se
 abre como borrador en el editor normal y no se añade hasta pulsar **Save
 routine**. Un paquete completo se revisa en el diálogo y se añade en un único

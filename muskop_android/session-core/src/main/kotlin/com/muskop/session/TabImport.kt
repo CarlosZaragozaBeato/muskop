@@ -13,6 +13,10 @@ import kotlinx.serialization.json.intOrNull
 fun importTabDocument(raw: String): JsonObject {
     val document = try { Json.parseToJsonElement(raw) as? JsonObject } catch (_: IllegalArgumentException) { null }
         ?: throw IllegalArgumentException("Enter a valid JSON object.")
+    return validateTabDocument(document)
+}
+
+private fun validateTabDocument(document: JsonObject): JsonObject {
     require((document["version"] as? JsonPrimitive)?.intOrNull == 2) { "Expected a tablature document with version 2." }
     require((document["title"] as? JsonPrimitive)?.let { it.isString && it.content.isNotBlank() } == true) { "The tablature needs a title." }
     document.checkText("category", "Document")
@@ -55,8 +59,11 @@ fun importTabDocument(raw: String): JsonObject {
 }
 
 /** Maps the portable document into editor data without rebuilding its musical content. */
-fun importTabResource(raw: String): ResourceEditorInput {
-    val document = importTabDocument(raw)
+fun importTabResource(raw: String): ResourceEditorInput = tabResourceInput(importTabDocument(raw))
+
+internal fun importTabResource(document: JsonObject): ResourceEditorInput = tabResourceInput(validateTabDocument(document))
+
+private fun tabResourceInput(document: JsonObject): ResourceEditorInput {
     return ResourceEditorInput(
         id = null,
         title = (document["title"] as JsonPrimitive).content,

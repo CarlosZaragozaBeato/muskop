@@ -1,5 +1,9 @@
 # Plan de consolidación de Muskop Android
 
+**Corte del 30 de noviembre de 2026.** Implementadas las cinco fases de la revisión de la base: cómputo común de prácticas, protección del archivo activo, reloj monotónico, reducción de trabajo al abrir la biblioteca y la TAB, y ajuste de controles para ancho estrecho y texto ampliado. Settings incluye el archivado conjunto de recursos Completed. Pendiente aceptación conjunta en Android: reloj y reanudación, rendimiento de lectura en el teléfono, modo claro/oscuro, texto ampliado y cierre del resumen. El historial de planificación figura a continuación.
+
+Actualización del 29 de noviembre: la rama de trabajo revisada es `feat/automatic-practice-profile`. El orden vigente comienza por coherencia del tiempo y seguridad del reemplazo del archivo de sesión, seguido de reloj, rendimiento y revisión visual en dispositivo.
+
 Estado: **feature freeze; listo para pruebas**. Preparado el 2026-11-15,
 retomado el 2026-11-21 y actualizado el 2026-11-27 tras completar las
 funcionalidades planificadas y la auditoría estática final. Quedan pendientes la

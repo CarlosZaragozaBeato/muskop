@@ -1,5 +1,7 @@
 # Study path — recorrido hacia un recurso objetivo
 
+**Referencia histórica de Study path.** El documento describe el contrato conservado en sesiones y la interfaz de etapas anteriores. La navegación actual y las instrucciones de generación están en [CONTENT_AGENT_CONTEXT.md](CONTENT_AGENT_CONTEXT.md).
+
 Library → abrir el recurso objetivo → **Study path**. El recurso abierto es el
 objetivo del recorrido. Puede ser una pieza, un fragmento u otro recurso que
 declare conceptos con relación `uses`. Read sigue siendo la vista inicial.

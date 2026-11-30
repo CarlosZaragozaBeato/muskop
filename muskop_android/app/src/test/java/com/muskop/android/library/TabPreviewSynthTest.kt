@@ -55,6 +55,32 @@ class TabPreviewSynthTest {
         }
     }
 
+    @Test fun `preview position resolves the active measure and clamps completion`() {
+        val wholeSection = plan(duration = 16.0, notes = emptyList())
+
+        assertEquals(0, activeMeasureIndex(wholeSection, 0.0, 4))
+        assertEquals(1, activeMeasureIndex(wholeSection, 4.1, 4))
+        assertEquals(3, activeMeasureIndex(wholeSection, 16.0, 4))
+        assertNull(activeMeasureIndex(wholeSection, 1.0, 0))
+
+        val oneMeasure = wholeSection.copy(measureIndex = 2, durationSeconds = 4.0)
+        assertEquals(2, activeMeasureIndex(oneMeasure, 0.0, 4))
+    }
+
+    @Test fun `playback from a measure trims earlier notes and follows the original measure numbers`() {
+        val original = plan(16.0, listOf(
+            TabPlaybackNote(0.0, 1.0, 110.0, 5, 0),
+            TabPlaybackNote(8.0, 1.0, 120.0, 5, 2),
+            TabPlaybackNote(12.0, 1.0, 130.0, 5, 4),
+        ))
+        val tail = assertNotNull(original.fromMeasure(2, 4))
+        assertEquals(8.0, tail.durationSeconds)
+        assertEquals(listOf(0.0, 4.0), tail.notes.map { it.startSeconds })
+        assertEquals(2, activeMeasureIndex(tail, 0.0, 4, 2))
+        assertEquals(3, activeMeasureIndex(tail, 5.0, 4, 2))
+        assertNull(original.fromMeasure(4, 4))
+    }
+
     private fun plan(duration: Double, notes: List<TabPlaybackNote>) = TabPlaybackPlan(
         sectionIndex = 0,
         measureIndex = null,

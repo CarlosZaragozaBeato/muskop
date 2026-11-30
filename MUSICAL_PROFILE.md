@@ -1,5 +1,7 @@
 # Musical profile contract
 
+**Referencia histórica de Music profile.** El documento describe el contrato conservado en sesiones y la interfaz de etapas anteriores. La navegación actual y las instrucciones de generación están en [CONTENT_AGENT_CONTEXT.md](CONTENT_AGENT_CONTEXT.md).
+
 The musical profile stores the user's explicit technical self-assessments. It
 does not store calculated practice totals and never changes automatically when
 practice is recorded.
