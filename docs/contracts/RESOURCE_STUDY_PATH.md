@@ -1,6 +1,6 @@
 # Study path — recorrido hacia un recurso objetivo
 
-**Referencia histórica de Study path.** El documento describe el contrato conservado en sesiones y la interfaz de etapas anteriores. La navegación actual y las instrucciones de generación están en [CONTENT_AGENT_CONTEXT.md](CONTENT_AGENT_CONTEXT.md).
+**Referencia histórica de Study path.** El documento describe el contrato conservado en sesiones y la interfaz de etapas anteriores. La navegación actual y las instrucciones de generación están en [CONTENT_AGENT_CONTEXT.md](../../CONTENT_AGENT_CONTEXT.md).
 
 Library → abrir el recurso objetivo → **Study path**. El recurso abierto es el
 objetivo del recorrido. Puede ser una pieza, un fragmento u otro recurso que
@@ -83,7 +83,7 @@ Study blocks, organización o historial de práctica.
 
 ## Para el agente de contenido
 
-La guía completa es [CONTENT_AGENT_CONTEXT.md](CONTENT_AGENT_CONTEXT.md). Generar
+La guía completa es [CONTENT_AGENT_CONTEXT.md](../../CONTENT_AGENT_CONTEXT.md). Generar
 ejercicios con `trains`, aplicaciones con `uses` y teoría con `explains`, usando
 los mismos ids solo cuando hay coincidencia musical real. No añadir `uses` solo
 para que aparezca una ruta si el concepto no se aplica en el recurso.

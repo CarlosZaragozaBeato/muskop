@@ -90,5 +90,5 @@ con varios anchos/zooms. La revisión en dispositivo debe cubrir claro/
 oscuro, 320/360/412 dp, fuente ampliada, acordes simultáneos, trastes de dos
 dígitos, Show/Hide PIMA, pantalla completa, Practice y lectura durante una rutina.
 
-Contrato de generación: [AGENT_CONTEXT.md](AGENT_CONTEXT.md) y
-[CONTENT_AGENT_CONTEXT.md](CONTENT_AGENT_CONTEXT.md).
+Contrato de generación: [AGENT_CONTEXT.md](../../AGENT_CONTEXT.md) y
+[CONTENT_AGENT_CONTEXT.md](../../CONTENT_AGENT_CONTEXT.md).

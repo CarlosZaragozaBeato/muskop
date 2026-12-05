@@ -33,7 +33,7 @@ uno por nombre o dejarlo sin bloque sin abrir el editor de tablatura.
 Al finalizar y guardar práctica libre/guiada/parcial se abre Practice summary:
 tiempo exacto, recursos practicados, acumulado del día y valoración manual
 opcional de estado/maestría. Permite reintentar un guardado fallido con el mismo
-id o volver a practicar pausada. Ver [PRACTICE_REVIEW.md](../PRACTICE_REVIEW.md).
+id o volver a practicar pausada. Ver [PRACTICE_REVIEW.md](../docs/contracts/PRACTICE_REVIEW.md).
 
 Los metadatos `content.musical` v1 permiten declarar conceptos, función y
 exigencia del arreglo.
@@ -41,39 +41,39 @@ El estado manual de aprendizaje por recurso se guarda en `resources[].learning`
 y se edita desde el detalle. El tiempo y última práctica se calculan desde
 atribución explícita en el log, con reanudación y selección del recurso en
 práctica libre incluso con la lectura oculta. Los registros antiguos no se
-reparten retrospectivamente; ver [RESOURCE_PRACTICE.md](../RESOURCE_PRACTICE.md).
+reparten retrospectivamente; ver [RESOURCE_PRACTICE.md](../docs/contracts/RESOURCE_PRACTICE.md).
 
 Learning status incluye un porcentaje manual opcional 0–100 % con slider.
 Se guarda en `resources[].learning.masteryPercent`, separado del estado, y puede
 quitarse sin convertirlo a 0. El detalle y tarjetas muestran la valoración; ver
-[RESOURCE_LEARNING.md](../RESOURCE_LEARNING.md).
+[RESOURCE_LEARNING.md](../docs/contracts/RESOURCE_LEARNING.md).
 
 
 Library → recurso → Practice details permite marcar Active/Paused/Completed y prioridad
 High/Normal/Low. Library y los selectores de recurso abren en Active, con los
 prioritarios primero; los apartados siguen accesibles desde sus filtros. Rutinas
-e historial conservan vínculos y orden. Ver [RESOURCE_ORGANIZATION.md](../RESOURCE_ORGANIZATION.md).
+e historial conservan vínculos y orden. Ver [RESOURCE_ORGANIZATION.md](../docs/contracts/RESOURCE_ORGANIZATION.md).
 
 ## Importación de contenido
 
 El lector muestra PIMA explícita debajo de cada traste, con leyenda y Show/Hide
 PIMA, también en pantalla completa y Practice por compás. Los ataques próximos
 se reparten en filas sin dividir las notas simultáneas. La digitación ausente no
-se inventa. Alcance y límites: [TAB_READING.md](../TAB_READING.md).
+se inventa. Alcance y límites: [TAB_READING.md](../docs/android/TAB_READING.md).
 
 - Tablatura individual: Library → Add resource → Import generated tablature.
 - Lotes TAB/THEORY: Library → Import resources, con archivos múltiples, array
   pegado, paquete `muskopResources: 1` o `muskopExercisePack: 1`. Revisión previa y añadido conjunto
-  con ids nuevos; ver [RESOURCE_IMPORT.md](../RESOURCE_IMPORT.md).
+  con ids nuevos; ver [RESOURCE_IMPORT.md](../docs/contracts/RESOURCE_IMPORT.md).
 - Rutinas: editor nativo, `muskopRoutine: 1` revisable o incorporadas en una
-  sesión completa; ver [ROUTINE_IMPORT.md](../ROUTINE_IMPORT.md).
+  sesión completa; ver [ROUTINE_IMPORT.md](../docs/contracts/ROUTINE_IMPORT.md).
 - Teoría heredada: Import resources o contenido de una sesión completa.
 - Cada recurso nuevo o importado conserva un único tag organizativo, presentado
   como Block. Los conceptos musicales son campos distintos.
 
 Para generar contenido dar al agente [CONTENT_AGENT_CONTEXT.md](../CONTENT_AGENT_CONTEXT.md)
 y la sesión exportada más reciente. Para desarrollar leer primero
-[AGENTS.md](../AGENTS.md) y [RESOURCE_METADATA.md](../RESOURCE_METADATA.md).
+[AGENTS.md](../AGENTS.md) y [RESOURCE_METADATA.md](../docs/contracts/RESOURCE_METADATA.md).
 
 ## Compilación y validación
 

@@ -38,7 +38,7 @@ no interpretar.
 Library → Import resources permite seleccionar varios archivos JSON, pegar un
 array o un paquete `muskopResources: 1` con recursos TAB/THEORY. El lote se valida
 y añade con ids nuevos sin reemplazar la sesión. No se pega el paquete en el
-editor individual. Contrato y ejemplo: [RESOURCE_IMPORT.md](RESOURCE_IMPORT.md).
+editor individual. Contrato y ejemplo: [RESOURCE_IMPORT.md](docs/contracts/RESOURCE_IMPORT.md).
 La guía autosuficiente CONTENT_AGENT_CONTEXT.md incluye un paquete completo.
 
 Para un bloque generado utiliza `blockContext` con nombre y descripción en el paquete. En una TAB individual añade `blockContext` en la raíz del documento y su nombre en `tags[0]`. Al revisar la sesión, el recurso archivado conserva ese contexto y el estado que tenía al eliminarlo.
@@ -67,7 +67,7 @@ Para un bloque generado utiliza `blockContext` con nombre y descripción en el p
 ## Metadatos musicales opcionales
 
 Para conectar ejercicios y canciones, añade `musical` en la raíz del documento
-según [RESOURCE_METADATA.md](RESOURCE_METADATA.md). Usa `version: 1`, `role`
+según [RESOURCE_METADATA.md](docs/contracts/RESOURCE_METADATA.md). Usa `version: 1`, `role`
 (`exercise`, `song`, `fragment`, `theory`), dificultad opcional 1–5 y conceptos
 con `id` estable, `label`, `relation` (`trains`, `uses`, `explains`) y
 `sectionIds` opcional. Reutiliza los identificadores canónicos del contrato y
@@ -79,7 +79,7 @@ una canción declara el mismo id como `uses`. No basta con compartir categoría.
 Estos datos se conservan para interpretar la sesión. Usa un solo tag organizativo por recurso, con el nombre de su bloque. El usuario busca por título o bloque, lee en Score y escucha en Listen (sección, compás o desde un compás). Usa `notes: []` para silencios con duración. Daily se guarda como `organization.daily` en el recurso, fuera de la TAB. El dominio es una autoevaluación.
 
 El estado personal de aprendizaje vive en `resources[].learning`, fuera de la
-tablatura y de `musical`; ver [RESOURCE_LEARNING.md](RESOURCE_LEARNING.md).
+tablatura y de `musical`; ver [RESOURCE_LEARNING.md](docs/contracts/RESOURCE_LEARNING.md).
 No generarlo a partir de dificultad, tiempo o conceptos. Una nueva tablatura
 importada empieza sin valoración personal.
 
@@ -94,7 +94,7 @@ saltos de línea `\n`).
 Las tres admiten el mismo contenido; usa `fingerstyle` para piezas o patrones
 de mano derecha. Android muestra PIMA bajo cada nota, también en pantalla completa
 y Practice; las técnicas siguen consultándose en los detalles. Si falta `finger`,
-no se asigna un dedo automáticamente. Ver [TAB_READING.md](TAB_READING.md).
+no se asigna un dedo automáticamente. Ver [TAB_READING.md](docs/android/TAB_READING.md).
 
 ```json
 {

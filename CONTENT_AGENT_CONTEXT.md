@@ -386,7 +386,7 @@ tiene id, `resourceId`, role opcional, status
 Conserva ids, orden, estados, fechas y campos desconocidos. Un item referencia
 un recurso: no copies el recurso ni elimines la entrada si falta. No cambies el
 estado global, aprendizaje, dominio o meta del recurso al completar una etapa.
-Contrato completo: `STUDY_BLOCKS.md`.
+Contrato completo: [STUDY_BLOCKS.md](docs/contracts/STUDY_BLOCKS.md).
 
 ## 8. Documento de tablatura v2
 

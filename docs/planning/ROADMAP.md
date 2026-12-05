@@ -1,8 +1,10 @@
 # Muskop — Visión y hoja de ruta
 
-La prioridad vigente es la consolidación de tiempo, guardado local, temporizador, fluidez y legibilidad. El contrato para generar material está en [CONTENT_AGENT_CONTEXT.md](CONTENT_AGENT_CONTEXT.md). Las etapas fechadas abajo documentan el recorrido anterior.
+La prioridad vigente es la consolidación de tiempo, guardado local, temporizador, fluidez y legibilidad. El contrato para generar material está en [CONTENT_AGENT_CONTEXT.md](../../CONTENT_AGENT_CONTEXT.md). Las etapas fechadas abajo documentan el recorrido anterior.
 
-## Estado vigente — 2026-11-13
+Consulta el [relevo de consolidación](../HANDOFF.md) para el estado y las pruebas actuales.
+
+## Estado histórico — 2026-11-13
 
 La aplicación activa es **Android nativo (Kotlin + Compose)** en
 `muskop_android/`, local-first y sin backend. La sesión exportable
@@ -46,7 +48,7 @@ la build con wrapper quedó bloqueada por restricciones del entorno del agente.
 - [x] Resumen al finalizar práctica libre/guiada/parcial: tiempo real, estado del
       día, recursos practicados y autoevaluación opcional de maestría/estado.
       Guardado con resultado y reintento idempotente; pendiente prueba en
-      dispositivo. Ver [PRACTICE_REVIEW.md](PRACTICE_REVIEW.md).
+      dispositivo. Ver [PRACTICE_REVIEW.md](../contracts/PRACTICE_REVIEW.md).
 
 - [x] Active/Hidden/Completed para apartar material sin eliminarlo, filtros de
       recuperación y prioridad High/Normal/Low en Library y selectores de
@@ -196,7 +198,7 @@ El orden recomendado, las dependencias y los riesgos están en
 - [x] Primera entrega visual: PIMA indicada junto a cada nota, leyenda y control
       Show/Hide, trastes de alto contraste y ataques con separación mínima.
       Compartido por lectura completa, pantalla completa y Practice. Pendiente
-      de comprobación visual en dispositivo; ver [TAB_READING.md](TAB_READING.md).
+      de comprobación visual en dispositivo; ver [TAB_READING.md](../android/TAB_READING.md).
 - [x] Siguiente fase de lectura: notación gráfica de duraciones, silencios y
       técnicas. Incluye figuras rítmicas con apoyo fraccional, arcos H/P,
       conexión de slide, flecha de bend, onda de vibrato, PM y armónico en
@@ -206,7 +208,7 @@ El orden recomendado, las dependencias y los riesgos están en
 ### Generación externa de contenido
 
 El flujo preferido es entregar al agente la sesión exportada y
-[CONTENT_AGENT_CONTEXT.md](CONTENT_AGENT_CONTEXT.md), con objetivo y feedback.
+[CONTENT_AGENT_CONTEXT.md](../../CONTENT_AGENT_CONTEXT.md), con objetivo y feedback.
 El agente reutiliza la biblioteca y genera material relacionado. Android acepta
 tablaturas v2 individuales, lotes TAB/THEORY y sesiones completas. Library
 Import resources permite archivos múltiples, arrays y paquetes muskopResources v1
@@ -214,11 +216,11 @@ con validación previa y añadido conjunto. Las rutinas `muskopRoutine: 1` se
 importan individualmente como borrador revisable en el editor y los paquetes
 `muskopRoutines: 1` se revisan y guardan de forma atómica. Los packs de
 ejercicios `muskopExercisePack: 1` se incorporan mediante la misma revisión
-atómica de Library. Ver [RESOURCE_IMPORT.md](RESOURCE_IMPORT.md) y
-[ROUTINE_IMPORT.md](ROUTINE_IMPORT.md).
+atómica de Library. Ver [RESOURCE_IMPORT.md](../contracts/RESOURCE_IMPORT.md) y
+[ROUTINE_IMPORT.md](../contracts/ROUTINE_IMPORT.md).
 
-Referencias actuales: [AGENTS.md](AGENTS.md), [README.md](README.md),
-[RESOURCE_METADATA.md](RESOURCE_METADATA.md) y [DESIGN_DIRECTION.md](DESIGN_DIRECTION.md).
+Referencias actuales: [AGENTS.md](../../AGENTS.md), [README.md](../../README.md),
+[RESOURCE_METADATA.md](../contracts/RESOURCE_METADATA.md) y [DESIGN_DIRECTION.md](../android/DESIGN_DIRECTION.md).
 
 ## Histórico de visión y decisiones de la versión web
 

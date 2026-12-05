@@ -1,6 +1,6 @@
 # Study blocks contract
 
-**Referencia histórica de Study blocks.** El documento describe el contrato conservado en sesiones y la interfaz de etapas anteriores. La navegación actual y las instrucciones de generación están en [CONTENT_AGENT_CONTEXT.md](CONTENT_AGENT_CONTEXT.md).
+**Referencia histórica de Study blocks.** El documento describe el contrato conservado en sesiones y la interfaz de etapas anteriores. La navegación actual y las instrucciones de generación están en [CONTENT_AGENT_CONTEXT.md](../../CONTENT_AGENT_CONTEXT.md).
 
 Study blocks are persistent, ordered study plans stored in a Muskop session v2.
 The first delivery implements the contract and mutations in `session-core`; the

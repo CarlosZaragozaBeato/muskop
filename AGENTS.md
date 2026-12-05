@@ -1,5 +1,7 @@
 # Muskop — Contexto de ingeniería para agentes
 
+Para retomar el desarrollo en otro dispositivo, empieza por el [relevo y pruebas pendientes](docs/HANDOFF.md).
+
 Para crear material compatible consultar la [guía de contenido v13](CONTENT_AGENT_CONTEXT.md). El bloque de Library usa el primer tag, Daily es independiente y el registro de tiempo se proyecta con una sola entrada válida por ID.
 
 Este documento es la referencia operativa para cualquier agente que modifique
@@ -10,7 +12,7 @@ contenido musical, no las reglas de desarrollo del repositorio.
 Para un agente externo que deba analizar una sesión y generar recursos/rutinas,
 entregar **`CONTENT_AGENT_CONTEXT.md` y la exportación más reciente de la sesión**.
 Ese archivo es autosuficiente y distingue planificación, tablaturas individuales
-y actualización íntegra de sesión. `RESOURCE_METADATA.md` define el contrato de
+y actualización íntegra de sesión. [RESOURCE_METADATA.md](docs/contracts/RESOURCE_METADATA.md) define el contrato de
 conceptos musicales; no confundirlo con tags organizativos o aprendizaje personal.
 
 ## 1. Dirección actual del proyecto
@@ -25,12 +27,12 @@ La implementación activa es la aplicación Android nativa:
 - Proyecto: `muskop_android/`.
 - Lenguaje: Kotlin.
 - UI: Jetpack Compose + Material 3.
-- Rama de integración actual: `feat/android-native-migration`.
+- Rama de consolidación actual: `feat/automatic-practice-profile`.
 - Rama que conserva la versión anterior: `archive/web-capacitor-v1`.
 - `muskop_front/` es una referencia funcional y visual de React/Capacitor. No
   es el destino principal de nuevas implementaciones salvo petición explícita.
 
-El `README.md` describe Android; `ROADMAP.md` distingue el estado vigente del
+El `README.md` describe Android; [ROADMAP.md](docs/planning/ROADMAP.md) distingue el estado vigente del
 histórico web. No asumir que React, Capacitor o la antigua regla de paridad web
 siguen siendo la arquitectura activa.
 
@@ -98,7 +100,7 @@ Responsabilidades:
 - Importación de una rutina `muskopRoutine: 1` desde archivo o texto como
   borrador revisable, y de paquetes `muskopRoutines: 1` con hasta 50 rutinas en
   un único guardado. Resuelve recursos existentes y asigna ids nuevos; ver
-  `ROUTINE_IMPORT.md`.
+  [ROUTINE_IMPORT.md](docs/contracts/ROUTINE_IMPORT.md).
 - Reanudación de práctica conservando bloque, tiempo restante y tiempo por
   habilidad.
 - Metrónomo con presets y con el BPM específico de la rutina, aunque no sea un
@@ -106,12 +108,12 @@ Responsabilidades:
 - Progreso con totales, racha, objetivos y habilidades.
 - Primera actualización de diseño cerrada el 2026-11-12, con prueba inicial
   favorable del usuario. El detalle de alcance y validación está en
-  `DESIGN_DIRECTION.md`; no equivale a una revisión exhaustiva de todos los flujos.
+  [DESIGN_DIRECTION.md](docs/android/DESIGN_DIRECTION.md); no equivale a una revisión exhaustiva de todos los flujos.
 - Settings con información de sesión e importar/exportar.
 - Se conservan los metadatos musicales importados aunque el detalle ya no ofrece conexiones.
 - Estado personal de aprendizaje manual por recurso: Not started, Learning,
   Playable y Maintaining, con Not assessed para ausencia de valoración.
-  Contrato en `RESOURCE_LEARNING.md`; esta nueva entrega aún requiere prueba
+  Contrato en [RESOURCE_LEARNING.md](docs/contracts/RESOURCE_LEARNING.md); esta nueva entrega aún requiere prueba
   en dispositivo.
 - Porcentaje personal de dominio opcional, 0–100 %, con slider en Learning status.
   `resources[].learning.masteryPercent` es independiente del estado y del tiempo;
@@ -124,7 +126,7 @@ admite archivos múltiples, arrays y paquetes `muskopResources: 1` de TAB/THEORY
 También admite `muskopExercisePack: 1`, normalizando skill/nivel en
 `resource.exercise` y mostrando avisos antes del guardado atómico.
 Se prepara/valida el lote y se añade con ids nuevos en una mutación/guardado;
-ver `RESOURCE_IMPORT.md`. Las rutinas individuales usan su importador revisable;
+ver [RESOURCE_IMPORT.md](docs/contracts/RESOURCE_IMPORT.md). Las rutinas individuales usan su importador revisable;
 los paquetes de varias rutinas se validan completos y se guardan atómicamente.
 No convertir un lote en una importación de sesión ni guardar elemento por elemento.
 El estado manual y el tiempo/última práctica por recurso están implementados.
@@ -132,12 +134,12 @@ El detalle de Library abre Free practice con ese recurso seleccionado; no inicia
 el reloj ni descarta otra práctica pendiente si se vuelve sin practicar.
 La finalización libre/guiada/parcial abre Practice summary tras guardar: duración,
 recursos, acumulado del día de guardado y valoración manual de estado/maestría.
-Ver `PRACTICE_REVIEW.md`. Consultar el log por practiceId; no sumar de nuevo la
+Ver [PRACTICE_REVIEW.md](docs/contracts/PRACTICE_REVIEW.md). Consultar el log por practiceId; no sumar de nuevo la
 entrada ni deducir aprendizaje. Los fallos permiten reintentar con el mismo id
 o volver a la práctica pausada con su checkpoint de UI. El resumen/valoración
 usa resultados de persistencia explícitos, sin presentar éxito antes de guardar.
 El tiempo se deriva de atribución explícita en `practiceLog`, sin reconstruir
-registros antiguos. Ver `RESOURCE_PRACTICE.md`. El contrato histórico de Study path está en `RESOURCE_STUDY_PATH.md`. Los registros pueden incluir
+registros antiguos. Ver [RESOURCE_PRACTICE.md](docs/contracts/RESOURCE_PRACTICE.md). El contrato histórico de Study path está en [RESOURCE_STUDY_PATH.md](docs/contracts/RESOURCE_STUDY_PATH.md). Los registros pueden incluir
 `seconds` además de `minutes`; priorizar segundos positivos para duración total
 y conservar la compatibilidad con registros antiguos.
 
@@ -150,7 +152,7 @@ Organización de recursos: `resources[].organization` guarda status
 usan vistas filtradas y prioridad estable; no filtrar la colección canónica ni
 las referencias de rutinas/práctica. Completed es independiente de masteryPercent.
 `updateResourceOrganization` persiste la edición parcial sin eliminar datos.
-Ver `RESOURCE_ORGANIZATION.md`. Pendiente prueba en dispositivo.
+Ver [RESOURCE_ORGANIZATION.md](docs/contracts/RESOURCE_ORGANIZATION.md). Pendiente prueba en dispositivo.
 
 ## 5. Preferencias visuales y de experiencia
 
@@ -185,7 +187,7 @@ paleta propia o tamaños arbitrarios si puede expresar la intención mediante
 
 ### Base visual tras la primera actualización (2026-11-12)
 
-Antes de modificar diseño, leer `DESIGN_DIRECTION.md`. Es la referencia visual
+Antes de modificar diseño, leer [DESIGN_DIRECTION.md](docs/android/DESIGN_DIRECTION.md). Es la referencia visual
 acordada, con decisiones implementadas y propuestas todavía pendientes.
 
 - Tema: superficies neutras en claro/oscuro; naranja para acciones y estados.
@@ -255,26 +257,26 @@ acordada, con decisiones implementadas y propuestas todavía pendientes.
   práctica compuesta debajo. `AudioRecord` solo existe mientras el diálogo está
   abierto y con permiso; no persistir audio ni convertir afinación en práctica.
   Usa A4=440, análisis monofónico y seis presets; la selección se guarda en
-  `settings.tunerTuningId` conservando el resto de Settings. Los accesos vigentes son Home y la práctica activa. Ver `TUNER.md`
+  `settings.tunerTuningId` conservando el resto de Settings. Los accesos vigentes son Home y la práctica activa. Ver [TUNER.md](docs/android/TUNER.md)
   antes de ampliar presets, frecuencia de referencia o acceso desde recursos.
 
 - Lectura PIMA: `TabReadingLayout.kt` proyecta notas y distribuye ataques completos
   con espacio mínimo; `library/TabNotationView.kt` dibuja trastes de alto contraste
   y PIMA debajo de cada nota. Las opciones Show/Hide PIMA y la leyenda se comparten
   entre lectura completa, pantalla completa y Practice por compás. No inferir
-  digitación ausente ni confundir PIMA con mano izquierda. Ver `TAB_READING.md`.
+  digitación ausente ni confundir PIMA con mano izquierda. Ver [TAB_READING.md](docs/android/TAB_READING.md).
 
 - La misma proyección normaliza únicamente para lectura las duraciones y siete
   técnicas soportadas. H/P/slide se conectan hacia la nota marcada desde la
   anterior de la misma cuerda; no conectar notas simultáneas, filas distintas
   ni técnicas desconocidas. Bend, vibrato, PM y armónico no deben inventar
-  cantidad, extensión o destino ausentes del JSON. Ver `TAB_READING.md`.
+  cantidad, extensión o destino ausentes del JSON. Ver [TAB_READING.md](docs/android/TAB_READING.md).
 
 - La preescucha TAB se separa en `TabPlaybackPlan` (timeline puro),
   `TabPreviewSynth` (PCM en segundo plano), `TabAudioPreviewEngine` (WAV
   temporal, MediaPlayer y audio focus) y `TabAudioPreviewPanel` (UI). No escribir sesión, práctica ni
   progreso desde este flujo. No sintetizar cantidad de bend, duración de técnica
-  u otras expresiones no declaradas. Ver `TAB_AUDIO_PREVIEW.md`.
+  u otras expresiones no declaradas. Ver [TAB_AUDIO_PREVIEW.md](docs/android/TAB_AUDIO_PREVIEW.md).
 
 El usuario ha probado esta primera actualización y comunica que funciona bien
 por ahora; quiere utilizar más la aplicación antes de otra revisión completa.
@@ -325,10 +327,10 @@ relaciones, restauración de estado, accesibilidad o toda la persistencia.
 
 ## 7. Seguridad del documento de sesión
 
-El contrato opcional `content.musical` v1 está en `RESOURCE_METADATA.md`.
+El contrato opcional `content.musical` v1 está en [RESOURCE_METADATA.md](docs/contracts/RESOURCE_METADATA.md).
 Es la fuente única de metadatos musicales (conceptos, función y dificultad),
 independiente de los tags de organización y de `exercise.level` heredado.
-El contrato persistente de planes ordenados está en `STUDY_BLOCKS.md`; sus
+El contrato persistente de planes ordenados está en [STUDY_BLOCKS.md](docs/contracts/STUDY_BLOCKS.md); sus
 estados son locales al bloque y no deben cambiar organización o aprendizaje.
 `importTabResource` conecta la validación de tablaturas con el editor; no
 duplicar ese mapeo en Compose. `resourceConnections` deriva relaciones musicales
@@ -352,10 +354,10 @@ reconstruye el mapa completo y no debe ejecutarse una vez por recurso.
 5. No sobrescribir una sesión si la importación o validación falla.
 
 La exportación privada disponible como referencia local es una instantánea;
-no asumir que está al día. Consultar primero `../AGENTS.md`. Su ubicación es:
+no asumir que está al día. En el equipo del propietario, consulta la guía externa si está disponible. Su ubicación relativa al clon es:
 
 ```text
-/home/carlos/Documents/develop/muskop_develop/Muskop.muskop.json
+../Muskop.muskop.json
 ```
 
 Es un archivo privado de trabajo y está fuera del repositorio. Puede usarse en
@@ -374,8 +376,7 @@ feat/core-<feature>
 fix/<problema>
 ```
 
-Todas parten de la revisión acordada de `feat/android-native-migration`, no de
-`main` ni de `archive/web-capacitor-v1`.
+Usa como base la revisión de consolidación indicada en el [relevo](docs/HANDOFF.md).
 
 Antes de modificar:
 
@@ -415,10 +416,12 @@ revisar el diff y ejecutar las validaciones comunes.
 El histórico de la migración se guarda fuera del repositorio en:
 
 ```text
-/home/carlos/Documents/develop/muskop_develop/worklog/
+../worklog/
 ```
 
-Cada implementación terminada debe añadir un Markdown numerado con el siguiente
+Desde otro dispositivo, registra el relevo compartido en [docs/HANDOFF.md](docs/HANDOFF.md) cuando cambien el estado o las pruebas pendientes. El histórico local es opcional en otros clones.
+
+En el equipo del propietario, cada implementación terminada debe añadir un Markdown numerado con el siguiente
 ordinal disponible, por ejemplo `029-tab-renderer.md`. Debe contener objetivo,
 implementación, verificación, riesgos y siguiente prueba manual. No reescribir
 entradas anteriores.
@@ -437,7 +440,7 @@ Versiones actuales relevantes:
 Usar siempre el wrapper, no el Gradle global 9.x:
 
 ```bash
-cd /home/carlos/Documents/develop/muskop_develop/muskop/muskop_android
+cd muskop_android
 JAVA_HOME=/usr/lib/jvm/java-21-openjdk ./gradlew :session-core:test
 JAVA_HOME=/usr/lib/jvm/java-21-openjdk ./gradlew :app:assembleDebug
 ```

@@ -144,7 +144,7 @@ Library está definida en [RESOURCE_IMPORT.md](RESOURCE_IMPORT.md).
 ## Relaciones visuales — paso 2
 
 Contexto para el agente que analiza sesiones y genera contenido relacionado:
-[CONTENT_AGENT_CONTEXT.md](CONTENT_AGENT_CONTEXT.md). Se entrega junto a la sesión
+[CONTENT_AGENT_CONTEXT.md](../../CONTENT_AGENT_CONTEXT.md). Se entrega junto a la sesión
 exportada más reciente; incluye los contratos necesarios sin depender del repo.
 
 Para preparar una pieza, un agente puede buscar coincidencias exactas entre un concepto que la pieza `uses`, ejercicios que lo `trains` y teoría que lo `explains`. Los títulos, tags organizativos y similitudes de nombre no establecen esa relación. Las secciones se enlazan por sus ids explícitos. Android conserva estos metadatos al leer la sesión. Connections y Study path son vistas históricas; el detalle actual ofrece Score, Listen y Options & info.

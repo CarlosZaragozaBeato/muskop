@@ -189,6 +189,6 @@ Mantener las propuestas en `ROADMAP.md` y su prioridad en
 `FUTURE_FEATURE_AUDIT.md` para reconsiderarlas cuando haya nuevas necesidades de
 uso.
 
-Referencias: [README.md](README.md), [ROADMAP.md](ROADMAP.md),
-[AGENTS.md](AGENTS.md), [PRACTICE_REVIEW.md](PRACTICE_REVIEW.md),
-[RESOURCE_IMPORT.md](RESOURCE_IMPORT.md) y `../worklog/060-practice-summary.md`.
+Referencias: [README.md](../../README.md), [ROADMAP.md](ROADMAP.md),
+[AGENTS.md](../../AGENTS.md), [PRACTICE_REVIEW.md](../contracts/PRACTICE_REVIEW.md),
+[RESOURCE_IMPORT.md](../contracts/RESOURCE_IMPORT.md) y `../worklog/060-practice-summary.md`.

@@ -117,4 +117,4 @@ actividad registrada explícita; debe distinguirla de la ausencia de datos antig
 
 Referencias: [RESOURCE_LEARNING.md](RESOURCE_LEARNING.md),
 [RESOURCE_METADATA.md](RESOURCE_METADATA.md),
-[CONTENT_AGENT_CONTEXT.md](CONTENT_AGENT_CONTEXT.md).
+[CONTENT_AGENT_CONTEXT.md](../../CONTENT_AGENT_CONTEXT.md).

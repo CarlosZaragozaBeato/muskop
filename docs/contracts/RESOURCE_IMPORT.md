@@ -25,7 +25,7 @@ Ejemplo mínimo de paquete con dos recursos THEORY, válido para comprobar el lo
 }
 ```
 
-La [plantilla importable PIMA](muskop_android/session-core/src/test/resources/fixtures/resource-bundle-v1.json)
+La [plantilla importable PIMA](../../muskop_android/session-core/src/test/resources/fixtures/resource-bundle-v1.json)
 incluye el objetivo del bloque, una tablatura con digitación y su explicación teórica. Adapta estos tres elementos al generar un lote. La vista previa muestra el bloque de destino una sola vez si todo el lote va al mismo bloque, o junto a cada recurso si hay varios destinos.
 
 Para un recurso TAB, `content` es el documento v2 completo. Para THEORY,
@@ -111,4 +111,4 @@ pertenece al ViewModel y no se convierte en una serie de guardados por recurso.
 
 La importación completa desde Settings sigue reemplazando la sesión activa.
 Este flujo permite añadir material sin devolver una copia antigua del historial.
-Para generar lotes: [CONTENT_AGENT_CONTEXT.md](CONTENT_AGENT_CONTEXT.md).
+Para generar lotes: [CONTENT_AGENT_CONTEXT.md](../../CONTENT_AGENT_CONTEXT.md).

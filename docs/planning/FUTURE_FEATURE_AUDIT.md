@@ -1,6 +1,6 @@
 # Auditoría de funcionalidades futuras
 
-**Archivo de planificación anterior.** Para las prioridades actuales de estabilidad consulta [CONSOLIDATION_PLAN.md](CONSOLIDATION_PLAN.md). Para generar material consulta [CONTENT_AGENT_CONTEXT.md](CONTENT_AGENT_CONTEXT.md).
+**Archivo de planificación anterior.** Para las prioridades actuales de estabilidad consulta [CONSOLIDATION_PLAN.md](CONSOLIDATION_PLAN.md). Para generar material consulta [CONTENT_AGENT_CONTEXT.md](../../CONTENT_AGENT_CONTEXT.md).
 
 Estado: **funcionalidades planificadas implementadas; validación en curso**.
 Revisión original realizada el 2026-11-21
@@ -218,8 +218,8 @@ dispositivo para los recorridos afectados.
   `SessionViewModel` o `MuskopApp.kt` en ramas paralelas sin coordinación.
 
 Referencias: [CONSOLIDATION_PLAN.md](CONSOLIDATION_PLAN.md),
-[ROADMAP.md](ROADMAP.md), [RESOURCE_STUDY_PATH.md](RESOURCE_STUDY_PATH.md),
-[RESOURCE_PRACTICE.md](RESOURCE_PRACTICE.md),
-[RESOURCE_LEARNING.md](RESOURCE_LEARNING.md),
-[RESOURCE_ORGANIZATION.md](RESOURCE_ORGANIZATION.md) y
-[CONTENT_AGENT_CONTEXT.md](CONTENT_AGENT_CONTEXT.md).
+[ROADMAP.md](ROADMAP.md), [RESOURCE_STUDY_PATH.md](../contracts/RESOURCE_STUDY_PATH.md),
+[RESOURCE_PRACTICE.md](../contracts/RESOURCE_PRACTICE.md),
+[RESOURCE_LEARNING.md](../contracts/RESOURCE_LEARNING.md),
+[RESOURCE_ORGANIZATION.md](../contracts/RESOURCE_ORGANIZATION.md) y
+[CONTENT_AGENT_CONTEXT.md](../../CONTENT_AGENT_CONTEXT.md).

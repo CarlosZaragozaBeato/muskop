@@ -319,7 +319,7 @@ servicio de bloqueo/red local. Esos resultados posteriores no reescriben el
 histórico de validación de la primera actualización visual.
 
 La guía para generar material a partir de una sesión está en
-[CONTENT_AGENT_CONTEXT.md](CONTENT_AGENT_CONTEXT.md). El siguiente paso de producto
+[CONTENT_AGENT_CONTEXT.md](../../CONTENT_AGENT_CONTEXT.md). El siguiente paso de producto
 es aprendizaje personal e historial por recurso; no se ha implementado en este
 cierre de documentación.
 
@@ -339,7 +339,7 @@ pueden envolver y el diálogo permite desplazamiento vertical.
 
 Es una autoevaluación manual: no cambia por tiempo, dificultad o conexiones.
 No modifica el visor compartido de práctica ni añade controles al temporizador.
-Persistencia y significado están en [RESOURCE_LEARNING.md](RESOURCE_LEARNING.md).
+Persistencia y significado están en [RESOURCE_LEARNING.md](../contracts/RESOURCE_LEARNING.md).
 El estado manual todavía requiere comprobación del propietario en dispositivo.
 
 ## 16. Práctica sin recurso y selección en Free practice
@@ -376,7 +376,7 @@ Library muestra Recorded practice con total, número de prácticas y última fec
 local. En Read aparece después del contenido musical; en Connections antes de
 las relaciones. Es solo tiempo guardado: no incluye la pendiente ni convierte
 registros antiguos sin atribución en tiempo por recurso. El aprendizaje personal
-permanece manual. Contrato: [RESOURCE_PRACTICE.md](RESOURCE_PRACTICE.md).
+permanece manual. Contrato: [RESOURCE_PRACTICE.md](../contracts/RESOURCE_PRACTICE.md).
 
 Este corte pasó 46 tests del núcleo y compilación directa Kotlin/Compose. Gradle
 no arrancó por el lock de solo lectura. Quedan pendientes APK y prueba en
@@ -421,7 +421,7 @@ la cifra de conceptos con preparación describe la biblioteca, no el dominio.
 No se obliga a realizar todas las alternativas ni se marca progreso automático.
 El recurso abierto es el objetivo y el recorrido se deriva de relaciones
 directas de la biblioteca. La creación de una rutina desde el recorrido queda
-para otra entrega. Contrato: [RESOURCE_STUDY_PATH.md](RESOURCE_STUDY_PATH.md).
+para otra entrega. Contrato: [RESOURCE_STUDY_PATH.md](../contracts/RESOURCE_STUDY_PATH.md).
 
 Validación: 57 tests del núcleo y compilación directa de todos los fuentes
 Kotlin/Compose. Gradle se detuvo antes de compilar por el lock de solo lectura.
@@ -473,7 +473,7 @@ No se reordenan bloques ni se convierte Completed a 100 % de dominio. Los
 vínculos musicales siguen consultándose desde Connections/Study path.
 
 Las vistas vacías permiten mostrar todos los recursos y recuperar clasificación.
-Contrato en [RESOURCE_ORGANIZATION.md](RESOURCE_ORGANIZATION.md). Este corte pasó
+Contrato en [RESOURCE_ORGANIZATION.md](../contracts/RESOURCE_ORGANIZATION.md). Este corte pasó
 79 pruebas del núcleo y compilación directa Kotlin/Compose; queda pendiente APK
 y revisión del flujo en dispositivo, incluidos filtros, temas y texto ampliado.
 
@@ -492,7 +492,7 @@ Durante el guardado se bloquean el cierre y la doble pulsación. Se puede cerrar
 durante la revisión/lectura sin guardar. El borrador no usa SavedState por su
 tamaño; una recreación puede requerir seleccionar/pegar otra vez.
 
-Contrato y límites en [RESOURCE_IMPORT.md](RESOURCE_IMPORT.md). Validación:
+Contrato y límites en [RESOURCE_IMPORT.md](../contracts/RESOURCE_IMPORT.md). Validación:
 88 tests del núcleo y compilación directa de los fuentes Android con Compose.
 El wrapper quedó bloqueado por escritura en su caché; APK y prueba del selector
 múltiple, persistencia, recreación, temas y pantalla estrecha quedan pendientes.
@@ -513,7 +513,7 @@ valoración para terminar. Los textos fluyen en columnas para anchos estrechos.
 El guardado de práctica precede a la confirmación; error con Retry save o Return
 to practice, conservando el checkpoint exacto de UI y volviendo pausada. Durante
 el guardado no se abandona la pantalla. Contrato en
-[PRACTICE_REVIEW.md](PRACTICE_REVIEW.md). Pendiente comprobación real en dispositivo
+[PRACTICE_REVIEW.md](../contracts/PRACTICE_REVIEW.md). Pendiente comprobación real en dispositivo
 de los estados de error/recreación, accesibilidad, fuente ampliada y ambos temas.
 
 ## 25. Auditoría final de rendimiento — 2026-11-27
