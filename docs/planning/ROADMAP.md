@@ -1,5 +1,232 @@
 # Muskop — Visión y hoja de ruta
 
+La prioridad vigente es la consolidación de tiempo, guardado local, temporizador, fluidez y legibilidad. El contrato para generar material está en [CONTENT_AGENT_CONTEXT.md](../../CONTENT_AGENT_CONTEXT.md). Las etapas fechadas abajo documentan el recorrido anterior.
+
+Consulta el [relevo de consolidación](../HANDOFF.md) para el estado y las pruebas actuales.
+
+## Estado histórico — 2026-11-13
+
+La aplicación activa es **Android nativo (Kotlin + Compose)** en
+`muskop_android/`, local-first y sin backend. La sesión exportable
+`muskopSession: 2` sigue siendo la fuente de verdad. React/Capacitor queda como
+referencia histórica; las antiguas reglas de paridad y prioridades web de este
+documento no son instrucciones vigentes para nuevas implementaciones.
+
+Implementado: sesión local/importación/exportación, biblioteca y lectura de
+recursos, importación de tablaturas generadas, editor inicial, rutinas con
+preparación/práctica/reanudación, metrónomo, progreso y primera actualización
+visual. Hay cinco destinos; la navegación de cuatro sigue como propuesta.
+
+### Recursos relacionados
+
+- [x] Paso 1: contrato musical v1, ids de conceptos compartidos, función del
+      recurso, dificultad 1–5, validación e importación con conservación de JSON.
+- [x] Paso 2: Connections con preparación, aplicaciones, teoría y secciones,
+      apertura de recursos relacionados y recorrido de vuelta.
+- [x] Paso 3a: estado manual de aprendizaje por recurso, separado de dificultad
+      y tiempo. Implementado; pendiente de validación del propietario en dispositivo.
+      Incluye porcentaje de dominio manual opcional 0–100 %, independiente del estado.
+- [x] Paso 3b: segundos y última práctica por recurso en el log, práctica libre
+      con selección y lectura ocultable, checkpoints y guardado idempotente.
+      Implementado; pendiente de prueba del propietario en dispositivo.
+      No se deduce dominio ni se atribuye tiempo antiguo.
+- [x] Paso 4a: Study path del recurso objetivo, con explicación, preparación,
+      aplicación y conceptos sin ejercicios disponibles. Derivado de relaciones
+      directas, sin inferir prerrequisitos ni dominio. Pendiente de prueba en dispositivo.
+- [x] Paso 4b: ayuda para preparar un borrador de rutina desde el recorrido,
+      con selección del usuario y duración revisable. Implementado con selección
+      explícita, paso por el editor normal y guardado únicamente al confirmar;
+      pendiente de prueba visual en dispositivo.
+
+El propietario ha instalado la app y ha confirmado que las conexiones funcionan
+con nuevos recursos que utilizan los metadatos musicales.
+La entrega de conexiones pasó 31 tests y compilación directa Kotlin/Compose;
+la build con wrapper quedó bloqueada por restricciones del entorno del agente.
+
+### Organización de recursos
+
+- [x] Resumen al finalizar práctica libre/guiada/parcial: tiempo real, estado del
+      día, recursos practicados y autoevaluación opcional de maestría/estado.
+      Guardado con resultado y reintento idempotente; pendiente prueba en
+      dispositivo. Ver [PRACTICE_REVIEW.md](../contracts/PRACTICE_REVIEW.md).
+
+- [x] Active/Hidden/Completed para apartar material sin eliminarlo, filtros de
+      recuperación y prioridad High/Normal/Low en Library y selectores de
+      práctica libre/rutinas. Vínculos e historial conservados; pendiente prueba
+      en dispositivo. Contrato en RESOURCE_ORGANIZATION.md.
+
+- [x] Simplificar la lectura a pantalla completa eliminando Reading scroll,
+      compactar los controles de práctica y representar duración, silencios y
+      técnicas de nota desde el contrato TAB v2 existente. Implementado;
+      pendiente de build Gradle y prueba visual en dispositivo.
+
+- [x] Ampliar el editor TAB nativo para crear duraciones y silencios y asignar
+      o quitar hammer-on, pull-off, slide, bend, vibrato, palm mute y harmonic,
+      conservando campos desconocidos. Implementado; pendiente de build Gradle
+      y prueba de ergonomía en dispositivo.
+
+### Propuestas futuras tras la consolidación
+
+- [x] En el detalle de cada recurso, añadir una acción rápida **Practice this
+      resource** que abra Free practice con ese recurso ya seleccionado y su
+      lectura disponible. El cronómetro debe empezar solo al pulsar Start; el
+      tiempo registrado debe atribuirse al recurso según el flujo existente.
+      Implementado; pendiente de build Gradle y prueba en dispositivo.
+- [x] En Settings, añadir una vista de gestión de recursos con recuentos y
+      filtros por tipo y por estado (Active, Hidden, Completed). Permitir
+      cambiar el estado y localizar o seleccionar recursos para borrarlos con
+      pocos pasos. Reutilizar la papelera y la confirmación del borrado actual,
+      mostrando el efecto sobre los recursos vinculados a rutinas; conservar el
+      historial de práctica. Implementado con borrado individual seguro;
+      pendiente de build Gradle y prueba visual en dispositivo.
+- [x] Durante la práctica libre o una rutina, al abrir la vista a pantalla
+      completa del recurso, mantener visibles el temporizador y el estado de
+      práctica. Ofrecer desde esa vista los controles pertinentes: pausar o
+      continuar, terminar y, en rutinas, bloque actual y navegación entre
+      bloques. Mantener el mismo estado y tiempo que en la pantalla de práctica,
+      sin iniciar otro cronómetro al abrir la lectura. Implementado reutilizando
+      el estado y los callbacks de la práctica; pendiente de build Gradle y
+      prueba en dispositivo.
+- [x] Permitir fijar en cada recurso una meta de tiempo de práctica (por
+      ejemplo, 60 minutos) y mostrar tiempo acumulado frente a la meta en
+      Library y al usarlo en una rutina. Usar el tiempo ya atribuido al recurso
+      en el historial; mantener esta meta independiente del porcentaje manual
+      de dominio. Al alcanzarla se marca Reached sin cambiar evaluaciones; puede
+      editarse o quitarse. Implementado; pendiente de build Gradle y prueba en
+      dispositivo.
+- [x] Crear un perfil de progreso musical de 0 a 100 por áreas y conceptos
+      (por ejemplo, cambios de acordes, ritmo, arpegios, escalas o técnicas),
+      con evolución temporal y un resumen general en Progress. Relacionar cada
+      práctica con los conceptos y la dificultad del recurso —por ejemplo, un
+      ejercicio de cambios de acordes de nivel 7/10— y mostrar tiempo,
+      constancia, nivel declarado y tendencia de cada área. La práctica y los
+      días activos deben aportar evidencia y actualizar las métricas de
+      actividad, pero no demostrar por sí solos una mejora técnica: cualquier
+      nivel calculado debe explicar sus factores, distinguirse de la valoración
+      manual y permitir corrección o confirmación del usuario. Implementado con
+      valoración manual, confianza, evolución y evidencia separada; pendiente de
+      build Gradle y prueba visual con la sesión real.
+- [x] Guardar este perfil, sus observaciones y su historial dentro de la sesión
+      exportable, con un contrato versionado y legible para agentes. Actualizar
+      `CONTENT_AGENT_CONTEXT.md` cuando se implemente para que los agentes
+      puedan identificar fortalezas, áreas estancadas, actividad reciente y
+      nivel de confianza de cada estimación, sin inventar dominio a partir del
+      tiempo acumulado ni confundir dificultad del recurso con nivel personal.
+      Implementado como `musicalProfile` v1 y documentado para agentes.
+- [x] Ampliar el zoom mínimo de la vista a pantalla completa de tablaturas del
+      75 % al 50 % para ver más compases. El mismo límite se aplica al visor
+      normal para mantener un comportamiento coherente. Implementado; pendiente
+      de build Gradle y comprobación de legibilidad en dispositivo con distintos
+      tamaños de fuente.
+- [x] Añadir un afinador de guitarra accesible rápidamente desde Home y durante
+      la práctica. Debe funcionar sin conexión, detectar por micrófono la nota,
+      frecuencia y desviación en cents, e indicar de forma clara si hay que
+      subir o bajar la afinación. Incluye afinación estándar, permiso solicitado
+      al abrir, recuperación tras rechazo y señal inestable. Implementado como
+      MVP monofónico; pendiente de prueba en dispositivo real.
+- [x] Estabilizar la detección del afinador observada en dispositivo: al dejar
+      sonar una cuerda la lectura pierde la señal demasiado pronto. Revisar
+      ventanas solapadas, umbral de amplitud/confianza, suavizado y un breve
+      tiempo de retención de la última lectura, sin presentar una nota antigua
+      como si siguiera detectándose. Validar las seis cuerdas con ataque y
+      sustain, ruido ambiente y al menos dos micrófonos. Implementada una
+      corrección con solape del 50 %, mayor sensibilidad periódica y estado
+      `Signal fading…` que caduca a los 1,2 s. Validado por el propietario el
+      2026-11-25: la señal ya permite completar una afinación.
+- [x] Ampliar el afinador con afinaciones alternativas guardables y derivadas
+      del recurso abierto. Implementada la primera vía con seis presets
+      guardables en la sesión: Standard, Drop D, Half step down, D standard,
+      Open G y Open D. Las tablaturas válidas de seis cuerdas ofrecen ahora una
+      acción contextual que abre el afinador con su afinación declarada, sin
+      sobrescribir el preset global. Mantener la gestión del
+      permiso de micrófono solo al usar el afinador y ofrecer una salida útil
+      cuando el permiso se rechace o la señal sea inestable.
+- [x] Añadir una preescucha sonora de los recursos TAB para oír cómo deberían
+      sonar con un timbre de guitarra. Debe funcionar sin conexión, respetar
+      notas simultáneas, silencios, duraciones y BPM del recurso/sección, y
+      ofrecer play/pause/stop y selección de compás o sección. Es una referencia
+      de estudio, no una grabación humana ni una prueba de dominio; reproducirla
+      no registra tiempo de práctica. Evaluar muestras frente a síntesis antes
+      de fijar el motor y aproximar técnicas solo cuando el resultado sea claro.
+      Implementado con síntesis de cuerda pulsada, transporte, audio focus,
+      selección de sección/compás y WAV PCM temporal mediante MediaPlayer. Esta
+      salida sustituye los dos intentos fallidos con AudioTrack y queda pendiente
+      de validación en dispositivo. Técnicas expresivas y secciones solo de
+      acordes quedan fuera.
+- [x] Añadir el contrato de **Study blocks** como agrupaciones persistentes y ordenadas de
+      recursos. Deben servir para recorridos por niveles —por ejemplo, diez
+      niveles con varias fases en cada nivel—, para estudiar una canción por
+      partes y para planes personalizados. Cada bloque tendrá etapas, recursos,
+      notas y un estado propio; se podrá crear, reordenar, sustituir, retirar o
+      completar material sin cambiar automáticamente el estado global del
+      recurso en Library. Implementado en `session-core`, con preservación de
+      campos, referencias ausentes y papelera; pendiente de build Gradle antes
+      de construir la UI.
+- [x] Incorporar en Library un apartado organizado para listar, abrir y editar
+      Study blocks, ver la fase actual y el avance, y detectar referencias a
+      recursos ocultos, completados o eliminados. Quitar un recurso de un bloque
+      no debe borrarlo de la biblioteca; borrar un recurso de la biblioteca no
+      debe eliminar silenciosamente el historial del bloque. Exportar los
+      bloques dentro de la sesión y documentar el contrato para que los agentes
+      puedan generar o actualizar recorridos conservando ids y progreso.
+      Implementado desde estado vacío con editor de etapas/recursos, progreso y
+      avisos de referencias/organización; pendiente de build Gradle y prueba con
+      una sesión que contenga recorridos reales.
+
+- [x] Integrar items de Study blocks con Free practice: abrir el recurso con el
+      temporizador existente y, tras guardar el resumen, volver al mismo bloque
+      y etapa resaltada. Salir sin guardar limpia el contexto; practicar no
+      completa automáticamente el item. Implementado; pendiente de prueba con
+      Study blocks reales en dispositivo.
+
+- [x] Al terminar las funcionalidades planificadas, realizar una fase conjunta
+      de diseño y rendimiento. Cada mejora visual deberá revisar recomposiciones,
+      cálculos repetidos, agregaciones, listas grandes, memoria y tiempos de
+      apertura con la sesión real; no aceptar un rediseño que empeore la fluidez.
+      Auditoría estática completada el 2026-11-27 con una sesión de unos 1,9 MB:
+      Settings memoriza proyecciones/conteos/vínculos y el audio construye su
+      timeline únicamente al pulsar Play, fuera del hilo principal. Empieza la
+      fase de pruebas en dispositivo; no añadir features durante ella.
+
+Estas propuestas quedan aparcadas mientras esté vigente el
+[plan de consolidación](CONSOLIDATION_PLAN.md).
+El orden recomendado, las dependencias y los riesgos están en
+[FUTURE_FEATURE_AUDIT.md](FUTURE_FEATURE_AUDIT.md).
+
+### Lectura de tablaturas
+
+- [x] Primera entrega visual: PIMA indicada junto a cada nota, leyenda y control
+      Show/Hide, trastes de alto contraste y ataques con separación mínima.
+      Compartido por lectura completa, pantalla completa y Practice. Pendiente
+      de comprobación visual en dispositivo; ver [TAB_READING.md](../android/TAB_READING.md).
+- [x] Siguiente fase de lectura: notación gráfica de duraciones, silencios y
+      técnicas. Incluye figuras rítmicas con apoyo fraccional, arcos H/P,
+      conexión de slide, flecha de bend, onda de vibrato, PM y armónico en
+      rombo. Implementado sobre la proyección compartida sin cambiar el JSON;
+      pendiente de build Gradle y comprobación visual en dispositivo.
+
+### Generación externa de contenido
+
+El flujo preferido es entregar al agente la sesión exportada y
+[CONTENT_AGENT_CONTEXT.md](../../CONTENT_AGENT_CONTEXT.md), con objetivo y feedback.
+El agente reutiliza la biblioteca y genera material relacionado. Android acepta
+tablaturas v2 individuales, lotes TAB/THEORY y sesiones completas. Library
+Import resources permite archivos múltiples, arrays y paquetes muskopResources v1
+con validación previa y añadido conjunto. Las rutinas `muskopRoutine: 1` se
+importan individualmente como borrador revisable en el editor y los paquetes
+`muskopRoutines: 1` se revisan y guardan de forma atómica. Los packs de
+ejercicios `muskopExercisePack: 1` se incorporan mediante la misma revisión
+atómica de Library. Ver [RESOURCE_IMPORT.md](../contracts/RESOURCE_IMPORT.md) y
+[ROUTINE_IMPORT.md](../contracts/ROUTINE_IMPORT.md).
+
+Referencias actuales: [AGENTS.md](../../AGENTS.md), [README.md](../../README.md),
+[RESOURCE_METADATA.md](../contracts/RESOURCE_METADATA.md) y [DESIGN_DIRECTION.md](../android/DESIGN_DIRECTION.md).
+
+## Histórico de visión y decisiones de la versión web
+
+El contenido siguiente conserva el plan original y sus fechas. Los hitos web
+marcados como terminados no implican que esas funciones estén migradas a Android.
+
 > Documento de trabajo. Recoge la dirección acordada (2026-07-18) para ir
 > implementándola poco a poco. Actualizar aquí cada decisión nueva.
 
