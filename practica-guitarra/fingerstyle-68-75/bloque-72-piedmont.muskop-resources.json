@@ -1,0 +1,2013 @@
+{
+  "muskopResources": 1,
+  "blockContext": {
+    "name": "Bloque 72 · Blues acústico · pulgar de Piedmont",
+    "description": "El pulgar mantiene cuatro pasos por compás mientras los agudos dibujan otra frase. Los cuatro pasos graves se oyen regulares con o sin la respuesta superior. Puedes cantar los cuatro bajos descendentes al escuchar la toma."
+  },
+  "resources": [
+    {
+      "title": "B72-01A · Cuatro bajos bajo una síncopa",
+      "type": "TAB",
+      "tags": [
+        "Bloque 72 · Blues acústico · pulgar de Piedmont"
+      ],
+      "category": "fingerstyle",
+      "content": {
+        "version": 2,
+        "title": "B72-01A · Cuatro bajos bajo una síncopa",
+        "tuning": [
+          "E",
+          "A",
+          "D",
+          "G",
+          "B",
+          "E"
+        ],
+        "timeSignature": "4/4",
+        "baseBpm": 64,
+        "sections": [
+          {
+            "id": "gesto",
+            "kind": "fingerstyle",
+            "name": "Aislar el gesto · 20 min",
+            "notes": "El pulgar mantiene cuatro pasos por compás mientras los agudos dibujan otra frase. En do alterna quinta cuerda traste 3 y cuarta traste 2. Canta las notas agudas en los contratiempos mientras el pie marca los cuatro bajos.",
+            "measures": [
+              {
+                "events": [
+                  {
+                    "beat": 1,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 5,
+                        "fret": 3,
+                        "finger": "p"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 2,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 4,
+                        "fret": 2,
+                        "finger": "p"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 3,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 5,
+                        "fret": 3,
+                        "finger": "p"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 4,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 4,
+                        "fret": 2,
+                        "finger": "p"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "events": [
+                  {
+                    "beat": 1,
+                    "duration": "eighth",
+                    "notes": [
+                      {
+                        "string": 5,
+                        "fret": 3,
+                        "finger": "p"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 1.5,
+                    "duration": "eighth",
+                    "notes": [
+                      {
+                        "string": 1,
+                        "fret": 0,
+                        "finger": "a"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 2.0,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 4,
+                        "fret": 2,
+                        "finger": "p"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 3.0,
+                    "duration": "eighth",
+                    "notes": [
+                      {
+                        "string": 5,
+                        "fret": 3,
+                        "finger": "p"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 3.5,
+                    "duration": "eighth",
+                    "notes": [
+                      {
+                        "string": 2,
+                        "fret": 1,
+                        "finger": "m"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 4.0,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 4,
+                        "fret": 2,
+                        "finger": "p"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "enlace",
+            "kind": "fingerstyle",
+            "name": "Preparar el enlace · 30 min",
+            "notes": "Si el pulgar copia el ritmo de la melodía, toca cuatro graves solos y añade una única nota aguda por vuelta. Toca las uniones por parejas y luego una vuelta entera. Los cuatro pasos graves se oyen regulares con o sin la respuesta superior.",
+            "measures": [
+              {
+                "events": [
+                  {
+                    "beat": 1,
+                    "duration": "eighth",
+                    "notes": [
+                      {
+                        "string": 5,
+                        "fret": 3,
+                        "finger": "p"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 1.5,
+                    "duration": "eighth",
+                    "notes": [
+                      {
+                        "string": 1,
+                        "fret": 0,
+                        "finger": "a"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 2.0,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 4,
+                        "fret": 2,
+                        "finger": "p"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 3.0,
+                    "duration": "eighth",
+                    "notes": [
+                      {
+                        "string": 5,
+                        "fret": 3,
+                        "finger": "p"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 3.5,
+                    "duration": "eighth",
+                    "notes": [
+                      {
+                        "string": 2,
+                        "fret": 1,
+                        "finger": "m"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 4.0,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 4,
+                        "fret": 2,
+                        "finger": "p"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "events": [
+                  {
+                    "beat": 1,
+                    "duration": "eighth",
+                    "notes": [
+                      {
+                        "string": 5,
+                        "fret": 3,
+                        "finger": "p"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 1.5,
+                    "duration": "eighth",
+                    "notes": [
+                      {
+                        "string": 1,
+                        "fret": 0,
+                        "finger": "a"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 2.0,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 4,
+                        "fret": 2,
+                        "finger": "p"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 3.0,
+                    "duration": "eighth",
+                    "notes": [
+                      {
+                        "string": 5,
+                        "fret": 3,
+                        "finger": "p"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 3.5,
+                    "duration": "eighth",
+                    "notes": [
+                      {
+                        "string": 2,
+                        "fret": 1,
+                        "finger": "m"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 4.0,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 4,
+                        "fret": 2,
+                        "finger": "p"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "events": [
+                  {
+                    "beat": 1,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 5,
+                        "fret": 0,
+                        "finger": "p"
+                      },
+                      {
+                        "string": 1,
+                        "fret": 0,
+                        "finger": "a"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 2,
+                    "duration": "eighth",
+                    "notes": [
+                      {
+                        "string": 4,
+                        "fret": 2,
+                        "finger": "p"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 2.5,
+                    "duration": "eighth",
+                    "notes": [
+                      {
+                        "string": 2,
+                        "fret": 1,
+                        "finger": "m"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 3.0,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 5,
+                        "fret": 0,
+                        "finger": "p"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 4.0,
+                    "duration": "eighth",
+                    "notes": [
+                      {
+                        "string": 4,
+                        "fret": 2,
+                        "finger": "p"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 4.5,
+                    "duration": "eighth",
+                    "notes": [
+                      {
+                        "string": 1,
+                        "fret": 0,
+                        "finger": "a"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "events": [
+                  {
+                    "beat": 1,
+                    "duration": "eighth",
+                    "notes": [
+                      {
+                        "string": 4,
+                        "fret": 3,
+                        "finger": "p"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 1.5,
+                    "duration": "eighth",
+                    "notes": [
+                      {
+                        "string": 1,
+                        "fret": 1,
+                        "finger": "a"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 2.0,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 5,
+                        "fret": 0,
+                        "finger": "p"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 3.0,
+                    "duration": "eighth",
+                    "notes": [
+                      {
+                        "string": 4,
+                        "fret": 3,
+                        "finger": "p"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 3.5,
+                    "duration": "eighth",
+                    "notes": [
+                      {
+                        "string": 2,
+                        "fret": 1,
+                        "finger": "m"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 4.0,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 5,
+                        "fret": 0,
+                        "finger": "p"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "musical": {
+          "version": 1,
+          "role": "exercise",
+          "concepts": [
+            {
+              "id": "technique:alternating-bass",
+              "label": "Cuatro bajos bajo una síncopa",
+              "relation": "trains"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "title": "B72-01B · Recado de la mañana",
+      "type": "TAB",
+      "tags": [
+        "Bloque 72 · Blues acústico · pulgar de Piedmont"
+      ],
+      "category": "fingerstyle",
+      "content": {
+        "version": 2,
+        "title": "B72-01B · Recado de la mañana",
+        "tuning": [
+          "E",
+          "A",
+          "D",
+          "G",
+          "B",
+          "E"
+        ],
+        "timeSignature": "4/4",
+        "baseBpm": 64,
+        "sections": [
+          {
+            "id": "tema",
+            "kind": "fingerstyle",
+            "name": "Tema original · 20 min",
+            "notes": "El pulgar mantiene cuatro pasos por compás mientras los agudos dibujan otra frase. En do alterna quinta cuerda traste 3 y cuarta traste 2. Canta las notas agudas en los contratiempos mientras el pie marca los cuatro bajos. Canta el primer compás y memoriza dónde cambia la repetición.",
+            "measures": [
+              {
+                "events": [
+                  {
+                    "beat": 1,
+                    "duration": "eighth",
+                    "notes": [
+                      {
+                        "string": 5,
+                        "fret": 3,
+                        "finger": "p"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 1.5,
+                    "duration": "eighth",
+                    "notes": [
+                      {
+                        "string": 1,
+                        "fret": 0,
+                        "finger": "a"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 2.0,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 4,
+                        "fret": 2,
+                        "finger": "p"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 3.0,
+                    "duration": "eighth",
+                    "notes": [
+                      {
+                        "string": 5,
+                        "fret": 3,
+                        "finger": "p"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 3.5,
+                    "duration": "eighth",
+                    "notes": [
+                      {
+                        "string": 2,
+                        "fret": 1,
+                        "finger": "m"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 4.0,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 4,
+                        "fret": 2,
+                        "finger": "p"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "events": [
+                  {
+                    "beat": 1,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 5,
+                        "fret": 0,
+                        "finger": "p"
+                      },
+                      {
+                        "string": 1,
+                        "fret": 0,
+                        "finger": "a"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 2,
+                    "duration": "eighth",
+                    "notes": [
+                      {
+                        "string": 4,
+                        "fret": 2,
+                        "finger": "p"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 2.5,
+                    "duration": "eighth",
+                    "notes": [
+                      {
+                        "string": 2,
+                        "fret": 1,
+                        "finger": "m"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 3.0,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 5,
+                        "fret": 0,
+                        "finger": "p"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 4.0,
+                    "duration": "eighth",
+                    "notes": [
+                      {
+                        "string": 4,
+                        "fret": 2,
+                        "finger": "p"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 4.5,
+                    "duration": "eighth",
+                    "notes": [
+                      {
+                        "string": 1,
+                        "fret": 0,
+                        "finger": "a"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "events": [
+                  {
+                    "beat": 1,
+                    "duration": "eighth",
+                    "notes": [
+                      {
+                        "string": 5,
+                        "fret": 3,
+                        "finger": "p"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 1.5,
+                    "duration": "eighth",
+                    "notes": [
+                      {
+                        "string": 1,
+                        "fret": 0,
+                        "finger": "a"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 2.0,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 4,
+                        "fret": 2,
+                        "finger": "p"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 3.0,
+                    "duration": "eighth",
+                    "notes": [
+                      {
+                        "string": 5,
+                        "fret": 3,
+                        "finger": "p"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 3.5,
+                    "duration": "eighth",
+                    "notes": [
+                      {
+                        "string": 2,
+                        "fret": 1,
+                        "finger": "m"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 4.0,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 4,
+                        "fret": 2,
+                        "finger": "p"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "events": [
+                  {
+                    "beat": 1,
+                    "duration": "eighth",
+                    "notes": [
+                      {
+                        "string": 4,
+                        "fret": 3,
+                        "finger": "p"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 1.5,
+                    "duration": "eighth",
+                    "notes": [
+                      {
+                        "string": 1,
+                        "fret": 1,
+                        "finger": "a"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 2.0,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 5,
+                        "fret": 0,
+                        "finger": "p"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 3.0,
+                    "duration": "eighth",
+                    "notes": [
+                      {
+                        "string": 4,
+                        "fret": 3,
+                        "finger": "p"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 3.5,
+                    "duration": "eighth",
+                    "notes": [
+                      {
+                        "string": 2,
+                        "fret": 1,
+                        "finger": "m"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 4.0,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 5,
+                        "fret": 0,
+                        "finger": "p"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "respuesta",
+            "kind": "fingerstyle",
+            "name": "Respuesta y toma completa · 30 min",
+            "notes": "Si el pulgar copia el ritmo de la melodía, toca cuatro graves solos y añade una única nota aguda por vuelta. Graba primero la respuesta y después las dos secciones enlazadas. Los cuatro pasos graves se oyen regulares con o sin la respuesta superior.",
+            "measures": [
+              {
+                "events": [
+                  {
+                    "beat": 1,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 5,
+                        "fret": 3,
+                        "finger": "p"
+                      },
+                      {
+                        "string": 1,
+                        "fret": 3,
+                        "finger": "a"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 2,
+                    "duration": "eighth",
+                    "notes": [
+                      {
+                        "string": 4,
+                        "fret": 2,
+                        "finger": "p"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 2.5,
+                    "duration": "eighth",
+                    "notes": [
+                      {
+                        "string": 1,
+                        "fret": 0,
+                        "finger": "a"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 3.0,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 5,
+                        "fret": 3,
+                        "finger": "p"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 4.0,
+                    "duration": "eighth",
+                    "notes": [
+                      {
+                        "string": 4,
+                        "fret": 2,
+                        "finger": "p"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 4.5,
+                    "duration": "eighth",
+                    "notes": [
+                      {
+                        "string": 2,
+                        "fret": 1,
+                        "finger": "m"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "events": [
+                  {
+                    "beat": 1,
+                    "duration": "eighth",
+                    "notes": [
+                      {
+                        "string": 6,
+                        "fret": 3,
+                        "finger": "p"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 1.5,
+                    "duration": "eighth",
+                    "notes": [
+                      {
+                        "string": 1,
+                        "fret": 3,
+                        "finger": "a"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 2.0,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 4,
+                        "fret": 0,
+                        "finger": "p"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 3.0,
+                    "duration": "eighth",
+                    "notes": [
+                      {
+                        "string": 6,
+                        "fret": 3,
+                        "finger": "p"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 3.5,
+                    "duration": "eighth",
+                    "notes": [
+                      {
+                        "string": 2,
+                        "fret": 0,
+                        "finger": "m"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 4.0,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 4,
+                        "fret": 0,
+                        "finger": "p"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "events": [
+                  {
+                    "beat": 1,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 5,
+                        "fret": 0,
+                        "finger": "p"
+                      },
+                      {
+                        "string": 1,
+                        "fret": 0,
+                        "finger": "a"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 2,
+                    "duration": "eighth",
+                    "notes": [
+                      {
+                        "string": 4,
+                        "fret": 2,
+                        "finger": "p"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 2.5,
+                    "duration": "eighth",
+                    "notes": [
+                      {
+                        "string": 2,
+                        "fret": 1,
+                        "finger": "m"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 3.0,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 5,
+                        "fret": 0,
+                        "finger": "p"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 4.0,
+                    "duration": "eighth",
+                    "notes": [
+                      {
+                        "string": 4,
+                        "fret": 2,
+                        "finger": "p"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 4.5,
+                    "duration": "eighth",
+                    "notes": [
+                      {
+                        "string": 1,
+                        "fret": 0,
+                        "finger": "a"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "events": [
+                  {
+                    "beat": 1,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 5,
+                        "fret": 3,
+                        "finger": "p"
+                      },
+                      {
+                        "string": 1,
+                        "fret": 0,
+                        "finger": "a"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 2,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 4,
+                        "fret": 2,
+                        "finger": "p"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 3,
+                    "duration": "half",
+                    "notes": [
+                      {
+                        "string": 5,
+                        "fret": 3,
+                        "finger": "p"
+                      },
+                      {
+                        "string": 2,
+                        "fret": 1,
+                        "finger": "m"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "musical": {
+          "version": 1,
+          "role": "fragment",
+          "concepts": [
+            {
+              "id": "technique:alternating-bass",
+              "label": "Cuatro bajos bajo una síncopa",
+              "relation": "uses"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "title": "B72-02A · La vuelta con bajo cromático",
+      "type": "TAB",
+      "tags": [
+        "Bloque 72 · Blues acústico · pulgar de Piedmont"
+      ],
+      "category": "fingerstyle",
+      "content": {
+        "version": 2,
+        "title": "B72-02A · La vuelta con bajo cromático",
+        "tuning": [
+          "E",
+          "A",
+          "D",
+          "G",
+          "B",
+          "E"
+        ],
+        "timeSignature": "4/4",
+        "baseBpm": 64,
+        "sections": [
+          {
+            "id": "gesto",
+            "kind": "fingerstyle",
+            "name": "Aislar el gesto · 20 min",
+            "notes": "El pulgar mantiene cuatro pasos por compás mientras los agudos dibujan otra frase. Desciende do–si–si bemol–la en la quinta cuerda. Sobre esa línea, pulsa el mi agudo sin exagerar el volumen.",
+            "measures": [
+              {
+                "events": [
+                  {
+                    "beat": 1,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 5,
+                        "fret": 3,
+                        "finger": "p"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 2,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 5,
+                        "fret": 2,
+                        "finger": "p"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 3,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 5,
+                        "fret": 1,
+                        "finger": "p"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 4,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 5,
+                        "fret": 0,
+                        "finger": "p"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "events": [
+                  {
+                    "beat": 1,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 5,
+                        "fret": 3,
+                        "finger": "p"
+                      },
+                      {
+                        "string": 1,
+                        "fret": 0,
+                        "finger": "a"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 2,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 5,
+                        "fret": 2,
+                        "finger": "p"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 3,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 5,
+                        "fret": 1,
+                        "finger": "p"
+                      },
+                      {
+                        "string": 1,
+                        "fret": 0,
+                        "finger": "a"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 4,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 5,
+                        "fret": 0,
+                        "finger": "p"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "enlace",
+            "kind": "fingerstyle",
+            "name": "Preparar el enlace · 30 min",
+            "notes": "Haz que la vuelta cromática conduzca a la siguiente frase. Marca el primer bajo de la nueva vuelta con el pie, sin acelerar los cuatro anteriores. Toca las uniones por parejas y luego una vuelta entera. Puedes cantar los cuatro bajos descendentes al escuchar la toma.",
+            "measures": [
+              {
+                "events": [
+                  {
+                    "beat": 1,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 5,
+                        "fret": 3,
+                        "finger": "p"
+                      },
+                      {
+                        "string": 1,
+                        "fret": 0,
+                        "finger": "a"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 2,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 5,
+                        "fret": 2,
+                        "finger": "p"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 3,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 5,
+                        "fret": 1,
+                        "finger": "p"
+                      },
+                      {
+                        "string": 1,
+                        "fret": 0,
+                        "finger": "a"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 4,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 5,
+                        "fret": 0,
+                        "finger": "p"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "events": [
+                  {
+                    "beat": 1,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 5,
+                        "fret": 3,
+                        "finger": "p"
+                      },
+                      {
+                        "string": 1,
+                        "fret": 0,
+                        "finger": "a"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 2,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 4,
+                        "fret": 2,
+                        "finger": "p"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 3,
+                    "duration": "eighth",
+                    "notes": [
+                      {
+                        "string": 5,
+                        "fret": 3,
+                        "finger": "p"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 3.5,
+                    "duration": "eighth",
+                    "notes": [
+                      {
+                        "string": 1,
+                        "fret": 3,
+                        "finger": "a"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 4.0,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 4,
+                        "fret": 2,
+                        "finger": "p"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "events": [
+                  {
+                    "beat": 1,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 4,
+                        "fret": 3,
+                        "finger": "p"
+                      },
+                      {
+                        "string": 1,
+                        "fret": 1,
+                        "finger": "a"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 2,
+                    "duration": "eighth",
+                    "notes": [
+                      {
+                        "string": 5,
+                        "fret": 0,
+                        "finger": "p"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 2.5,
+                    "duration": "eighth",
+                    "notes": [
+                      {
+                        "string": 2,
+                        "fret": 1,
+                        "finger": "m"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 3.0,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 4,
+                        "fret": 3,
+                        "finger": "p"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 4.0,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 5,
+                        "fret": 0,
+                        "finger": "p"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "events": [
+                  {
+                    "beat": 1,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 5,
+                        "fret": 3,
+                        "finger": "p"
+                      },
+                      {
+                        "string": 1,
+                        "fret": 0,
+                        "finger": "a"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 2,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 5,
+                        "fret": 2,
+                        "finger": "p"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 3,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 5,
+                        "fret": 1,
+                        "finger": "p"
+                      },
+                      {
+                        "string": 1,
+                        "fret": 0,
+                        "finger": "a"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 4,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 5,
+                        "fret": 0,
+                        "finger": "p"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "musical": {
+          "version": 1,
+          "role": "exercise",
+          "concepts": [
+            {
+              "id": "technique:walking-bass",
+              "label": "La vuelta con bajo cromático",
+              "relation": "trains"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "title": "B72-02B · La escalera del porche",
+      "type": "TAB",
+      "tags": [
+        "Bloque 72 · Blues acústico · pulgar de Piedmont"
+      ],
+      "category": "fingerstyle",
+      "content": {
+        "version": 2,
+        "title": "B72-02B · La escalera del porche",
+        "tuning": [
+          "E",
+          "A",
+          "D",
+          "G",
+          "B",
+          "E"
+        ],
+        "timeSignature": "4/4",
+        "baseBpm": 64,
+        "sections": [
+          {
+            "id": "tema",
+            "kind": "fingerstyle",
+            "name": "Tema original · 20 min",
+            "notes": "El pulgar mantiene cuatro pasos por compás mientras los agudos dibujan otra frase. Desciende do–si–si bemol–la en la quinta cuerda. Sobre esa línea, pulsa el mi agudo sin exagerar el volumen. Canta el primer compás y memoriza dónde cambia la repetición.",
+            "measures": [
+              {
+                "events": [
+                  {
+                    "beat": 1,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 5,
+                        "fret": 3,
+                        "finger": "p"
+                      },
+                      {
+                        "string": 1,
+                        "fret": 0,
+                        "finger": "a"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 2,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 4,
+                        "fret": 2,
+                        "finger": "p"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 3,
+                    "duration": "eighth",
+                    "notes": [
+                      {
+                        "string": 5,
+                        "fret": 3,
+                        "finger": "p"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 3.5,
+                    "duration": "eighth",
+                    "notes": [
+                      {
+                        "string": 1,
+                        "fret": 3,
+                        "finger": "a"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 4.0,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 4,
+                        "fret": 2,
+                        "finger": "p"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "events": [
+                  {
+                    "beat": 1,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 4,
+                        "fret": 3,
+                        "finger": "p"
+                      },
+                      {
+                        "string": 1,
+                        "fret": 1,
+                        "finger": "a"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 2,
+                    "duration": "eighth",
+                    "notes": [
+                      {
+                        "string": 5,
+                        "fret": 0,
+                        "finger": "p"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 2.5,
+                    "duration": "eighth",
+                    "notes": [
+                      {
+                        "string": 2,
+                        "fret": 1,
+                        "finger": "m"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 3.0,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 4,
+                        "fret": 3,
+                        "finger": "p"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 4.0,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 5,
+                        "fret": 0,
+                        "finger": "p"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "events": [
+                  {
+                    "beat": 1,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 5,
+                        "fret": 3,
+                        "finger": "p"
+                      },
+                      {
+                        "string": 1,
+                        "fret": 0,
+                        "finger": "a"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 2,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 4,
+                        "fret": 2,
+                        "finger": "p"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 3,
+                    "duration": "eighth",
+                    "notes": [
+                      {
+                        "string": 5,
+                        "fret": 3,
+                        "finger": "p"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 3.5,
+                    "duration": "eighth",
+                    "notes": [
+                      {
+                        "string": 1,
+                        "fret": 3,
+                        "finger": "a"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 4.0,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 4,
+                        "fret": 2,
+                        "finger": "p"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "events": [
+                  {
+                    "beat": 1,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 5,
+                        "fret": 3,
+                        "finger": "p"
+                      },
+                      {
+                        "string": 1,
+                        "fret": 0,
+                        "finger": "a"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 2,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 5,
+                        "fret": 2,
+                        "finger": "p"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 3,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 5,
+                        "fret": 1,
+                        "finger": "p"
+                      },
+                      {
+                        "string": 1,
+                        "fret": 0,
+                        "finger": "a"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 4,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 5,
+                        "fret": 0,
+                        "finger": "p"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "respuesta",
+            "kind": "fingerstyle",
+            "name": "Respuesta y toma completa · 30 min",
+            "notes": "Haz que la vuelta cromática conduzca a la siguiente frase. Marca el primer bajo de la nueva vuelta con el pie, sin acelerar los cuatro anteriores. Graba primero la respuesta y después las dos secciones enlazadas. Puedes cantar los cuatro bajos descendentes al escuchar la toma.",
+            "measures": [
+              {
+                "events": [
+                  {
+                    "beat": 1,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 5,
+                        "fret": 0,
+                        "finger": "p"
+                      },
+                      {
+                        "string": 1,
+                        "fret": 0,
+                        "finger": "a"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 2,
+                    "duration": "eighth",
+                    "notes": [
+                      {
+                        "string": 4,
+                        "fret": 2,
+                        "finger": "p"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 2.5,
+                    "duration": "eighth",
+                    "notes": [
+                      {
+                        "string": 2,
+                        "fret": 2,
+                        "finger": "m"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 3.0,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 5,
+                        "fret": 0,
+                        "finger": "p"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 4.0,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 4,
+                        "fret": 2,
+                        "finger": "p"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "events": [
+                  {
+                    "beat": 1,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 6,
+                        "fret": 3,
+                        "finger": "p"
+                      },
+                      {
+                        "string": 1,
+                        "fret": 1,
+                        "finger": "a"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 2,
+                    "duration": "eighth",
+                    "notes": [
+                      {
+                        "string": 4,
+                        "fret": 0,
+                        "finger": "p"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 2.5,
+                    "duration": "eighth",
+                    "notes": [
+                      {
+                        "string": 2,
+                        "fret": 0,
+                        "finger": "m"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 3.0,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 6,
+                        "fret": 3,
+                        "finger": "p"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 4.0,
+                    "duration": "eighth",
+                    "notes": [
+                      {
+                        "string": 4,
+                        "fret": 0,
+                        "finger": "p"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 4.5,
+                    "duration": "eighth",
+                    "notes": [
+                      {
+                        "string": 2,
+                        "fret": 3,
+                        "finger": "m"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "events": [
+                  {
+                    "beat": 1,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 4,
+                        "fret": 3,
+                        "finger": "p"
+                      },
+                      {
+                        "string": 1,
+                        "fret": 1,
+                        "finger": "a"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 2,
+                    "duration": "eighth",
+                    "notes": [
+                      {
+                        "string": 5,
+                        "fret": 0,
+                        "finger": "p"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 2.5,
+                    "duration": "eighth",
+                    "notes": [
+                      {
+                        "string": 2,
+                        "fret": 1,
+                        "finger": "m"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 3.0,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 4,
+                        "fret": 3,
+                        "finger": "p"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 4.0,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 5,
+                        "fret": 0,
+                        "finger": "p"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "events": [
+                  {
+                    "beat": 1,
+                    "duration": "half",
+                    "notes": [
+                      {
+                        "string": 5,
+                        "fret": 3,
+                        "finger": "p"
+                      },
+                      {
+                        "string": 1,
+                        "fret": 0,
+                        "finger": "a"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 3,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 4,
+                        "fret": 2,
+                        "finger": "p"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 4,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 5,
+                        "fret": 3,
+                        "finger": "p"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "musical": {
+          "version": 1,
+          "role": "fragment",
+          "concepts": [
+            {
+              "id": "technique:walking-bass",
+              "label": "La vuelta con bajo cromático",
+              "relation": "uses"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

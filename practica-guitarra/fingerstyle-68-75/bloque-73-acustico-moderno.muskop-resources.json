@@ -1,0 +1,1348 @@
+{
+  "muskopResources": 1,
+  "blockContext": {
+    "name": "Bloque 73 · Fingerstyle moderno · ecos y armónicos",
+    "description": "Combina ataques normales y armónicos naturales. Los números con armónico indican el alambre que se roza. Ambos armónicos quedan sonando tras retirar la izquierda y el siguiente bajo entra a tiempo. Al cantar el par no cambias de altura aunque sí reconoces el cambio de timbre."
+  },
+  "resources": [
+    {
+      "title": "B73-01A · Eco entre los nodos VII y XII",
+      "type": "TAB",
+      "tags": [
+        "Bloque 73 · Fingerstyle moderno · ecos y armónicos"
+      ],
+      "category": "fingerstyle",
+      "content": {
+        "version": 2,
+        "title": "B73-01A · Eco entre los nodos VII y XII",
+        "tuning": [
+          "E",
+          "A",
+          "D",
+          "G",
+          "B",
+          "E"
+        ],
+        "timeSignature": "4/4",
+        "baseBpm": 52,
+        "sections": [
+          {
+            "id": "gesto",
+            "kind": "fingerstyle",
+            "name": "Aislar el gesto · 20 min",
+            "notes": "Combina ataques normales y armónicos naturales. Los números con armónico indican el alambre que se roza. Roza la tercera cuerda justo encima del alambre VII, pulsa y retira el contacto. Repite sobre XII; escucha las dos alturas antes de añadir el bajo.",
+            "measures": [
+              {
+                "events": [
+                  {
+                    "beat": 1,
+                    "duration": "half",
+                    "notes": [
+                      {
+                        "string": 3,
+                        "fret": 7,
+                        "finger": "i",
+                        "technique": "harmonic"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 3,
+                    "duration": "half",
+                    "notes": [
+                      {
+                        "string": 3,
+                        "fret": 12,
+                        "finger": "i",
+                        "technique": "harmonic"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "events": [
+                  {
+                    "beat": 1,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 6,
+                        "fret": 0,
+                        "finger": "p"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 2,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 3,
+                        "fret": 7,
+                        "finger": "i",
+                        "technique": "harmonic"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 3,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 4,
+                        "fret": 0,
+                        "finger": "p"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 4,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 3,
+                        "fret": 12,
+                        "finger": "i",
+                        "technique": "harmonic"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "enlace",
+            "kind": "fingerstyle",
+            "name": "Preparar el enlace · 30 min",
+            "notes": "Aísla el cambio de nodo durante el silencio. Mantén el pulgar listo sobre las cuerdas graves abiertas. Toca las uniones por parejas y luego una vuelta entera. Ambos armónicos quedan sonando tras retirar la izquierda y el siguiente bajo entra a tiempo.",
+            "measures": [
+              {
+                "events": [
+                  {
+                    "beat": 1,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 6,
+                        "fret": 0,
+                        "finger": "p"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 2,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 3,
+                        "fret": 7,
+                        "finger": "i",
+                        "technique": "harmonic"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 3,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 4,
+                        "fret": 0,
+                        "finger": "p"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 4,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 3,
+                        "fret": 12,
+                        "finger": "i",
+                        "technique": "harmonic"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "events": [
+                  {
+                    "beat": 1,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 6,
+                        "fret": 0,
+                        "finger": "p"
+                      },
+                      {
+                        "string": 3,
+                        "fret": 7,
+                        "finger": "i",
+                        "technique": "harmonic"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 2,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 2,
+                        "fret": 7,
+                        "finger": "m",
+                        "technique": "harmonic"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 3,
+                    "duration": "half",
+                    "notes": [
+                      {
+                        "string": 3,
+                        "fret": 12,
+                        "finger": "i",
+                        "technique": "harmonic"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "events": [
+                  {
+                    "beat": 1,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 5,
+                        "fret": 0,
+                        "finger": "p"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 2,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 2,
+                        "fret": 12,
+                        "finger": "m",
+                        "technique": "harmonic"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 3,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 3,
+                        "fret": 7,
+                        "finger": "i",
+                        "technique": "harmonic"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 4,
+                    "duration": "quarter",
+                    "notes": []
+                  }
+                ]
+              },
+              {
+                "events": [
+                  {
+                    "beat": 1,
+                    "duration": "half",
+                    "notes": [
+                      {
+                        "string": 4,
+                        "fret": 0,
+                        "finger": "p"
+                      },
+                      {
+                        "string": 1,
+                        "fret": 7,
+                        "finger": "a",
+                        "technique": "harmonic"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 3,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 2,
+                        "fret": 7,
+                        "finger": "m",
+                        "technique": "harmonic"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 4,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 3,
+                        "fret": 7,
+                        "finger": "i",
+                        "technique": "harmonic"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "musical": {
+          "version": 1,
+          "role": "exercise",
+          "concepts": [
+            {
+              "id": "technique:harmonic",
+              "label": "Eco entre los nodos VII y XII",
+              "relation": "trains"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "title": "B73-01B · El campanario sumergido",
+      "type": "TAB",
+      "tags": [
+        "Bloque 73 · Fingerstyle moderno · ecos y armónicos"
+      ],
+      "category": "fingerstyle",
+      "content": {
+        "version": 2,
+        "title": "B73-01B · El campanario sumergido",
+        "tuning": [
+          "E",
+          "A",
+          "D",
+          "G",
+          "B",
+          "E"
+        ],
+        "timeSignature": "4/4",
+        "baseBpm": 52,
+        "sections": [
+          {
+            "id": "tema",
+            "kind": "fingerstyle",
+            "name": "Tema original · 20 min",
+            "notes": "Combina ataques normales y armónicos naturales. Los números con armónico indican el alambre que se roza. Roza la tercera cuerda justo encima del alambre VII, pulsa y retira el contacto. Repite sobre XII; escucha las dos alturas antes de añadir el bajo. Canta el primer compás y memoriza dónde cambia la repetición.",
+            "measures": [
+              {
+                "events": [
+                  {
+                    "beat": 1,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 6,
+                        "fret": 0,
+                        "finger": "p"
+                      },
+                      {
+                        "string": 3,
+                        "fret": 7,
+                        "finger": "i",
+                        "technique": "harmonic"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 2,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 2,
+                        "fret": 7,
+                        "finger": "m",
+                        "technique": "harmonic"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 3,
+                    "duration": "half",
+                    "notes": [
+                      {
+                        "string": 3,
+                        "fret": 12,
+                        "finger": "i",
+                        "technique": "harmonic"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "events": [
+                  {
+                    "beat": 1,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 5,
+                        "fret": 0,
+                        "finger": "p"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 2,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 2,
+                        "fret": 12,
+                        "finger": "m",
+                        "technique": "harmonic"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 3,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 3,
+                        "fret": 7,
+                        "finger": "i",
+                        "technique": "harmonic"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 4,
+                    "duration": "quarter",
+                    "notes": []
+                  }
+                ]
+              },
+              {
+                "events": [
+                  {
+                    "beat": 1,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 6,
+                        "fret": 0,
+                        "finger": "p"
+                      },
+                      {
+                        "string": 3,
+                        "fret": 7,
+                        "finger": "i",
+                        "technique": "harmonic"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 2,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 2,
+                        "fret": 7,
+                        "finger": "m",
+                        "technique": "harmonic"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 3,
+                    "duration": "half",
+                    "notes": [
+                      {
+                        "string": 3,
+                        "fret": 12,
+                        "finger": "i",
+                        "technique": "harmonic"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "events": [
+                  {
+                    "beat": 1,
+                    "duration": "half",
+                    "notes": [
+                      {
+                        "string": 4,
+                        "fret": 0,
+                        "finger": "p"
+                      },
+                      {
+                        "string": 1,
+                        "fret": 7,
+                        "finger": "a",
+                        "technique": "harmonic"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 3,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 2,
+                        "fret": 7,
+                        "finger": "m",
+                        "technique": "harmonic"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 4,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 3,
+                        "fret": 7,
+                        "finger": "i",
+                        "technique": "harmonic"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "respuesta",
+            "kind": "fingerstyle",
+            "name": "Respuesta y toma completa · 30 min",
+            "notes": "Aísla el cambio de nodo durante el silencio. Mantén el pulgar listo sobre las cuerdas graves abiertas. Graba primero la respuesta y después las dos secciones enlazadas. Ambos armónicos quedan sonando tras retirar la izquierda y el siguiente bajo entra a tiempo.",
+            "measures": [
+              {
+                "events": [
+                  {
+                    "beat": 1,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 6,
+                        "fret": 0,
+                        "finger": "p"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 2,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 3,
+                        "fret": 7,
+                        "finger": "i",
+                        "technique": "harmonic"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 3,
+                    "duration": "eighth",
+                    "notes": [
+                      {
+                        "string": 3,
+                        "fret": 12,
+                        "finger": "i",
+                        "technique": "harmonic"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 3.5,
+                    "duration": "eighth",
+                    "notes": [
+                      {
+                        "string": 2,
+                        "fret": 12,
+                        "finger": "m",
+                        "technique": "harmonic"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 4.0,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 1,
+                        "fret": 12,
+                        "finger": "a",
+                        "technique": "harmonic"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "events": [
+                  {
+                    "beat": 1,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 5,
+                        "fret": 0,
+                        "finger": "p"
+                      },
+                      {
+                        "string": 2,
+                        "fret": 12,
+                        "finger": "m",
+                        "technique": "harmonic"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 2,
+                    "duration": "quarter",
+                    "notes": []
+                  },
+                  {
+                    "beat": 3,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 4,
+                        "fret": 0,
+                        "finger": "p"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 4,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 1,
+                        "fret": 7,
+                        "finger": "a",
+                        "technique": "harmonic"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "events": [
+                  {
+                    "beat": 1,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 5,
+                        "fret": 0,
+                        "finger": "p"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 2,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 2,
+                        "fret": 12,
+                        "finger": "m",
+                        "technique": "harmonic"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 3,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 3,
+                        "fret": 7,
+                        "finger": "i",
+                        "technique": "harmonic"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 4,
+                    "duration": "quarter",
+                    "notes": []
+                  }
+                ]
+              },
+              {
+                "events": [
+                  {
+                    "beat": 1,
+                    "duration": "whole",
+                    "notes": [
+                      {
+                        "string": 6,
+                        "fret": 0,
+                        "finger": "p"
+                      },
+                      {
+                        "string": 1,
+                        "fret": 12,
+                        "finger": "a",
+                        "technique": "harmonic"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "musical": {
+          "version": 1,
+          "role": "fragment",
+          "concepts": [
+            {
+              "id": "technique:harmonic",
+              "label": "Eco entre los nodos VII y XII",
+              "relation": "uses"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "title": "B73-02A · Repetir una altura cambiando de timbre",
+      "type": "TAB",
+      "tags": [
+        "Bloque 73 · Fingerstyle moderno · ecos y armónicos"
+      ],
+      "category": "fingerstyle",
+      "content": {
+        "version": 2,
+        "title": "B73-02A · Repetir una altura cambiando de timbre",
+        "tuning": [
+          "E",
+          "A",
+          "D",
+          "G",
+          "B",
+          "E"
+        ],
+        "timeSignature": "4/4",
+        "baseBpm": 52,
+        "sections": [
+          {
+            "id": "gesto",
+            "kind": "fingerstyle",
+            "name": "Aislar el gesto · 20 min",
+            "notes": "Combina ataques normales y armónicos naturales. Los números con armónico indican el alambre que se roza. Compara el mi de primera cuerda al aire con el armónico de la sexta en el traste V. Las dos notas tienen la misma altura. Deja un hueco para desplazar la mano.",
+            "measures": [
+              {
+                "events": [
+                  {
+                    "beat": 1,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 1,
+                        "fret": 0,
+                        "finger": "a"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 2,
+                    "duration": "quarter",
+                    "notes": []
+                  },
+                  {
+                    "beat": 3,
+                    "duration": "half",
+                    "notes": [
+                      {
+                        "string": 6,
+                        "fret": 5,
+                        "finger": "p",
+                        "technique": "harmonic"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "events": [
+                  {
+                    "beat": 1,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 1,
+                        "fret": 5,
+                        "finger": "a"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 2,
+                    "duration": "quarter",
+                    "notes": []
+                  },
+                  {
+                    "beat": 3,
+                    "duration": "half",
+                    "notes": [
+                      {
+                        "string": 5,
+                        "fret": 5,
+                        "finger": "p",
+                        "technique": "harmonic"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "enlace",
+            "kind": "fingerstyle",
+            "name": "Preparar el enlace · 30 min",
+            "notes": "Repite el juego con el la de primera cuerda traste 5 y el armónico de quinta cuerda en V. Grábate y comprueba qué ataques puedes distinguir solo por el timbre. Toca las uniones por parejas y luego una vuelta entera. Al cantar el par no cambias de altura aunque sí reconoces el cambio de timbre.",
+            "measures": [
+              {
+                "events": [
+                  {
+                    "beat": 1,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 1,
+                        "fret": 5,
+                        "finger": "a"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 2,
+                    "duration": "quarter",
+                    "notes": []
+                  },
+                  {
+                    "beat": 3,
+                    "duration": "half",
+                    "notes": [
+                      {
+                        "string": 5,
+                        "fret": 5,
+                        "finger": "p",
+                        "technique": "harmonic"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "events": [
+                  {
+                    "beat": 1,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 1,
+                        "fret": 0,
+                        "finger": "a"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 2,
+                    "duration": "quarter",
+                    "notes": []
+                  },
+                  {
+                    "beat": 3,
+                    "duration": "half",
+                    "notes": [
+                      {
+                        "string": 6,
+                        "fret": 5,
+                        "finger": "p",
+                        "technique": "harmonic"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "events": [
+                  {
+                    "beat": 1,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 1,
+                        "fret": 5,
+                        "finger": "a"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 2,
+                    "duration": "quarter",
+                    "notes": []
+                  },
+                  {
+                    "beat": 3,
+                    "duration": "half",
+                    "notes": [
+                      {
+                        "string": 5,
+                        "fret": 5,
+                        "finger": "p",
+                        "technique": "harmonic"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "events": [
+                  {
+                    "beat": 1,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 4,
+                        "fret": 0,
+                        "finger": "p"
+                      },
+                      {
+                        "string": 1,
+                        "fret": 2,
+                        "finger": "a"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 2,
+                    "duration": "eighth",
+                    "notes": [
+                      {
+                        "string": 2,
+                        "fret": 3,
+                        "finger": "m"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 2.5,
+                    "duration": "eighth",
+                    "notes": [
+                      {
+                        "string": 1,
+                        "fret": 0,
+                        "finger": "a"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 3.0,
+                    "duration": "half",
+                    "notes": [
+                      {
+                        "string": 1,
+                        "fret": 2,
+                        "finger": "a"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "musical": {
+          "version": 1,
+          "role": "exercise",
+          "concepts": [
+            {
+              "id": "technique:harmonic",
+              "label": "Repetir una altura cambiando de timbre",
+              "relation": "trains"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "title": "B73-02B · La nota y su sombra",
+      "type": "TAB",
+      "tags": [
+        "Bloque 73 · Fingerstyle moderno · ecos y armónicos"
+      ],
+      "category": "fingerstyle",
+      "content": {
+        "version": 2,
+        "title": "B73-02B · La nota y su sombra",
+        "tuning": [
+          "E",
+          "A",
+          "D",
+          "G",
+          "B",
+          "E"
+        ],
+        "timeSignature": "4/4",
+        "baseBpm": 52,
+        "sections": [
+          {
+            "id": "tema",
+            "kind": "fingerstyle",
+            "name": "Tema original · 20 min",
+            "notes": "Combina ataques normales y armónicos naturales. Los números con armónico indican el alambre que se roza. Compara el mi de primera cuerda al aire con el armónico de la sexta en el traste V. Las dos notas tienen la misma altura. Deja un hueco para desplazar la mano. Canta el primer compás y memoriza dónde cambia la repetición.",
+            "measures": [
+              {
+                "events": [
+                  {
+                    "beat": 1,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 1,
+                        "fret": 0,
+                        "finger": "a"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 2,
+                    "duration": "quarter",
+                    "notes": []
+                  },
+                  {
+                    "beat": 3,
+                    "duration": "half",
+                    "notes": [
+                      {
+                        "string": 6,
+                        "fret": 5,
+                        "finger": "p",
+                        "technique": "harmonic"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "events": [
+                  {
+                    "beat": 1,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 1,
+                        "fret": 5,
+                        "finger": "a"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 2,
+                    "duration": "quarter",
+                    "notes": []
+                  },
+                  {
+                    "beat": 3,
+                    "duration": "half",
+                    "notes": [
+                      {
+                        "string": 5,
+                        "fret": 5,
+                        "finger": "p",
+                        "technique": "harmonic"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "events": [
+                  {
+                    "beat": 1,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 1,
+                        "fret": 0,
+                        "finger": "a"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 2,
+                    "duration": "quarter",
+                    "notes": []
+                  },
+                  {
+                    "beat": 3,
+                    "duration": "half",
+                    "notes": [
+                      {
+                        "string": 6,
+                        "fret": 5,
+                        "finger": "p",
+                        "technique": "harmonic"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "events": [
+                  {
+                    "beat": 1,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 4,
+                        "fret": 0,
+                        "finger": "p"
+                      },
+                      {
+                        "string": 1,
+                        "fret": 2,
+                        "finger": "a"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 2,
+                    "duration": "eighth",
+                    "notes": [
+                      {
+                        "string": 2,
+                        "fret": 3,
+                        "finger": "m"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 2.5,
+                    "duration": "eighth",
+                    "notes": [
+                      {
+                        "string": 1,
+                        "fret": 0,
+                        "finger": "a"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 3.0,
+                    "duration": "half",
+                    "notes": [
+                      {
+                        "string": 1,
+                        "fret": 2,
+                        "finger": "a"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "respuesta",
+            "kind": "fingerstyle",
+            "name": "Respuesta y toma completa · 30 min",
+            "notes": "Repite el juego con el la de primera cuerda traste 5 y el armónico de quinta cuerda en V. Grábate y comprueba qué ataques puedes distinguir solo por el timbre. Graba primero la respuesta y después las dos secciones enlazadas. Al cantar el par no cambias de altura aunque sí reconoces el cambio de timbre.",
+            "measures": [
+              {
+                "events": [
+                  {
+                    "beat": 1,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 6,
+                        "fret": 0,
+                        "finger": "p"
+                      },
+                      {
+                        "string": 1,
+                        "fret": 0,
+                        "finger": "a"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 2,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 2,
+                        "fret": 0,
+                        "finger": "m"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 3,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 6,
+                        "fret": 5,
+                        "finger": "p",
+                        "technique": "harmonic"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 4,
+                    "duration": "quarter",
+                    "notes": []
+                  }
+                ]
+              },
+              {
+                "events": [
+                  {
+                    "beat": 1,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 5,
+                        "fret": 0,
+                        "finger": "p"
+                      },
+                      {
+                        "string": 1,
+                        "fret": 5,
+                        "finger": "a"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 2,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 2,
+                        "fret": 5,
+                        "finger": "m"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 3,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 5,
+                        "fret": 5,
+                        "finger": "p",
+                        "technique": "harmonic"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 4,
+                    "duration": "quarter",
+                    "notes": []
+                  }
+                ]
+              },
+              {
+                "events": [
+                  {
+                    "beat": 1,
+                    "duration": "quarter",
+                    "notes": [
+                      {
+                        "string": 1,
+                        "fret": 5,
+                        "finger": "a"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 2,
+                    "duration": "quarter",
+                    "notes": []
+                  },
+                  {
+                    "beat": 3,
+                    "duration": "half",
+                    "notes": [
+                      {
+                        "string": 5,
+                        "fret": 5,
+                        "finger": "p",
+                        "technique": "harmonic"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "events": [
+                  {
+                    "beat": 1,
+                    "duration": "half",
+                    "notes": [
+                      {
+                        "string": 1,
+                        "fret": 0,
+                        "finger": "a"
+                      }
+                    ]
+                  },
+                  {
+                    "beat": 3,
+                    "duration": "half",
+                    "notes": [
+                      {
+                        "string": 6,
+                        "fret": 5,
+                        "finger": "p",
+                        "technique": "harmonic"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "musical": {
+          "version": 1,
+          "role": "fragment",
+          "concepts": [
+            {
+              "id": "technique:harmonic",
+              "label": "Repetir una altura cambiando de timbre",
+              "relation": "uses"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
